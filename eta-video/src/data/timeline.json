@@ -6,7 +6,7 @@
   "durationInFrames": 900,
   "assets": {
     "voice": false,
-    "music": false,
+    "music": true,
     "logo": false
   },
   "scenes": [

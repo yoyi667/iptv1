@@ -69,3 +69,11 @@ Ils sont placés directement dans les composants avec `<Sfx at={frame} name="pop
 | `tap` | appui sur le bouton « Travailler avec une ETA » |
 
 Le volume global se règle avec `SFX_VOLUME` dans `src/components/Sfx.tsx`. Il baisse automatiquement quand la voix off est présente.
+
+## Musique de fond
+
+`public/musique.mp3` est une composition originale générée par `scripts/make-music.py` : 96 BPM, ré majeur, 30 s.
+Elle comprend des nappes douces, un arpège en écho, une basse ronde, une pulsation légère à partir de 5 s, une montée vers 21-23 s juste avant l'appel à l'action, puis un accord final tenu.
+`python3 scripts/make-music.py` la régénère. Pour utiliser ta propre musique, il suffit de remplacer le fichier.
+
+Volume (dans `src/Main.tsx`) : 0,09 sous la voix off, 0,4 quand il n'y a pas de voix. Fondu d'entrée de 1,5 s et de sortie de 2 s.

@@ -168,7 +168,7 @@ export const Main: React.FC = () => {
           src={staticFile('musique.mp3')}
           loop
           volume={(f) => {
-            const base = timeline.assets.voice ? 0.09 : 0.18; // faible volume sous la voix
+            const base = timeline.assets.voice ? 0.09 : 0.4; // faible volume sous la voix, plus présente seule
             const fadeIn = interpolate(f, [0, fps * 1.5], [0, 1], {extrapolateRight: 'clamp'});
             const fadeOut = interpolate(f, [durationInFrames - fps * 2, durationInFrames], [1, 0], {extrapolateLeft: 'clamp'});
             return base * fadeIn * fadeOut;
