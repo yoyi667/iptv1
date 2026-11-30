@@ -1,6 +1,7 @@
 import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {blurFilter, springAt} from '../anim';
 import {IconHeart, IconMind, IconMotor} from '../components/Icons';
+import {Sfx} from '../components/Sfx';
 import {Card, Check, Pill} from '../components/UI';
 import {C, FONT, SPRING_POP, SPRING_SMOOTH} from '../theme';
 import {ScreenProps, wordFrame} from './helpers';
@@ -36,8 +37,10 @@ export const ScreenIntegration: React.FC<ScreenProps> = ({words, offset}) => {
           const p = springAt(frame, fps, tin, SPRING_SMOOTH);
           const ok = springAt(frame, fps, Math.max(tin + 14, tIntegrated + i * 4), SPRING_POP);
           return (
+            <div key={label}>
+            <Sfx at={tin + 2} name="pop" variant={i} />
+            <Sfx at={Math.max(tin + 14, tIntegrated + i * 4) + 2} name="tick" volume={0.8} />
             <Card
-              key={label}
               style={{
                 display: 'flex', alignItems: 'center', gap: 22, padding: '22px 24px',
                 opacity: p,
@@ -66,6 +69,7 @@ export const ScreenIntegration: React.FC<ScreenProps> = ({words, offset}) => {
                 <Check p={ok} size={30} />
               </div>
             </Card>
+            </div>
           );
         })}
       </div>
@@ -74,9 +78,12 @@ export const ScreenIntegration: React.FC<ScreenProps> = ({words, offset}) => {
         {SECTORS.map((s, i) => {
           const p = springAt(frame, fps, tEverywhere - 6 + i * 4, SPRING_POP);
           return (
-            <Pill key={s} style={{opacity: Math.min(1, p), transform: `translateY(${(1 - p) * 40}px) scale(${interpolate(p, [0, 1], [0.7, 1])})`}}>
+            <div key={s}>
+            <Sfx at={tEverywhere - 4 + i * 4} name="pop" variant={i} volume={0.45} />
+            <Pill style={{opacity: Math.min(1, p), transform: `translateY(${(1 - p) * 40}px) scale(${interpolate(p, [0, 1], [0.7, 1])})`}}>
               {s}
             </Pill>
+            </div>
           );
         })}
       </div>

@@ -1,6 +1,7 @@
 import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {blurFilter, springAt} from '../anim';
 import {IconMic} from '../components/Icons';
+import {Sfx} from '../components/Sfx';
 import {Card, Check, Waveform} from '../components/UI';
 import {VoiceWave} from '../components/VoiceWave';
 import timeline from '../data/timeline.json';
@@ -51,7 +52,7 @@ export const ScreenSupport: React.FC<ScreenProps> = ({words, offset}) => {
           const p = springAt(frame, fps, stepFrames[i] - 4, SPRING_SMOOTH);
           const ok = springAt(frame, fps, stepFrames[i] + 6, SPRING_POP);
           return (
-            <div key={s.label} style={{display: 'flex', alignItems: 'center', gap: 24, height: 112, opacity: interpolate(p, [0, 1], [0.25, 1]), filter: blurFilter((1 - p) * 6)}}>
+            <div key={s.label} style={{position: 'relative', display: 'flex', alignItems: 'center', gap: 24, height: 112, opacity: interpolate(p, [0, 1], [0.25, 1]), filter: blurFilter((1 - p) * 6)}}>
               <div
                 style={{
                   position: 'relative', left: -26, width: 40, height: 40, borderRadius: '50%',
@@ -63,6 +64,7 @@ export const ScreenSupport: React.FC<ScreenProps> = ({words, offset}) => {
               >
                 <Check p={ok} size={24} />
               </div>
+              <Sfx at={stepFrames[i] + 7} name="tick" />
               <div style={{marginLeft: -26, transform: `translateX(${(1 - p) * 40}px)`}}>
                 <div style={{fontSize: 32, fontWeight: 800, letterSpacing: -0.8}}>{s.label}</div>
                 <div style={{fontSize: 21, color: C.muted, fontWeight: 500, marginTop: 2}}>{s.sub}</div>
@@ -72,6 +74,7 @@ export const ScreenSupport: React.FC<ScreenProps> = ({words, offset}) => {
         })}
       </div>
 
+      <Sfx at={tPlace - 2} name="pop" variant={1} />
       <Card
         style={{
           marginTop: 22, display: 'flex', alignItems: 'center', gap: 20,

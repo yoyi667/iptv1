@@ -1,6 +1,7 @@
 import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {blurFilter, ease, springAt} from '../anim';
 import {IconArrow} from '../components/Icons';
+import {Sfx} from '../components/Sfx';
 import {Button, Check} from '../components/UI';
 import {C, FONT, SPRING_POP, SPRING_SMOOTH} from '../theme';
 import {ScreenProps, wordFrame} from './helpers';
@@ -21,6 +22,10 @@ export const ScreenCta: React.FC<ScreenProps> = ({words, offset}) => {
 
   return (
     <div style={{position: 'absolute', inset: 0, padding: '140px 40px 60px', fontFamily: FONT, color: C.white, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+      <Sfx at={15} name="pop" variant={2} />
+      <Sfx at={tBtn + 2} name="pop" variant={0} volume={0.8} />
+      <Sfx at={tTap} name="tap" />
+      <Sfx at={tTap + 3} name="shimmer" volume={0.7} />
       <div style={{position: 'relative', marginTop: 70, width: 260, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
         {[1, 0.72].map((s, i) => (
           <div key={i} style={{position: 'absolute', width: 260 * s, height: 260 * s, borderRadius: '50%', border: `2px solid rgba(143,180,255,${0.25 + i * 0.2})`, transform: `scale(${ring * pulse ** (i + 1)})`, opacity: ring}} />

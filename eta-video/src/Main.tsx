@@ -2,6 +2,7 @@ import './fonts';
 import {AbsoluteFill, Html5Audio, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {blurFilter, ease, EASE_IN_OUT, msToFrame, springAt} from './anim';
 import {AnimatedWords} from './components/AnimatedWords';
+import {Sfx} from './components/Sfx';
 import {Background} from './components/Background';
 import {Phone, PHONE_W} from './components/Phone';
 import timeline from './data/timeline.json';
@@ -154,6 +155,12 @@ export const Main: React.FC = () => {
           );
         })}
       </PhoneRig>
+
+      {/* Bruitages de transition */}
+      <Sfx at={4} name="whoosh" volume={0.7} />
+      {starts.slice(1).map(({scene, from}) => (
+        <Sfx key={`w-${scene.id}`} at={from - 4} name="whoosh" volume={0.55} />
+      ))}
 
       {timeline.assets.voice ? <Html5Audio src={staticFile('voix.mp3')} /> : null}
       {timeline.assets.music ? (

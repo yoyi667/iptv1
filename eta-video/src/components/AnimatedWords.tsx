@@ -1,5 +1,6 @@
 import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {blurFilter, msToFrame, springAt} from '../anim';
+import {Sfx} from './Sfx';
 import {C, FONT, SPRING_SMOOTH} from '../theme';
 import type {Word} from '../types';
 
@@ -58,6 +59,7 @@ export const AnimatedWords: React.FC<{
               textShadow: w.highlight ? `0 0 ${40 * hl}px rgba(143,180,255,${0.55 * hl})` : undefined,
             }}
           >
+            {w.highlight ? <Sfx at={start + 4} name="shimmer" volume={0.35} /> : null}
             {w.text}
             {w.highlight ? (
               <span

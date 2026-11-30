@@ -54,3 +54,18 @@ npm run typecheck
 - Toutes les apparitions utilisent des springs (`SPRING_SOFT`, `SPRING_SMOOTH`, `SPRING_POP` dans `src/theme.ts`) combinés à l'opacité, au flou et à la translation. Les sorties utilisent des easings (bezier).
 - Les scènes s'enchaînent en fondu (18 frames) : le téléphone reste à l'écran et change d'inclinaison et de position par spring.
 - La vidéo commence et finit par un fondu depuis et vers le noir.
+
+## Bruitages
+
+Les sons sont synthétisés par `scripts/make-sfx.py` dans `public/sfx/`, donc aucune banque de sons externe : `python3 scripts/make-sfx.py` les régénère.
+Ils sont placés directement dans les composants avec `<Sfx at={frame} name="pop" />`, ce qui les garde calés sur l'animation, même quand les timings Whisper changent.
+
+| Son | Déclencheur |
+|---|---|
+| `pop` (3 hauteurs) | apparition des cartes, du logo de l'appli, des pastilles de secteurs, de la carte « Chacun a sa place », du bouton |
+| `tick` | activation d'un toggle, validation d'une coche ou d'une étape |
+| `whoosh` | arrivée du téléphone et chaque changement de scène |
+| `shimmer` | mots clés surlignés et confirmation du CTA |
+| `tap` | appui sur le bouton « Travailler avec une ETA » |
+
+Le volume global se règle avec `SFX_VOLUME` dans `src/components/Sfx.tsx`. Il baisse automatiquement quand la voix off est présente.

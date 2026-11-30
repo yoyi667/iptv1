@@ -1,5 +1,6 @@
 import {interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {blurFilter, springAt} from '../anim';
+import {Sfx} from '../components/Sfx';
 import {Card, Toggle} from '../components/UI';
 import {C, FONT, SPRING_POP, SPRING_SMOOTH} from '../theme';
 import {ScreenProps, wordFrame} from './helpers';
@@ -17,6 +18,7 @@ export const ScreenHook: React.FC<ScreenProps> = ({words, offset}) => {
   const head = springAt(frame, fps, tTitle - 6, SPRING_SMOOTH);
   return (
     <div style={{position: 'absolute', inset: 0, padding: '120px 36px 40px', fontFamily: FONT, color: C.white}}>
+      <Sfx at={tTitle - 4} name="pop" variant={2} />
       <div style={{display: 'flex', alignItems: 'center', gap: 18, opacity: head, transform: `translateY(${(1 - head) * 30}px)`}}>
         <div
           style={{
@@ -47,8 +49,10 @@ export const ScreenHook: React.FC<ScreenProps> = ({words, offset}) => {
           const p = springAt(frame, fps, tin, SPRING_SMOOTH);
           const on = springAt(frame, fps, tin + 12, SPRING_POP);
           return (
+            <div key={label}>
+            <Sfx at={tin + 2} name="pop" variant={i} />
+            <Sfx at={tin + 14} name="tick" volume={0.8} />
             <Card
-              key={label}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 opacity: p,
@@ -59,6 +63,7 @@ export const ScreenHook: React.FC<ScreenProps> = ({words, offset}) => {
               <span style={{fontSize: 30, fontWeight: 700, letterSpacing: -0.5}}>{label}</span>
               <Toggle on={on} />
             </Card>
+            </div>
           );
         })}
       </div>
