@@ -1,0 +1,250 @@
+{
+  "_doc": "Fichier généré par scripts/transcribe.mjs — ne pas éditer à la main.",
+  "source": "fallback",
+  "voiceHash": null,
+  "fps": 30,
+  "durationInFrames": 900,
+  "assets": {
+    "voice": false,
+    "music": false,
+    "logo": false
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "words": [
+        {
+          "text": "Les",
+          "startMs": 600,
+          "endMs": 1093,
+          "highlight": false
+        },
+        {
+          "text": "ETA",
+          "startMs": 1093,
+          "endMs": 1586,
+          "highlight": true
+        },
+        {
+          "text": "sont",
+          "startMs": 1586,
+          "endMs": 2149,
+          "highlight": false
+        },
+        {
+          "text": "des",
+          "startMs": 2149,
+          "endMs": 2642,
+          "highlight": false
+        },
+        {
+          "text": "entreprises",
+          "startMs": 2642,
+          "endMs": 3699,
+          "highlight": false
+        },
+        {
+          "text": "de",
+          "startMs": 3699,
+          "endMs": 4121,
+          "highlight": false
+        },
+        {
+          "text": "travail",
+          "startMs": 4121,
+          "endMs": 4896,
+          "highlight": false
+        },
+        {
+          "text": "adapté.",
+          "startMs": 4896,
+          "endMs": 5600,
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "words": [
+        {
+          "text": "Handicap",
+          "startMs": 7000,
+          "endMs": 7785,
+          "highlight": false
+        },
+        {
+          "text": "mental,",
+          "startMs": 7785,
+          "endMs": 8440,
+          "highlight": false
+        },
+        {
+          "text": "handicap",
+          "startMs": 8440,
+          "endMs": 9225,
+          "highlight": false
+        },
+        {
+          "text": "moteur,",
+          "startMs": 9225,
+          "endMs": 9880,
+          "highlight": false
+        },
+        {
+          "text": "ou",
+          "startMs": 9880,
+          "endMs": 10273,
+          "highlight": false
+        },
+        {
+          "text": "encore",
+          "startMs": 10273,
+          "endMs": 10927,
+          "highlight": false
+        },
+        {
+          "text": "psychose :",
+          "startMs": 10927,
+          "endMs": 11713,
+          "highlight": false
+        },
+        {
+          "text": "ils",
+          "startMs": 11713,
+          "endMs": 12171,
+          "highlight": false
+        },
+        {
+          "text": "sont",
+          "startMs": 12171,
+          "endMs": 12695,
+          "highlight": false
+        },
+        {
+          "text": "intégrés",
+          "startMs": 12695,
+          "endMs": 13480,
+          "highlight": true
+        },
+        {
+          "text": "partout.",
+          "startMs": 13480,
+          "endMs": 14200,
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "words": [
+        {
+          "text": "Accompagnement,",
+          "startMs": 15600,
+          "endMs": 16800,
+          "highlight": false
+        },
+        {
+          "text": "formation,",
+          "startMs": 16800,
+          "endMs": 17667,
+          "highlight": false
+        },
+        {
+          "text": "vrai",
+          "startMs": 17667,
+          "endMs": 18200,
+          "highlight": false
+        },
+        {
+          "text": "contrat :",
+          "startMs": 18200,
+          "endMs": 18933,
+          "highlight": false
+        },
+        {
+          "text": "chacun",
+          "startMs": 18933,
+          "endMs": 19600,
+          "highlight": false
+        },
+        {
+          "text": "y",
+          "startMs": 19600,
+          "endMs": 19933,
+          "highlight": false
+        },
+        {
+          "text": "trouve",
+          "startMs": 19933,
+          "endMs": 20600,
+          "highlight": false
+        },
+        {
+          "text": "sa",
+          "startMs": 20600,
+          "endMs": 21000,
+          "highlight": false
+        },
+        {
+          "text": "place.",
+          "startMs": 21000,
+          "endMs": 21600,
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "words": [
+        {
+          "text": "Travaillez",
+          "startMs": 23000,
+          "endMs": 23795,
+          "highlight": false
+        },
+        {
+          "text": "avec",
+          "startMs": 23795,
+          "endMs": 24249,
+          "highlight": false
+        },
+        {
+          "text": "une",
+          "startMs": 24249,
+          "endMs": 24647,
+          "highlight": false
+        },
+        {
+          "text": "ETA.",
+          "startMs": 24647,
+          "endMs": 25044,
+          "highlight": true
+        },
+        {
+          "text": "L'inclusion",
+          "startMs": 25044,
+          "endMs": 25840,
+          "highlight": false
+        },
+        {
+          "text": "se",
+          "startMs": 25840,
+          "endMs": 26180,
+          "highlight": false
+        },
+        {
+          "text": "construit",
+          "startMs": 26180,
+          "endMs": 26919,
+          "highlight": false
+        },
+        {
+          "text": "ensemble.",
+          "startMs": 26919,
+          "endMs": 27600,
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

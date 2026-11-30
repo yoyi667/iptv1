@@ -1,0 +1,31 @@
+{
+  "_doc": "Texte de la voix off, scène par scène. Chaque mot s'affiche à l'écran au moment où il est prononcé (timestamps Whisper). 'highlight' = mots mis en valeur. 'fallback' = fenêtre utilisée tant qu'il n'y a pas de voix off.",
+  "fps": 30,
+  "durationInSeconds": 30,
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "Les ETA sont des entreprises de travail adapté.",
+      "highlight": ["ETA", "adapté"],
+      "fallback": [0.6, 5.6]
+    },
+    {
+      "id": "integration",
+      "text": "Handicap mental, handicap moteur, ou encore psychose : ils sont intégrés partout.",
+      "highlight": ["intégrés", "partout"],
+      "fallback": [7.0, 14.2]
+    },
+    {
+      "id": "support",
+      "text": "Accompagnement, formation, vrai contrat : chacun y trouve sa place.",
+      "highlight": ["place"],
+      "fallback": [15.6, 21.6]
+    },
+    {
+      "id": "cta",
+      "text": "Travaillez avec une ETA. L'inclusion se construit ensemble.",
+      "highlight": ["ETA", "ensemble"],
+      "fallback": [23.0, 27.6]
+    }
+  ]
+}

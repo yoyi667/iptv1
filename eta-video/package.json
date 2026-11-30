@@ -1,0 +1,29 @@
+{
+  "name": "eta-video",
+  "version": "1.0.0",
+  "description": "Vidéo motion design 30 s sur les ETA (Remotion)",
+  "scripts": {
+    "transcribe": "node scripts/transcribe.mjs",
+    "dev": "node scripts/transcribe.mjs --skip-whisper && remotion studio",
+    "render": "node scripts/transcribe.mjs && remotion render ETA out/eta.mp4",
+    "render:fast": "node scripts/transcribe.mjs --skip-whisper && remotion render ETA out/eta.mp4",
+    "typecheck": "tsc"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@remotion/captions": "^4.0.548",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/install-whisper-cpp": "^4.0.548",
+    "@remotion/media-utils": "^4.0.548",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
