@@ -32,9 +32,12 @@ if (!exists('musique')) {
       });
     }
     // petites notes de « piano » arpégées
-    const step = 0.9375, s = Math.floor(t / step), st = t - s * step;
+    const step = 60 / 128 / 2, s = Math.floor(t / step), st = t - s * step;
     const notes = chords[Math.floor((s * step) / cd) % 4];
-    v += 0.05 * Math.sin(2 * Math.PI * f(notes[s % 4] + 12) * t) * Math.exp(-st * 3);
+    v += 0.05 * Math.sin(2 * Math.PI * f(notes[s % 4] + 12) * t) * Math.exp(-st * 6);
+    const beat = 60 / 128, bt = t % beat, half = (t + beat / 2) % beat;
+    v += 0.22 * Math.sin(2 * Math.PI * (50 + 90 * Math.exp(-bt * 30)) * bt) * Math.exp(-bt * 9);
+    v += 0.025 * (Math.random() * 2 - 1) * Math.exp(-half * 60);
     const fade = Math.min(1, t / 3, (60 - t) / 4);
     out[i] = v * fade;
   }
