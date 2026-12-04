@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /legacy-iptv/
+
+Sitemap: https://brain.example.com/sitemap.xml

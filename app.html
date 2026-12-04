@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mon espace · BRAIN</title>
+  <meta name="description" content="L'appli BRAIN : tâches, notes, budget et épargne, enregistrés sur ton appareil.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f1014">
+  <link rel="canonical" href="https://brain.example.com/app.html">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Thème appliqué avant l'affichage pour éviter un flash -->
+  <script>try{var d=JSON.parse(localStorage.getItem('brain.data.v1')||'{}');if(d.settings&&d.settings.theme==='b')document.documentElement.dataset.theme='b';}catch(e){}</script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="app-body" data-page="app">
+  <a class="skip-link" href="#main" data-i18n="app.skip">Aller au contenu</a>
+
+  <div class="app-shell">
+    <!-- Barre latérale (ordinateur) -->
+    <aside class="app-side">
+      <a class="logo" href="index.html" aria-label="BRAIN, accueil du site">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 5.5c-2.6-1.9-6.6-.7-7.2 2.5-2.9.5-4.3 3.6-3 6.1-1.9 1.9-1.4 5.3 1 6.4-.1 3 2.8 5.2 5.6 4.3 1.2 1.9 3.3 2.2 3.6 1.7z M17 5.5c2.6-1.9 6.6-.7 7.2 2.5 2.9.5 4.3 3.6 3 6.1 1.9 1.9 1.4 5.3-1 6.4.1 3-2.8 5.2-5.6 4.3-1.2 1.9-3.3 2.2-3.6 1.7z M9.5 12.5c1.6.2 2.6 1.4 2.6 3 M22.5 12.5c-1.6.2-2.6 1.4-2.6 3 M8.8 19c1.4-.6 3-.2 3.8 1 M23.2 19c-1.4-.6-3-.2-3.8 1" fill="none" stroke="#e3a33b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>BRAIN</span>
+      </a>
+      <nav class="app-nav" id="side-nav" aria-label="Sections" data-i18n-attr="aria-label:app.sections"></nav>
+      <div class="side-foot">
+        <div class="lang-switch" role="group" aria-label="Langue" data-i18n-attr="aria-label:common.language" data-lang-switch></div>
+        <span data-i18n="side.local">Tout est enregistré sur cet appareil.</span>
+        <span><a href="privacy.html" data-i18n="common.privacy">Confidentialité</a> · <a href="cgu.html" data-i18n="common.terms">Conditions d'utilisation</a></span>
+      </div>
+    </aside>
+
+    <div>
+      <!-- En-tête (mobile) -->
+      <header class="app-mobile-head">
+        <a class="logo" href="index.html" aria-label="BRAIN, accueil du site">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 5.5c-2.6-1.9-6.6-.7-7.2 2.5-2.9.5-4.3 3.6-3 6.1-1.9 1.9-1.4 5.3 1 6.4-.1 3 2.8 5.2 5.6 4.3 1.2 1.9 3.3 2.2 3.6 1.7z M17 5.5c2.6-1.9 6.6-.7 7.2 2.5 2.9.5 4.3 3.6 3 6.1 1.9 1.9 1.4 5.3-1 6.4.1 3-2.8 5.2-5.6 4.3-1.2 1.9-3.3 2.2-3.6 1.7z" fill="none" stroke="#e3a33b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>BRAIN</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Langue" data-i18n-attr="aria-label:common.language" data-lang-switch></div>
+      </header>
+
+      <main id="main" class="app-main" tabindex="-1">
+
+        <!-- ============ AUJOURD'HUI ============ -->
+        <section class="view" id="view-today" aria-labelledby="h-today">
+          <div class="app-top">
+            <div>
+              <h1 id="h-today">Bonjour</h1>
+              <p class="sub" id="today-date"></p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-propose" data-i18n="tasks.propose">Propose-m'en 3</button>
+          </div>
+          <div class="stats" id="today-stats"></div>
+          <div id="focus-box"></div>
+          <div class="grid-side">
+            <div class="card">
+              <div class="card-head">
+                <h2 data-i18n="tasks.list">Tâches</h2>
+                <div class="segmented" id="task-filter" role="group" aria-label="Filtre" data-i18n-attr="aria-label:tasks.filter">
+                  <button type="button" data-filter="active" aria-pressed="true" data-i18n="filter.active">À faire</button>
+                  <button type="button" data-filter="done" aria-pressed="false" data-i18n="filter.done">Faites</button>
+                  <button type="button" data-filter="all" aria-pressed="false" data-i18n="filter.all">Toutes</button>
+                </div>
+              </div>
+              <ul class="list" id="task-list"></ul>
+            </div>
+            <div class="card">
+              <h2 data-i18n="tasks.add">Ajouter une tâche</h2>
+              <form class="form" id="form-task" novalidate>
+                <div class="field">
+                  <label for="task-text" data-i18n="tasks.label">Nouvelle tâche</label>
+                  <input class="input" id="task-text" name="text" maxlength="140" required autocomplete="off" aria-describedby="err-task-text" data-i18n-attr="placeholder:tasks.placeholder">
+                  <span class="field-error" id="err-task-text" data-for="text" aria-live="polite"></span>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="task-due" data-i18n="tasks.due">Pour le</label>
+                    <input class="input" type="date" id="task-due" name="due" aria-describedby="err-task-due">
+                    <span class="field-error" id="err-task-due" data-for="due" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="task-prio" data-i18n="tasks.prio">Priorité</label>
+                    <select class="select" id="task-prio" name="prio">
+                      <option value="normal" data-i18n="prio.normal">Normale</option>
+                      <option value="high" data-i18n="prio.high">Haute</option>
+                      <option value="low" data-i18n="prio.low">Basse</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <p class="form-msg" role="alert"></p>
+                <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="btn.add">Ajouter</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ NOTES ============ -->
+        <section class="view" id="view-notes" aria-labelledby="h-notes" hidden>
+          <div class="app-top">
+            <h1 id="h-notes" data-i18n="nav.notes">Notes</h1>
+            <button type="button" class="btn btn-primary" id="btn-new-note" data-i18n="notes.new">Nouvelle note</button>
+          </div>
+          <div class="notes-layout">
+            <div class="card">
+              <label class="visually-hidden" for="note-search" data-i18n="notes.search">Rechercher</label>
+              <input class="input" type="search" id="note-search" data-i18n-attr="placeholder:notes.search">
+              <ul class="list note-list" id="note-list" style="margin-top:.7rem"></ul>
+            </div>
+            <div class="card" id="note-editor">
+              <div class="card-head">
+                <div class="segmented" role="group" aria-label="Mode" data-i18n-attr="aria-label:notes.mode">
+                  <button type="button" data-mode="edit" aria-pressed="true" data-i18n="notes.edit">Écrire</button>
+                  <button type="button" data-mode="read" aria-pressed="false" data-i18n="notes.preview">Lire</button>
+                </div>
+                <div class="form-actions">
+                  <span class="muted" id="note-status" aria-live="polite"></span>
+                  <button type="button" class="icon-btn" id="btn-del-note" data-i18n-attr="aria-label:notes.delete;title:notes.delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+              <label class="visually-hidden" for="note-title" data-i18n="notes.titlePh">Titre</label>
+              <input class="note-title-input" id="note-title" maxlength="120" data-i18n-attr="placeholder:notes.titlePh">
+              <label class="visually-hidden" for="note-body" data-i18n="notes.body">Contenu</label>
+              <textarea class="textarea" id="note-body" maxlength="20000" data-i18n-attr="placeholder:notes.bodyPh"></textarea>
+              <div class="note-preview" id="note-preview" hidden></div>
+              <div class="backlinks" id="note-backlinks"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ LIENS ET FICHIERS ============ -->
+        <section class="view" id="view-links" aria-labelledby="h-links" hidden>
+          <div class="app-top"><h1 id="h-links" data-i18n="nav.links">Liens et fichiers</h1></div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 data-i18n="links.title">Liens</h2>
+              <form class="form" id="form-link" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="link-name" data-i18n="links.name">Nom</label>
+                    <input class="input" id="link-name" name="name" maxlength="80" required autocomplete="off" aria-describedby="err-link-name">
+                    <span class="field-error" id="err-link-name" data-for="name" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="link-tag" data-i18n="links.tag">Étiquette</label>
+                    <input class="input" id="link-tag" name="tag" maxlength="30" autocomplete="off" aria-describedby="err-link-tag">
+                    <span class="field-error" id="err-link-tag" data-for="tag" aria-live="polite"></span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="link-url" data-i18n="links.url">Adresse</label>
+                  <input class="input" type="url" id="link-url" name="url" maxlength="2000" required placeholder="https://" autocomplete="off" inputmode="url" aria-describedby="err-link-url">
+                  <span class="field-error" id="err-link-url" data-for="url" aria-live="polite"></span>
+                </div>
+                <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <p class="form-msg" role="alert"></p>
+                <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="btn.add">Ajouter</button></div>
+              </form>
+              <ul class="list" id="link-list" style="margin-top:1rem"></ul>
+            </div>
+            <div class="card">
+              <h2 data-i18n="files.title">Fichiers</h2>
+              <form class="form" id="form-file" novalidate>
+                <div class="field">
+                  <label for="file-input" data-i18n="files.pick">Choisir un fichier</label>
+                  <input class="input" type="file" id="file-input" name="file" aria-describedby="file-hint err-file">
+                  <span class="muted" id="file-hint" data-i18n="files.hint">1,5 Mo maximum par fichier.</span>
+                  <span class="field-error" id="err-file" data-for="file" aria-live="polite"></span>
+                </div>
+                <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <p class="form-msg" role="alert"></p>
+                <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="files.save">Enregistrer</button></div>
+              </form>
+              <ul class="list" id="file-list" style="margin-top:1rem"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ BUDGET ============ -->
+        <section class="view" id="view-budget" aria-labelledby="h-budget" hidden>
+          <div class="app-top">
+            <h1 id="h-budget" data-i18n="nav.budget">Budget</h1>
+            <div class="month-nav">
+              <button type="button" class="icon-btn" id="month-prev" data-i18n-attr="aria-label:budget.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <strong id="month-label" aria-live="polite"></strong>
+              <button type="button" class="icon-btn" id="month-next" data-i18n-attr="aria-label:budget.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="stats" id="budget-stats"></div>
+          <div class="grid-side">
+            <div>
+              <div class="card">
+                <h2 data-i18n="budget.addTitle">Nouvelle dépense</h2>
+                <form class="form" id="form-expense" novalidate>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="exp-label" data-i18n="budget.label">Libellé</label>
+                      <input class="input" id="exp-label" name="label" maxlength="80" required autocomplete="off" aria-describedby="err-exp-label">
+                      <span class="field-error" id="err-exp-label" data-for="label" aria-live="polite"></span>
+                    </div>
+                    <div class="field">
+                      <label for="exp-amount" data-i18n="budget.amount">Montant</label>
+                      <input class="input" id="exp-amount" name="amount" inputmode="decimal" required autocomplete="off" placeholder="0,00" aria-describedby="err-exp-amount">
+                      <span class="field-error" id="err-exp-amount" data-for="amount" aria-live="polite"></span>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="exp-cat" data-i18n="budget.cat">Catégorie</label>
+                      <select class="select" id="exp-cat" name="cat"></select>
+                    </div>
+                    <div class="field">
+                      <label for="exp-date" data-i18n="budget.date">Date</label>
+                      <input class="input" type="date" id="exp-date" name="date" required aria-describedby="err-exp-date">
+                      <span class="field-error" id="err-exp-date" data-for="date" aria-live="polite"></span>
+                    </div>
+                  </div>
+                  <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                  <p class="form-msg" role="alert"></p>
+                  <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="btn.add">Ajouter</button></div>
+                </form>
+              </div>
+              <div class="card">
+                <h2 data-i18n="budget.list">Dépenses du mois</h2>
+                <ul class="list" id="expense-list"></ul>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <h2 data-i18n="budget.monthly">Budget du mois</h2>
+                <form class="form" id="form-budget" novalidate>
+                  <div class="field">
+                    <label for="budget-amount" data-i18n="budget.monthlyLabel">Montant mensuel</label>
+                    <input class="input" id="budget-amount" name="amount" inputmode="decimal" required autocomplete="off" aria-describedby="err-budget-amount">
+                    <span class="field-error" id="err-budget-amount" data-for="amount" aria-live="polite"></span>
+                  </div>
+                  <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                  <p class="form-msg" role="alert"></p>
+                  <div class="form-actions"><button class="btn" type="submit" data-i18n="budget.set">Enregistrer</button></div>
+                </form>
+              </div>
+              <div class="card">
+                <h2 data-i18n="budget.byCat">Par catégorie</h2>
+                <div id="cat-bars"></div>
+                <button type="button" class="btn btn-sm" id="btn-tips" data-i18n="budget.tips">Propose-m'en 3 économies</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ÉPARGNE ============ -->
+        <section class="view" id="view-goals" aria-labelledby="h-goals" hidden>
+          <div class="app-top"><h1 id="h-goals" data-i18n="nav.goals">Épargne</h1></div>
+          <div class="card">
+            <h2 data-i18n="goals.new">Nouvel objectif</h2>
+            <form class="form" id="form-goal" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="goal-name" data-i18n="goals.name">Nom</label>
+                  <input class="input" id="goal-name" name="name" maxlength="60" required autocomplete="off" aria-describedby="err-goal-name" data-i18n-attr="placeholder:goals.namePh">
+                  <span class="field-error" id="err-goal-name" data-for="name" aria-live="polite"></span>
+                </div>
+                <div class="field">
+                  <label for="goal-target" data-i18n="goals.target">Montant visé</label>
+                  <input class="input" id="goal-target" name="target" inputmode="decimal" required autocomplete="off" aria-describedby="err-goal-target">
+                  <span class="field-error" id="err-goal-target" data-for="target" aria-live="polite"></span>
+                </div>
+                <div class="field">
+                  <label for="goal-saved" data-i18n="goals.saved">Déjà de côté</label>
+                  <input class="input" id="goal-saved" name="saved" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="err-goal-saved">
+                  <span class="field-error" id="err-goal-saved" data-for="saved" aria-live="polite"></span>
+                </div>
+                <div class="field">
+                  <label for="goal-deadline" data-i18n="goals.deadline">Pour quand</label>
+                  <input class="input" type="date" id="goal-deadline" name="deadline" aria-describedby="err-goal-deadline">
+                  <span class="field-error" id="err-goal-deadline" data-for="deadline" aria-live="polite"></span>
+                </div>
+              </div>
+              <fieldset class="field" style="border:0;padding:0;margin:0">
+                <legend class="label" data-i18n="goals.theme" style="margin-bottom:.4rem">Thème</legend>
+                <div class="theme-picker" id="goal-themes"></div>
+              </fieldset>
+              <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+              <p class="form-msg" role="alert"></p>
+              <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="goals.create">Créer l'objectif</button></div>
+            </form>
+          </div>
+          <div class="goals" id="goal-list" style="margin-top:1.2rem"></div>
+        </section>
+
+        <!-- ============ RAPPELS ============ -->
+        <section class="view" id="view-reminders" aria-labelledby="h-rem" hidden>
+          <div class="app-top">
+            <div>
+              <h1 id="h-rem" data-i18n="nav.reminders">Rappels</h1>
+              <p class="sub" data-i18n="rem.hint">Le fichier .ics s'ouvre dans Calendrier sur iPhone et Mac.</p>
+            </div>
+            <button type="button" class="btn" id="btn-export-all" data-i18n="rem.exportAll">Tout exporter (.ics)</button>
+          </div>
+          <div class="grid-side">
+            <div class="card">
+              <h2 data-i18n="rem.list">À venir</h2>
+              <ul class="list" id="rem-list"></ul>
+            </div>
+            <div class="card">
+              <h2 data-i18n="rem.new">Nouveau rappel</h2>
+              <form class="form" id="form-rem" novalidate>
+                <div class="field">
+                  <label for="rem-title" data-i18n="rem.title">Quoi</label>
+                  <input class="input" id="rem-title" name="title" maxlength="100" required autocomplete="off" aria-describedby="err-rem-title" data-i18n-attr="placeholder:rem.titlePh">
+                  <span class="field-error" id="err-rem-title" data-for="title" aria-live="polite"></span>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="rem-date" data-i18n="rem.date">Date</label>
+                    <input class="input" type="date" id="rem-date" name="date" required aria-describedby="err-rem-date">
+                    <span class="field-error" id="err-rem-date" data-for="date" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="rem-time" data-i18n="rem.time">Heure</label>
+                    <input class="input" type="time" id="rem-time" name="time" required value="09:00" aria-describedby="err-rem-time">
+                    <span class="field-error" id="err-rem-time" data-for="time" aria-live="polite"></span>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="rem-duration" data-i18n="rem.duration">Durée (min)</label>
+                    <input class="input" type="number" id="rem-duration" name="duration" min="5" max="1440" step="5" value="30" required aria-describedby="err-rem-duration">
+                    <span class="field-error" id="err-rem-duration" data-for="duration" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="rem-repeat" data-i18n="rem.repeat">Répéter</label>
+                    <select class="select" id="rem-repeat" name="repeat">
+                      <option value="none" data-i18n="rep.none">Jamais</option>
+                      <option value="weekly" data-i18n="rep.weekly">Chaque semaine</option>
+                      <option value="monthly" data-i18n="rep.monthly">Chaque mois</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="rem-alarm" data-i18n="rem.alarm">Alerte</label>
+                    <select class="select" id="rem-alarm" name="alarm">
+                      <option value="15" data-i18n="alarm.15">15 min avant</option>
+                      <option value="60" data-i18n="alarm.60">1 h avant</option>
+                      <option value="1440" data-i18n="alarm.1440">La veille</option>
+                      <option value="0" data-i18n="alarm.0">Aucune</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="rem-note" data-i18n="rem.note">Note</label>
+                  <input class="input" id="rem-note" name="note" maxlength="300" autocomplete="off" aria-describedby="err-rem-note">
+                  <span class="field-error" id="err-rem-note" data-for="note" aria-live="polite"></span>
+                </div>
+                <div class="hp-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <p class="form-msg" role="alert"></p>
+                <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="btn.add">Ajouter</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ RÉGLAGES ============ -->
+        <section class="view" id="view-settings" aria-labelledby="h-set" hidden>
+          <div class="app-top"><h1 id="h-set" data-i18n="nav.settings">Réglages</h1></div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 data-i18n="set.appearance">Apparence</h2>
+              <div class="form">
+                <div class="field">
+                  <span class="label" id="lbl-theme" data-i18n="set.theme">Thème</span>
+                  <div class="segmented" role="group" aria-labelledby="lbl-theme" id="theme-switch">
+                    <button type="button" data-theme-set="a" aria-pressed="true" data-i18n="set.themeA">Encre et ambre</button>
+                    <button type="button" data-theme-set="b" aria-pressed="false" data-i18n="set.themeB">Papier et sauge</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="set-currency" data-i18n="set.currency">Devise</label>
+                  <select class="select" id="set-currency">
+                    <option value="EUR">EUR €</option>
+                    <option value="USD">USD $</option>
+                    <option value="GBP">GBP £</option>
+                    <option value="CHF">CHF</option>
+                    <option value="CAD">CAD $</option>
+                    <option value="RUB">RUB ₽</option>
+                    <option value="MXN">MXN $</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h2 data-i18n="set.data">Tes données</h2>
+              <p class="muted" id="storage-info"></p>
+              <div class="form-actions">
+                <button type="button" class="btn" id="btn-export" data-i18n="set.export">Exporter une sauvegarde</button>
+                <label class="btn" for="import-file" data-i18n="set.import">Importer une sauvegarde</label>
+                <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden">
+              </div>
+              <div class="form-actions" style="margin-top:1rem">
+                <button type="button" class="btn btn-danger" id="btn-wipe" data-i18n="set.wipe">Tout effacer</button>
+                <button type="button" class="btn btn-quiet" data-consent-open data-i18n="set.cookies">Revoir mon choix sur les cookies</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Barre d'onglets (mobile) -->
+  <nav class="tabbar" id="tab-nav" aria-label="Sections" data-i18n-attr="aria-label:app.sections"></nav>
+
+  <!-- Fenêtre « Propose-m'en 3 » -->
+  <dialog class="sheet" id="pick-dialog" aria-labelledby="pick-title">
+    <h2 id="pick-title"></h2>
+    <p class="muted" id="pick-sub"></p>
+    <div class="choices" id="pick-choices"></div>
+    <div class="form-actions"><button type="button" class="btn btn-quiet" id="pick-close" data-i18n="pick.close">Fermer</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" hidden></div>
+</body>
+</html>
