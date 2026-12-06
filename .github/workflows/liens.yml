@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Tester les liens externes
         run: |
@@ -65,7 +65,7 @@ jobs:
               "$srv/json/stations/search?hidebroken=true&order=votes&reverse=true&limit=80&countrycode=BE" \
               | tr -d '\r' | grep -i '^access-control-allow-origin:' || true)
             n=$(python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$f" 2>/dev/null || echo 0)
-            echo "$srv : $n stations, ${cors:-pas d'en-tête CORS}"
+            echo "$srv : $n stations, ${cors:-aucun en-tête CORS}"
             if [ "$n" -gt 0 ] && [ -n "$cors" ]; then ok=1; fi
           done
           test "$ok" -eq 1
