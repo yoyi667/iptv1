@@ -113,6 +113,14 @@ const NOMS_FREETV = { usa: 'us', uk: 'uk', korea: 'kr', north_korea: 'kp', trini
   bosnia_and_herzegovina: 'ba', north_macedonia: 'mk', united_arab_emirates: 'ae', russia: 'ru', iran: 'ir',
   macau: 'mo', hong_kong: 'hk', taiwan: 'tw', kosovo: 'xk', vietnam: 'vn', moldova: 'md', turkey: 'tr' };
 const parNomAnglais = new Map(lireCsv(paysCsv).map(p => [p.name.toLowerCase(), p.code.toLowerCase()]));
+// Les listes ajoutent souvent le pays en anglais au nom (« ATV (Belgium) ») : inutile, la chaîne est déjà rangée sous son pays.
+const nomAnglaisDuPays = new Map(lireCsv(paysCsv).map(p => [p.code.toLowerCase(), p.name]));
+const sansPays = (nom, code) => {
+  const a = nomAnglaisDuPays.get(code);
+  if (!a) return nom;
+  const r = nom.replace(new RegExp('\\s*\\(' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\)', 'i'), '').replace(/\s+/g, ' ').trim();
+  return r || nom;
+};
 async function listesFreeTv() {
   let readme = '';
   try { readme = await telechargerTexte(FREETV + 'README.md'); } catch { journal('Free-TV injoignable.'); return []; }
@@ -158,7 +166,7 @@ function traiter(e, codeListe, source) {
   const cle = idCanal ? (principal ? idCanal : guide) : p + ':' + nettoyerNom(e.nom).toLowerCase();
   const cats = c ? c.categories.split(';').map(k => CATEGORIES[k] ?? '').filter(Boolean) : [];
   candidats.push({
-    id: empreinte(cleUrl), cle, nom: nettoyerNom(e.nom) || (c && c.name) || 'Sans nom', pays: p,
+    id: empreinte(cleUrl), cle, nom: sansPays(nettoyerNom(e.nom), p) || (c && c.name) || 'Sans nom', pays: p,
     categorie: cats[0] || (e.attr && e.attr['group-title'] && e.attr['group-title'] !== 'Undefined' ? e.attr['group-title'] : ''),
     logo: logos.get(guide) || logos.get(idCanal) || e.logoSource || (e.attr && e.attr['tvg-logo']) || '',
     url: cleUrl, guide, source,

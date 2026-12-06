@@ -35,8 +35,9 @@ for (const [r, n] of Object.entries(s.ecarteesParRaison).sort((a, b) => b[1] - a
 md += `\nLe détail (nom, pays, raison, serveur) est dans data/ecartees.json.\n`;
 
 const raisons = {};
+// Raisons regroupées : « erreur 403 » et « erreur 404 » deviennent « erreur HTTP 4xx ».
 chaines.filter(c => c.statut === 'instable' || c.statut === 'morte').forEach(c => {
-  const r = (c.raison || 'inconnue').replace(/\(.*\)/, '').replace(/\d+/g, 'N').trim(); raisons[r] = (raisons[r] || 0) + 1;
+  const r = (c.raison || 'inconnue').replace(/\(.*\)/, '').replace(/\b([1-5])\d\d\b/g, 'HTTP $1xx').trim(); raisons[r] = (raisons[r] || 0) + 1;
 });
 md += `\n## Chaînes masquées après les tests, par raison\n\n`;
 for (const [r, n] of Object.entries(raisons).sort((a, b) => b[1] - a[1]).slice(0, 25)) md += `- ${n} : ${r}\n`;
