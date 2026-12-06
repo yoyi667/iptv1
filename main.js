@@ -46,7 +46,9 @@ const CONFIG = {
   },
 
   // Service radio gratuit (Radio Browser) : plusieurs serveurs, essayés dans l'ordre.
-  radio: ['https://de2.api.radio-browser.info', 'https://fi1.api.radio-browser.info', 'https://de1.api.radio-browser.info'],
+  // Seuls les serveurs qui autorisent l'appel depuis une page web (en-tête CORS) sont utiles ici ;
+  // la vérification des liens sur GitHub le contrôle chaque semaine.
+  radio: ['https://de2.api.radio-browser.info', 'https://de1.api.radio-browser.info'],
 
   // Applications et services officiels (liens externes).
   applications: [

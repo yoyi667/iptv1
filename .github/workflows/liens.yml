@@ -55,7 +55,7 @@ jobs:
 
       # Radio : le même appel que l'application (stations belges), avec l'en-tête Origin d'un navigateur.
       # Réussit si au moins un serveur Radio Browser répond, autorise l'appel depuis une page web (CORS)
-      # et renvoie des stations.
+      # et renvoie des stations ; un avertissement signale chaque serveur de la liste qui ne convient plus.
       - name: Vérifier le service radio
         run: |
           ok=0
@@ -66,6 +66,6 @@ jobs:
               | tr -d '\r' | grep -i '^access-control-allow-origin:' || true)
             n=$(python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$f" 2>/dev/null || echo 0)
             echo "$srv : $n stations, ${cors:-aucun en-tête CORS}"
-            if [ "$n" -gt 0 ] && [ -n "$cors" ]; then ok=1; fi
+            if [ "$n" -gt 0 ] && [ -n "$cors" ]; then ok=$((ok + 1)); else echo "::warning::$srv ne convient plus (stations ou CORS manquants)"; fi
           done
-          test "$ok" -eq 1
+          test "$ok" -gt 0
