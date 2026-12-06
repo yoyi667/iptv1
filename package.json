@@ -1,0 +1,18 @@
+{
+  "name": "issachanel",
+  "private": true,
+  "type": "module",
+  "description": "ISSACHANEL : télévision et radio gratuites, uniquement les chaînes qui fonctionnent.",
+  "scripts": {
+    "collecter": "node scripts/collecter.mjs",
+    "tester": "node scripts/tester.mjs",
+    "tester-navigateur": "node scripts/tester-navigateur.mjs",
+    "construire": "node scripts/construire.mjs",
+    "catalogue": "node scripts/tout.mjs",
+    "serveur": "node scripts/serveur.mjs"
+  },
+  "devDependencies": {
+    "hls.js": "1.7.4",
+    "playwright": "1.63.0"
+  }
+}

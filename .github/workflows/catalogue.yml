@@ -1,0 +1,66 @@
+# Test automatique des chaînes ISSACHANEL.
+# Trois passages par jour (toutes les 8 heures) : une chaîne est affichée si elle réussit
+# au moins 2 de ses 3 derniers tests. Les résultats sont enregistrés dans le dossier data/.
+name: Test des chaînes
+
+on:
+  schedule:
+    - cron: '23 0,8,16 * * *'   # 00 h 23, 08 h 23 et 16 h 23 (heure UTC)
+  workflow_dispatch:             # bouton « Run workflow » dans l'onglet Actions
+    inputs:
+      pays:
+        description: 'Pays à tester (tous, francophones, ou codes séparés par des virgules)'
+        default: 'tous'
+  push:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/catalogue.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer ffmpeg (ffprobe)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
+      - name: Installer les outils de test
+        run: npm ci --no-audit --no-fund
+
+      - name: Collecter, tester, construire
+        run: |
+          node scripts/collecter.mjs --pays=${{ github.event.inputs.pays || 'tous' }}
+          node scripts/tester.mjs --paralleles=64 --budget=120
+          node scripts/tester-navigateur.mjs --paralleles=16 --budget=170 --navigateur=chrome
+          node scripts/construire.mjs
+          node scripts/rapport.mjs
+
+      - name: Enregistrer les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git commit -q -m "Catalogue : test du $(date -u '+%Y-%m-%d %H:%M') UTC"
+          for essai in 1 2 3 4; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((essai * 10))
+          done
+          exit 1
+
+      - name: Résumé
+        if: always()
+        run: test -f data/rapport.md && cat data/rapport.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -1,0 +1,64 @@
+# Chaînes payantes connues : une expression par ligne, comparée au nom de la chaîne (sans tenir compte des majuscules).
+# Ces chaînes sont écartées du catalogue, même si un flux public circule.
+# Liste tenue à la main, non exhaustive : ajoute une ligne pour écarter une autre chaîne.
+^canal\+(?! ?(en clair|haiti))
+^c8$
+^bein
+^osn
+^sky (sport|cinema|cinéma|atlantic|showcase|max|comedy|crime|documentaries|witness|arts|kids|nature|history)
+^dazn
+^rmc sport
+^eurosport
+^ocs
+^cin[ée] ?\+
+^cin[ée]ma\+
+^hbo
+^showtime
+^starz
+^cinemax
+^espn
+^fox sports
+^supersport
+^premier sports
+^tnt sports
+^bt sport
+^movistar
+^setanta
+^arena sport
+^polsat sport
+^ziggo sport
+^viaplay
+^play ?sports
+^eleven sports
+^canal ?\+ ?sport
+^infosport\+?
+^golf\+?
+^paramount\+
+^disney channel
+^disney junior
+^nickelodeon
+^cartoon network
+^boomerang
+^teletoon\+
+^mangas$
+^game one$
+^j-one$
+^nat ?geo
+^national geographic
+^discovery
+^ushuaïa ?tv
+^planete\+
+^planète\+
+^tcm cin[ée]ma
+^paris premi[eè]re
+^teva$
+^mcm$
+^comedie\+
+^comédie\+
+^polar\+
+^warner tv
+^syfy
+^13e ?rue
+^série club
+^serie club
+^trace (urban|africa|latina|caribbean|gospel)
