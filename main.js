@@ -618,7 +618,8 @@ const CONFIG = {
     const adresses = [c.u].concat(c.s || []);
     let url = adresses[k], monte = false;
     if (location.protocol === 'https:' && /^http:/i.test(url)) { url = 'https:' + url.slice(5); monte = true; }
-    const direct = c.radio || /\.(mp4|webm|mp3|aac|ogg|opus)(\?|$)/i.test(url);
+    // Lecture directe pour les fichiers et la plupart des radios ; hls.js pour tout flux HLS (.m3u8), radio comprise.
+    const direct = !/\.m3u8?(\?|$)/i.test(url) && (c.radio || /\.(mp4|webm|mp3|aac|ogg|opus)(\?|$)/i.test(url));
     const natif = appleNatif && video.canPlayType('application/vnd.apple.mpegurl');
     const enEchec = () => {
       if (monJeton !== jeton) return;
