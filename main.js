@@ -363,9 +363,12 @@ const CONFIG = {
   function logo(c) {
     const initiales = (c.n || '?').replace(/[^A-Za-z0-9À-ÿ ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(m => m[0]).join('').toUpperCase() || 'TV';
     if (!c.l) return el('span', { class: 'logo sans', 'aria-hidden': 'true', text: initiales });
+    // Les initiales restent visibles tant que le logo n'est pas arrivé, et remplacent un logo introuvable.
     const img = el('img', { src: c.l, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', width: '44', height: '44' });
-    const cadre = el('span', { class: 'logo', 'aria-hidden': 'true' }, img);
-    img.addEventListener('error', () => { cadre.className = 'logo sans'; cadre.replaceChildren(initiales); }, { once: true });
+    const texte = el('span', { text: initiales });
+    const cadre = el('span', { class: 'logo sans attente', 'aria-hidden': 'true' }, texte, img);
+    img.addEventListener('load', () => { cadre.className = 'logo'; texte.remove(); }, { once: true });
+    img.addEventListener('error', () => { cadre.className = 'logo sans'; img.remove(); }, { once: true });
     return cadre;
   }
   function ligne(c) {
@@ -599,7 +602,7 @@ const CONFIG = {
     c = parId.get(c.i) || c;
     if (multi) { affecterTuile(c); return; }
     if (!depuisZapping) echecs = 0;
-    courante = c; $('vide').hidden = true;
+    courante = c; $('vide').hidden = true; video.controls = true; // barre de lecture affichée à partir de la première chaîne
     message(''); majCartel(c); majCourante();
     osd(c.num ? String(c.num) : 'FM', c.n);
     if (!c.radio) {
@@ -873,7 +876,7 @@ const CONFIG = {
     arreterRec(); detruireHls(); jeton++; clearTimeout(minuteurDemarrage);
     if (urlEnreg) URL.revokeObjectURL(urlEnreg);
     urlEnreg = URL.createObjectURL(r.blob);
-    courante = null; majCourante(); $('vide').hidden = true;
+    courante = null; majCourante(); $('vide').hidden = true; video.controls = true;
     video.onerror = null; video.src = urlEnreg; video.play().catch(() => {});
     $('cartel-num').textContent = ''; $('cartel-nom').textContent = r.nom; $('cartel-info').textContent = t('ongletEnregs'); etoileCourante.hidden = true;
     message('');
