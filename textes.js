@@ -10,6 +10,9 @@ window.TEXTES = {
   accueilNombre: '{n} chaînes vérifiées, dernier test le {date}.',
   accueilNombreUn: 'Une chaîne vérifiée, dernier test le {date}.',
   accueilAucune: 'Le catalogue est en cours de vérification. Revenez dans quelques heures.',
+  // Copie d'aperçu ouverte dans Claude (lecture impossible dans ce cadre)
+  apercuAccueil: 'Aperçu dans Claude : vous pouvez parcourir le catalogue, mais les chaînes et les radios ne se lisent que sur le site en ligne.',
+  apercuLecture: 'Lecture impossible dans l\'aperçu Claude, qui bloque les vidéos venant d\'autres sites. Ouvrez le site en ligne pour regarder.',
   entrer: 'Entrer',
 
   // Profils

@@ -9,7 +9,9 @@
     "tester-navigateur": "node scripts/tester-navigateur.mjs",
     "construire": "node scripts/construire.mjs",
     "catalogue": "node scripts/tout.mjs",
-    "serveur": "node scripts/serveur.mjs"
+    "serveur": "node scripts/serveur.mjs",
+    "preparer": "node scripts/preparer.mjs",
+    "apercu": "node scripts/preparer.mjs --apercu"
   },
   "devDependencies": {
     "hls.js": "1.7.4",

@@ -1,0 +1,18 @@
+# En-têtes HTTP du site, appliqués par Netlify (et en local par : node scripts/serveur.mjs --entetes).
+#
+# Content-Security-Policy : seuls les scripts du site, hls.js depuis cdn.jsdelivr.net et les deux petits
+# scripts intégrés (index.html et 404.html, identifiés par leur empreinte sha256) peuvent s'exécuter.
+# Si vous modifiez l'un de ces deux scripts intégrés, recalculez son empreinte, sinon il sera bloqué :
+#   python3 -c "import re,hashlib,base64,sys;s=open(sys.argv[1]).read();[print(base64.b64encode(hashlib.sha256(m.encode()).digest()).decode()) for m in re.findall(r'<script>(.*?)</script>',s,re.S)]" index.html
+# Les vidéos, logos et radios viennent des serveurs des chaînes : media-src, img-src et connect-src restent ouverts.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-imCfgUxChdLZh+7d33WYVeNI5OYcIy06WYjia33W1UY=' 'sha256-732caF1kkP6C07e+3YPR3KuU5aG7pPhA5rAc1kpkPZU='; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob:; connect-src *; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Polices : elles ne changent jamais, le navigateur peut les garder un an.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

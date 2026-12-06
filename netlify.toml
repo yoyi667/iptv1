@@ -1,0 +1,14 @@
+# Mise en ligne sur Netlify. Site statique : rien à compiler, on copie seulement les fichiers publics.
+[build]
+  command = "node scripts/preparer.mjs --adresse=$URL"
+  publish = "dist/site"
+  # Avant chaque mise en ligne, Netlify demande à ce script s'il faut vraiment publier (voir le script).
+  ignore = "node scripts/netlify-publier.mjs"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Les outils de test (Playwright, hls.js pour les essais) ne servent pas au site : on ne les installe pas.
+  NPM_FLAGS = "--omit=dev"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
+  # Nombre de jours entre deux mises en ligne d'un nouveau catalogue (voir scripts/netlify-publier.mjs).
+  ISSACHANEL_JOURS = "3"

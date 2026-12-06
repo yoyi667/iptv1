@@ -15,8 +15,25 @@ Site statique (HTML, CSS, JavaScript, sans serveur d'application ni compilation)
 - **En ligne avec GitHub Pages** : sur GitHub, *Settings* › *Pages* › *Build and deployment* : *Deploy from a branch*, branche `main`, dossier `/ (root)`. Cochez *Enforce HTTPS*. L'adresse sera `https://yoyi667.github.io/iptv1/`. Le domaine `github.io` est servi uniquement en HTTPS, avec HSTS. Avec votre propre nom de domaine, GitHub Pages ne permet pas de régler l'en-tête HSTS : il faut alors un hébergeur ou un intermédiaire (par exemple un CDN) qui le permet.
 
 Tant que le premier test des chaînes n'est pas terminé, le dossier `data/` ne contient pas encore `catalogue.js` : l'accueil affiche alors « Le catalogue est en cours de vérification ».
+- **En ligne avec Netlify** : voir la partie 2 ci-dessous.
+- **Aperçu dans Claude** : `node scripts/preparer.mjs --apercu` prépare une copie dans `dist/apercu`, publiable comme page Claude. Claude y bloque les vidéos, logos et radios d'autres sites : on peut parcourir le catalogue, pas regarder.
 
-## 2. Changer les textes, le nom et les couleurs
+## 2. Mettre en ligne sur Netlify
+
+Tout est prêt : `netlify.toml` (réglages), `_headers` (HTTPS strict, politique de sécurité), `scripts/preparer.mjs` (copie des seuls fichiers publics) et `scripts/netlify-publier.mjs` (rythme des mises à jour).
+
+**Méthode conseillée : relier Netlify au dépôt GitHub.** Le catalogue se met alors à jour tout seul.
+
+1. Créez un compte sur [netlify.com](https://www.netlify.com) avec votre compte GitHub.
+2. *Add new project* › *Import an existing project* › *GitHub* › choisissez `yoyi667/iptv1`.
+3. *Branch to deploy* : `main` une fois ce travail fusionné (sinon `claude/nice-hopper-a1ozlq`). Ne changez rien d'autre : les réglages viennent de `netlify.toml`.
+4. *Deploy*. Ensuite, *Project configuration* › *Change project name* pour une adresse comme `issachanel.netlify.app` (si elle est libre). L'adresse du site est inscrite automatiquement dans les pages à chaque mise en ligne.
+
+**Crédits Netlify (offre gratuite)** : 300 crédits par mois ; chaque mise en ligne en coûte 15, et les visites en consomment aussi. Quand il n'y en a plus, Netlify suspend le site jusqu'au mois suivant. Le test des chaînes enregistre un catalogue 3 fois par jour : le publier à chaque fois épuiserait les crédits en une semaine. `scripts/netlify-publier.mjs` ne publie donc un nouveau catalogue que si celui en ligne a au moins 3 jours (environ 10 mises en ligne par mois, 150 crédits) ; une modification du site lui-même est publiée tout de suite. Pour changer ce délai : `ISSACHANEL_JOURS` dans `netlify.toml`. Surveillez la consommation dans Netlify (*Usage*), surtout si le site a beaucoup de visiteurs.
+
+**Méthode rapide : glisser-déposer.** Ouvrez [app.netlify.com/drop](https://app.netlify.com/drop) et déposez le fichier `issachanel-netlify.zip` (ou le dossier `dist/site` créé par `node scripts/preparer.mjs`). Le site est en ligne en quelques secondes, mais son catalogue reste figé : il faut redéposer une nouvelle copie pour le mettre à jour. Dans ce mode, l'adresse du site est inconnue au moment de la préparation : la page n'indique donc pas d'adresse officielle.
+
+## 3. Changer les textes, le nom et les couleurs
 
 | Quoi | Où |
 |---|---|
@@ -36,7 +53,7 @@ grep -rl ISSACHANEL index.html 404.html manifest.webmanifest sw.js main.js pages
 
 Si vous changez les couleurs de fond, changez aussi `theme-color` dans `index.html`, `404.html` et `manifest.webmanifest`, et vérifiez le contraste (au moins 4,5 pour 1 pour le texte).
 
-## 3. Le test des chaînes
+## 4. Le test des chaînes
 
 ### Comment une chaîne est choisie
 
@@ -65,11 +82,11 @@ Les serveurs de GitHub sont aux États-Unis : certaines chaînes belges ou fran�
 
 Le test automatique suivant en tient compte pendant 3 jours : une chaîne qui échoue depuis GitHub mais fonctionne chez vous compte comme une réussite.
 
-## 4. Retirer une chaîne à la demande d'un ayant droit
+## 5. Retirer une chaîne à la demande d'un ayant droit
 
 Ajoutez une ligne dans `scripts/retraits-manuels.txt` : `id:2M.ma` (identifiant iptv-org) ou une partie du nom. Elle disparaît au test suivant et apparaît dans `data/ecartees.json` avec la raison « retirée à la demande d'un ayant droit ».
 
-## 5. Organisation des fichiers
+## 6. Organisation des fichiers
 
 ```
 index.html            page unique de l'application
@@ -79,6 +96,7 @@ textes.js             tous les textes
 manifest.webmanifest  installation comme application
 sw.js                 fonctionnement hors ligne de l'interface (le réseau d'abord, la copie locale en secours)
 404.html, robots.txt, sitemap.xml
+netlify.toml, _headers réglages Netlify et en-têtes de sécurité
 pages/                confidentialité, conditions, cookies, mentions légales, signaler un contenu
 assets/fonts/         Bodoni Moda et Jost (licence SIL OFL, fichiers inclus)
 assets/img/           icônes, image de partage
@@ -87,6 +105,6 @@ data/                 résultats des tests (générés, ne pas modifier à la ma
 scripts/              collecte, tests, construction du catalogue, serveur local
 ```
 
-## 6. Données personnelles
+## 7. Données personnelles
 
 Aucun compte, aucun cookie, aucune mesure d'audience. Les profils, favoris, historiques et enregistrements restent dans le navigateur de l'appareil (stockage local et IndexedDB). En revanche, en regardant une chaîne ou une radio, votre adresse IP est envoyée au serveur de cette chaîne, au service Radio Browser et au CDN jsDelivr (qui fournit hls.js) : c'est indiqué dans la page Confidentialité.

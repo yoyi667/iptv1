@@ -143,7 +143,11 @@ const CONFIG = {
   racine.classList.toggle('tele', !!tele);
   racine.classList.toggle('leger', !!leger);
 
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // Copie d'aperçu publiée dans Claude (scripts/preparer.mjs --apercu) : le cadre sécurisé de Claude
+  // bloque toute vidéo, image ou donnée venant d'un autre site. On peut parcourir, pas regarder.
+  const APERCU = window.ISSACHANEL_APERCU === true;
+
+  if (!APERCU && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register(base + 'sw.js').catch(() => {});
   }
 
@@ -231,6 +235,7 @@ const CONFIG = {
     const n = CAT.total || 0;
     $('accueil-nombre').textContent = !n || !CAT.date ? t('accueilAucune')
       : t(n === 1 ? 'accueilNombreUn' : 'accueilNombre', { n: nombre(n), date: dateLongue(CAT.date) });
+    if (APERCU) $('accueil-nombre').after(el('p', { class: 'accueil-nombre note-apercu', text: t('apercuAccueil') }));
     if (!leger) $('accueil').classList.add('anime');
   }
   $('btn-entrer').addEventListener('click', () => { montrer('profils'); dessinerProfils(); focusPremier($('profils')); });
@@ -617,6 +622,7 @@ const CONFIG = {
   async function lireFlux(c, k) {
     const monJeton = ++jeton;
     arreterRec(); detruireHls(); clearTimeout(minuteurSaut); clearTimeout(minuteurDemarrage);
+    if (APERCU) { video.removeAttribute('src'); message(t('apercuLecture')); return; }
     ['choix-qualite', 'choix-son', 'choix-sous'].forEach(id => { $(id).hidden = true; });
     const adresses = [c.u].concat(c.s || []);
     let url = adresses[k], monte = false;
@@ -789,6 +795,7 @@ const CONFIG = {
   async function affecterTuile(c) {
     const tu = tuiles[tuileActive]; if (!tu) return;
     detruireTuile(tu); tu.nom = c.n; tu.etiq.textContent = c.n;
+    if (APERCU) { message(t('apercuLecture')); return; }
     let url = c.u; if (location.protocol === 'https:' && /^http:/i.test(url)) url = 'https:' + url.slice(5);
     const jouerTuile = () => tu.v.play().catch(() => {});
     if (!(appleNatif && tu.v.canPlayType('application/vnd.apple.mpegurl')) && await chargerHls() && window.Hls.isSupported()) {
@@ -915,6 +922,7 @@ const CONFIG = {
   let testEnCours = false, arretTest = false;
   async function testerTout() {
     if (testEnCours) { arretTest = true; return; }
+    if (APERCU) { toast(t('apercuLecture')); return; }
     const file = Object.values(donnees).flat().concat(perso);
     if (!file.length) { toast(t('testRien')); return; }
     testEnCours = true; arretTest = false;
@@ -1022,6 +1030,7 @@ const CONFIG = {
   $('form-radio').addEventListener('submit', async e => {
     e.preventDefault();
     const cible = $('radio-liste'), nom = $('radio-nom').value.trim();
+    if (APERCU) { cible.replaceChildren(el('li', { class: 'info', text: t('apercuLecture') })); return; }
     cible.replaceChildren(el('li', { class: 'info', text: t('radioRecherche') }));
     const q = '/json/stations/search?hidebroken=true&order=votes&reverse=true&limit=80&countrycode=' + $('radio-pays').value + (nom ? '&name=' + encodeURIComponent(nom) : '');
     let l = null;
