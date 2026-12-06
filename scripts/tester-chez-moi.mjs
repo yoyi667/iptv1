@@ -1,7 +1,7 @@
 // Test depuis ta propre connexion (par exemple en Belgique).
 // Les tests automatiques tournent à l'étranger : les chaînes réservées à la Belgique y échouent.
 // Ce script refait les tests depuis ton PC et écrit data/resultats-belgique.json.
-// Envoie ensuite ce fichier sur GitHub (voir LISEZMOI.md) : le prochain test automatique en tiendra compte
+// Envoie ensuite ce fichier sur GitHub (voir LISEZMOI.md, partie 3) : le prochain test automatique en tiendra compte
 // pendant 3 jours.
 //
 // Utilisation : node scripts/tester-chez-moi.mjs [--pays=francophones|be|be,fr,ma] [--paralleles-nav=6]

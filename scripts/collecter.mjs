@@ -45,7 +45,14 @@ else pays = String(opts.pays).split(',').map(s => s.trim().toLowerCase());
 const payantes = (await readFile(join(RACINE, 'scripts', 'payantes.txt'), 'utf8'))
   .split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => new RegExp(l, 'i'));
 
+// Retraits demandés par des ayants droit (scripts/retraits-manuels.txt)
+const manuels = (await readFile(join(RACINE, 'scripts', 'retraits-manuels.txt'), 'utf8').catch(() => ''))
+  .split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+const manuelsIds = new Set(manuels.filter(l => l.startsWith('id:')).map(l => l.slice(3).trim()));
+const manuelsNoms = manuels.filter(l => !l.startsWith('id:')).map(l => new RegExp(l, 'i'));
+
 const RAISONS = {
+  manuel: 'retirée à la demande d\'un ayant droit (ISSACHANEL)',
   ip: 'adresse IP brute (relais non officiel)',
   compte: 'lien de compte IPTV (utilisateur et mot de passe)',
   video: 'page YouTube, Twitch ou Dailymotion',
@@ -75,6 +82,7 @@ function raisonExclusion(e) {
   if (/\.(mpd|ts|flv|rtmp)(\?|$)/i.test(u.pathname) && !/\.m3u8/i.test(u.pathname)) return 'protocole';
   const idCanal = (e.guide || '').split('@')[0];
   const c = canaux.get(idCanal);
+  if (manuelsIds.has(idCanal) || manuelsNoms.some(r => r.test(nettoyerNom(e.nom)))) return 'manuel';
   if (bloques.has(idCanal)) return bloques.get(idCanal) === 'nsfw' ? 'adulte' : 'ayantdroit';
   if (c) {
     if (c.is_nsfw === 'TRUE' || /(^|;)xxx(;|$)/.test(c.categories)) return 'adulte';

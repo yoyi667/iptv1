@@ -1,0 +1,3 @@
+# Chaînes retirées à la demande d'un ayant droit (page « Signaler un contenu »).
+# Une ligne par chaîne : soit l'identifiant iptv-org (ex. id:2M.ma), soit une expression comparée au nom (ex. ^Ma Chaîne$).
+# Ajoute aussi la date et la raison en commentaire, pour garder une trace.

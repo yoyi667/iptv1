@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signaler un contenu | ISSACHANEL</title>
+<meta name="description" content="Demander le retrait d'une chaîne d'ISSACHANEL : formulaire pour les ayants droit.">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script src="../textes.js"></script>
+<script src="../main.js" defer></script>
+</head>
+<body data-base="../">
+<div class="page">
+  <header class="page-entete">
+    <a href="../" class="marque" data-nom>ISSACHANEL</a>
+    <a href="../">Retour à l'application</a>
+  </header>
+  <main>
+    <h1>Signaler un contenu</h1>
+    <p class="maj">Dernière mise à jour : 6 décembre 2026.</p>
+
+    <p>Vous êtes titulaire de droits sur une chaîne présente dans <span data-nom>ISSACHANEL</span>, ou un contenu vous pose problème ? Écrivez-nous. Nous retirons la chaîne du catalogue lors de la mise à jour suivante, en général sous 24 heures.</p>
+    <p><span data-nom>ISSACHANEL</span> n'héberge aucun programme : il contient des liens vers des flux publiés publiquement par des tiers.</p>
+    <p>Adresse de contact : <span id="contact-adresse"></span></p>
+
+    <h2>Formulaire</h2>
+    <p class="note">Le formulaire prépare un e-mail dans votre messagerie : rien n'est envoyé à un serveur depuis cette page.</p>
+    <form id="form-signaler" novalidate>
+      <label class="etiquette" for="sg-nom">Votre nom</label>
+      <input id="sg-nom" name="nom" type="text" autocomplete="name" required maxlength="120">
+      <label class="etiquette" for="sg-email">Votre adresse e-mail</label>
+      <input id="sg-email" name="email" type="text" inputmode="email" autocomplete="email" required maxlength="160">
+      <label class="etiquette" for="sg-chaine">Chaîne concernée (nom et pays)</label>
+      <input id="sg-chaine" name="chaine" type="text" required maxlength="160">
+      <label class="etiquette" for="sg-qualite">Vous êtes</label>
+      <select id="sg-qualite" name="qualite">
+        <option>Titulaire des droits</option>
+        <option>Représentant d'un titulaire des droits</option>
+        <option>Spectateur</option>
+        <option>Autre</option>
+      </select>
+      <label class="etiquette" for="sg-message">Votre demande</label>
+      <textarea id="sg-message" name="message" rows="6" required maxlength="3000"></textarea>
+      <div class="piege" aria-hidden="true"><label for="sg-site">Ne pas remplir ce champ</label><input id="sg-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+      <p id="sg-erreur" class="erreur" role="alert"></p>
+      <div class="rangee" style="margin-top:1rem"><button class="bouton bouton-plein" type="submit">Préparer l'e-mail</button></div>
+      <p id="sg-etat" class="message" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer><nav class="pied-legal" aria-label="Informations légales" data-pied></nav></footer>
+</div>
+</body>
+</html>

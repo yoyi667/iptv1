@@ -40,24 +40,47 @@ jobs:
       - name: Installer les outils de test
         run: npm ci --no-audit --no-fund
 
-      - name: Collecter, tester, construire
+      - name: Collecter et tester
         run: |
           node scripts/collecter.mjs --pays=${{ github.event.inputs.pays || 'tous' }}
           node scripts/tester.mjs --paralleles=64 --budget=120
           node scripts/tester-navigateur.mjs --paralleles=16 --budget=170 --navigateur=chrome
+
+      # Les tests durent plusieurs heures : on reprend l'historique le plus récent de la branche
+      # (passage précédent, résultats envoyés depuis le PC en Belgique) avant de calculer les statuts.
+      - name: Reprendre l'historique le plus récent
+        run: |
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          for f in data/etat-tests.json data/retraits.json data/resultats-belgique.json; do
+            if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then git show "FETCH_HEAD:$f" > "$f"; fi
+          done
+
+      - name: Construire le catalogue et le rapport
+        run: |
           node scripts/construire.mjs
           node scripts/rapport.mjs
 
+      # Seuls les fichiers produits par les scripts sont enregistrés, par-dessus la dernière
+      # version de la branche : aucun conflit possible avec un envoi fait entre-temps.
       - name: Enregistrer les résultats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
-          git commit -q -m "Catalogue : test du $(date -u '+%Y-%m-%d %H:%M') UTC"
+          GENERES="chaines.json stats.json retraits.json etat-tests.json catalogue.js sites.js ecartees.json rapport.md"
+          NOUVEAU="${RUNNER_TEMP}/nouveau"
+          mkdir -p "$NOUVEAU"
+          for f in $GENERES; do cp "data/$f" "$NOUVEAU/$f"; done
+          cp -r data/pays "$NOUVEAU/pays"
           for essai in 1 2 3 4; do
-            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
-            sleep $((essai * 10))
+            git fetch -q origin "${GITHUB_REF_NAME}"
+            git reset -q --hard FETCH_HEAD
+            for f in $GENERES; do cp "$NOUVEAU/$f" "data/$f"; done
+            rm -rf data/pays && cp -r "$NOUVEAU/pays" data/pays
+            git add data
+            if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+            git commit -q -m "Catalogue : test du $(date -u '+%Y-%m-%d %H:%M') UTC"
+            git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((essai * 15))
           done
           exit 1
 

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /scripts/
+Disallow: /data/travail/
+
+Sitemap: https://yoyi667.github.io/iptv1/sitemap.xml
