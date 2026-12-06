@@ -25,8 +25,14 @@
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/bodoni-moda-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Préchargement des deux polices de l'accueil, sauf quand la page est ouverte en double-cliquant
+  // sur le fichier : Chrome refuse alors le préchargement (les polices s'affichent quand même).
+  if (location.protocol !== 'file:') ['bodoni-moda-latin-400-normal', 'jost-latin-400-normal'].forEach(function (f) {
+    var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = '';
+    l.href = 'assets/fonts/' + f + '.woff2'; document.head.appendChild(l);
+  });
+</script>
 <link rel="stylesheet" href="style.css">
 <script src="textes.js"></script>
 <script src="data/catalogue.js"></script>
