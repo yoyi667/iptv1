@@ -1,0 +1,54 @@
+# Vérifie chaque lien externe du site (sites officiels, pages légales, sources)
+# et l'empreinte de sécurité (SRI) de hls.js sur le CDN.
+# Un site qui refuse les robots (code 401, 403 ou 429) est signalé sans faire échouer la vérification ;
+# une page introuvable (404, 410) ou un site injoignable la fait échouer.
+name: Vérification des liens
+
+on:
+  push:
+    paths:
+      - 'main.js'
+      - 'index.html'
+      - 'pages/**'
+      - '.github/workflows/liens.yml'
+  schedule:
+    - cron: '41 5 * * 1'   # chaque lundi à 05 h 41 (heure UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tester les liens externes
+        run: |
+          grep -ohE 'https://[^"'"'"' )<]+' main.js index.html pages/*.html \
+            | grep -vE 'api\.radio-browser\.info|yoyi667\.github\.io' | sort -u > "$RUNNER_TEMP/liens.txt"
+          echo "### Liens externes" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Code | Adresse |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          casses=0
+          while read -r u; do
+            code=$(curl -s -o /dev/null -L -m 20 -A 'Mozilla/5.0 (X11; Linux x86_64) Chrome/131 Safari/537.36' -w '%{http_code}' "$u" || true)
+            echo "$code $u"
+            echo "| $code | $u |" >> "$GITHUB_STEP_SUMMARY"
+            case "$code" in 2*|3*|401|403|429) ;; *) casses=$((casses + 1)) ;; esac
+          done < "$RUNNER_TEMP/liens.txt"
+          echo "Liens cassés : $casses"
+          test "$casses" -eq 0
+
+      - name: Vérifier l'empreinte de hls.js sur le CDN
+        run: |
+          attendu=$(grep -oE "integrite: '[^']+'" main.js | cut -d"'" -f2)
+          adresse=$(grep -oE "cdn: '[^']+'" main.js | cut -d"'" -f2)
+          obtenu="sha384-$(curl -sL "$adresse" | openssl dgst -sha384 -binary | openssl base64 -A)"
+          echo "CDN : $adresse"
+          echo "attendu : $attendu"
+          echo "obtenu  : $obtenu"
+          test "$attendu" = "$obtenu"
+          test "$obtenu" = "sha384-$(openssl dgst -sha384 -binary assets/vendor/hls.min.js | openssl base64 -A)"
