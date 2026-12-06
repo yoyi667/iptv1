@@ -1,2 +1,2 @@
 // Fichier généré : chaînes vérifiées de Îles Féroé.
-(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["fo"] = [{"i":"fo-kvf","n":"KVF","u":"https://w-live-edge1.kringvarp.fo/uttanlands/_definst_/smil:uttanlands.smil/playlist.m3u8","q":1080}];
+(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["fo"] = [{"i":"fo-kvf","n":"KVF","u":"https://w-live-edge1.kringvarp.fo/uttanlands/_definst_/smil:uttanlands.smil/playlist.m3u8","q":1080},{"i":"tingvarp-fo","n":"Tingvarp","u":"https://play.kringvarp.fo/redirect/tingvarp/_definst_/smil:tingvarp.smil?type=m3u8","l":"https://upload.wikimedia.org/wikipedia/commons/9/90/Logo_-_L%C3%B8gting.png","g":"Tingvarp.fo","q":1080}];
