@@ -1,0 +1,2 @@
+// Fichier généré : chaînes vérifiées de Slovénie.
+(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["si"] = [{"i":"tvslo1-si-hd","n":"TV SLO 1 HD","u":"https://dash2.antik.sk/live/test_slo1_tizen/playlist.m3u8","l":"https://i.imgur.com/E3YmlxF.png","g":"TVSLO1.si@HD","q":1080},{"i":"tvslo2-si-hd","n":"TV SLO 2 HD","u":"https://dash2.antik.sk/live/test_slo2_tizen/playlist.m3u8","l":"https://i.imgur.com/OPlzjjv.png","g":"TVSLO2.si@HD","q":1080}];

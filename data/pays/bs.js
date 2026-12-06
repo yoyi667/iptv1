@@ -1,0 +1,2 @@
+// Fichier généré : chaînes vérifiées de Bahamas.
+(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["bs"] = [{"i":"guardiantalkradio-bs","n":"Guardian Talk Radio","u":"https://cdn-edge1.streamcomedia.com/abr_tngr969fm/abr-tngr969fm_streams/playlist.m3u8","l":"https://i.imgur.com/o3cWUwL.png","c":"Information","g":"GuardianTalkRadio.bs@SD","q":1080},{"i":"znstv-bs","n":"ZNS-TV","u":"https://zns-edge1.streamcomedia.cloud/znstv13/zns1080p_stream/playlist.m3u8","l":"https://i.imgur.com/h6nC8fe.png","c":"Généraliste","g":"ZNSTV.bs@SD","q":1080}];

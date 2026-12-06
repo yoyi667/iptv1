@@ -1,0 +1,2 @@
+// Fichier généré : chaînes vérifiées de Îles Vierges britanniques.
+(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["vg"] = [{"i":"cbngospel-vg","n":"CBN Gospel","u":"https://59d39900ebfb8.streamlock.net/ccbn/ccbn/playlist.m3u8","l":"https://i.imgur.com/SHBAblV.png","c":"Religion","g":"CBNGospel.vg@SD","q":720},{"i":"cbntv-vg","n":"CBN TV","u":"https://5790d294af2dc.streamlock.net/CBNVI/CBNVI/playlist.m3u8","l":"https://i.imgur.com/SHBAblV.png","c":"Généraliste","g":"CBNTV.vg@SD","q":720}];

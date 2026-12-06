@@ -1,0 +1,2 @@
+// Fichier généré : chaînes vérifiées de Guyana.
+(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["gy"] = [{"i":"dtv8-gy","n":"DTV-8","u":"https://watch.davestv8.com/hls/stream.m3u8","l":"https://i.imgur.com/A5r0aZA.png","c":"Généraliste","g":"DTV8.gy@SD","x":1},{"i":"hgptv-gy","n":"HGPTV","u":"https://cdn-us-east-prod-ingest-infra-dacast-com.akamaized.net/8424fb7f-99a9-87ae-3861-f0620849d11c/source/index.m3u8","l":"https://i.imgur.com/0aIH6V5.png","c":"Généraliste","g":"HGPTV.gy@SD","q":720}];

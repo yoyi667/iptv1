@@ -1,0 +1,2 @@
+// Fichier généré : chaînes vérifiées de Angola.
+(window.ISSACHANEL_PAYS = window.ISSACHANEL_PAYS || {})["ao"] = [{"i":"kktv-ao","n":"KK TV","u":"https://w1.manasat.com/ktv-angola/smil:ktv-angola.smil/playlist.m3u8","l":"https://i.imgur.com/jWOB0oU.png","c":"Religion","g":"KKTV.ao@SD","q":1080},{"i":"muzangalatv-ao","n":"Muzangala TV","u":"https://5cf4a2c2512a2.streamlock.net/tvmuzangala/tvmuzangala/playlist.m3u8","l":"https://i.imgur.com/fBeaJoS.png","c":"Musique","g":"MuzangalaTV.ao@SD","q":800}];
