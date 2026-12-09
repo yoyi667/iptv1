@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer } from 'lucide-react';
+import { useProject } from '../store/projectStore.js';
+import { useOnboarding } from '../onboarding/onboardingStore.js';
+import { setMeta } from '../store/persistence.js';
+import * as engine from '../audio/engine.js';
+import { renderProjectToWav, downloadBlob, safeFileName } from '../audio/exportWav.js';
+import { usePlaying, useAudioReady } from './hooks.js';
+import { useUI } from './uiStore.js';
+import Tip from '../onboarding/Tip.jsx';
+import HelpButton from '../onboarding/HelpButton.jsx';
+import ProjectsMenu from './ProjectsMenu.jsx';
+
+export default function TransportBar() {
+  const project = useProject((s) => s.project);
+  const { apply, applyLive, undo, redo, past, future } = useProject();
+  const { advanced, savedAt, set, notify } = useUI();
+  const playing = usePlaying();
+  const audioReady = useAudioReady();
+  const [exporting, setExporting] = useState(false);
+  const saved = savedAt >= project.updatedAt;
+
+  const togglePlay = async () => {
+    await engine.toggle();
+    if (!playing) useOnboarding.getState().complete('play');
+  };
+
+  const exportWav = async () => {
+    setExporting(true);
+    try {
+      const blob = await renderProjectToWav(project, 2);
+      downloadBlob(blob, `${safeFileName(project.name)}.wav`);
+      useOnboarding.getState().complete('export');
+      setMeta({ lastWavAt: Date.now() });
+      notify('Ton beat est enregistré en WAV dans tes téléchargements.', 'success');
+    } catch {
+      notify('L’export a échoué. Réessaie, ou recharge la page si ça continue.', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return (
+    <header className="transport" aria-label="Commandes du studio">
+      <Link to="/" className="transport__logo" aria-label="P4 IN DE BEAT, retour à l’accueil">P4</Link>
+      <input
+        className="transport__name" value={project.name} aria-label="Nom du projet" maxLength={60}
+        onChange={(e) => applyLive('name', 'setName', e.target.value)}
+      />
+
+      <div className="transport__group">
+        {!audioReady && (
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => engine.startAudio()}>
+            <Volume2 size={16} aria-hidden="true" /> Démarrer le son
+          </button>
+        )}
+        <div className="tip-anchor">
+          <button type="button" className={`play-btn ${playing ? 'is-playing' : ''}`} onClick={togglePlay} aria-label={playing ? 'Arrêter (Espace)' : 'Lecture (Espace)'} aria-pressed={playing}>
+            {playing ? <Square size={18} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />}
+          </button>
+          <Tip step="play" placement="below" />
+        </div>
+        <div className="bpm" role="group" aria-label="Tempo">
+          <button type="button" className="icon-btn" onClick={() => applyLive('bpm', 'setBpm', project.bpm - 1)} aria-label="Ralentir"><Minus size={14} aria-hidden="true" /></button>
+          <label className="bpm__field">
+            <input type="number" min={40} max={200} value={project.bpm} onChange={(e) => applyLive('bpm', 'setBpm', Number(e.target.value))} aria-label="BPM (vitesse)" />
+            <span>BPM</span>
+          </label>
+          <button type="button" className="icon-btn" onClick={() => applyLive('bpm', 'setBpm', project.bpm + 1)} aria-label="Accélérer"><Plus size={14} aria-hidden="true" /></button>
+        </div>
+        {advanced && (
+          <label className="swing">
+            <span>Swing</span>
+            <input type="range" min={0} max={0.5} step={0.01} value={project.swing} onChange={(e) => applyLive('swing', 'setSwing', Number(e.target.value))} />
+            <output>{Math.round(project.swing * 200)} %</output>
+          </label>
+        )}
+        <button type="button" className={`toggle ${project.metronome ? 'is-on' : ''}`} aria-pressed={project.metronome} onClick={() => apply('setFlag', 'metronome', !project.metronome)} title="Métronome : un clic sur chaque temps">
+          <Timer size={16} aria-hidden="true" /> <span className="toggle__label">Métronome</span>
+        </button>
+        <button type="button" className={`toggle ${project.loop ? 'is-on' : ''}`} aria-pressed={project.loop} onClick={() => apply('setFlag', 'loop', !project.loop)} title="Boucle : rejoue les 4 mesures sans s’arrêter">
+          <Repeat size={16} aria-hidden="true" /> <span className="toggle__label">Boucle</span>
+        </button>
+        <HelpButton title="Lecture et tempo">
+          <p><b>Lecture</b> (ou la barre Espace) lance ton beat. Il tourne en boucle sur 4 mesures.</p>
+          <p><b>BPM</b> = la vitesse : le nombre de temps par minute. Drill ≈ 142, RnB ≈ 75.</p>
+          <p><b>Métronome</b> : un clic sur chaque temps pour sentir la pulsation.</p>
+          {advanced && <p><b>Swing</b> : décale une double-croche sur deux pour un groove plus « balancé ».</p>}
+        </HelpButton>
+      </div>
+
+      <div className="transport__group transport__group--end">
+        <button type="button" className="icon-btn" onClick={undo} disabled={!past.length} aria-label="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)"><Undo2 size={18} aria-hidden="true" /></button>
+        <button type="button" className="icon-btn" onClick={redo} disabled={!future.length} aria-label="Refaire (Ctrl+Y)" title="Refaire (Ctrl+Y)"><Redo2 size={18} aria-hidden="true" /></button>
+        <span className={`save-state ${saved ? 'is-saved' : ''}`} aria-live="polite">
+          {saved ? <><Check size={14} aria-hidden="true" /> Enregistré</> : <><Loader2 size={14} className="spin" aria-hidden="true" /> Enregistrement…</>}
+        </span>
+        <ProjectsMenu />
+        <div className="tip-anchor">
+          <button type="button" className="btn btn--primary" onClick={exportWav} disabled={exporting}>
+            {exporting ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
+            {exporting ? 'Export en cours…' : 'Exporter en WAV'}
+          </button>
+          <Tip step="export" placement="below-end" />
+        </div>
+        <div className="segmented" role="group" aria-label="Niveau d’affichage">
+          <button type="button" aria-pressed={!advanced} onClick={() => set({ advanced: false })}>Débutant</button>
+          <button type="button" aria-pressed={advanced} onClick={() => set({ advanced: true })}>Avancé</button>
+        </div>
+      </div>
+    </header>
+  );
+}

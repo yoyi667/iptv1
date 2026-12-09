@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react';
+import { ShieldAlert, X } from 'lucide-react';
+import { useProject } from '../store/projectStore.js';
+import { startAutosave } from '../store/autosave.js';
+import * as db from '../store/persistence.js';
+import { createStarterProject } from '../music/styles.js';
+import * as engine from '../audio/engine.js';
+import { downloadBlob, safeFileName } from '../audio/exportWav.js';
+import { useOnboarding } from '../onboarding/onboardingStore.js';
+import { isTyping } from './hooks.js';
+import { useUI } from './uiStore.js';
+import TransportBar from './TransportBar.jsx';
+import DrumMachine from './DrumMachine.jsx';
+import NoteGrid from './NoteGrid.jsx';
+import ChordPad from './ChordPad.jsx';
+import InstrumentKeys from './InstrumentKeys.jsx';
+import MixerPanel from './MixerPanel.jsx';
+import StylePicker from '../onboarding/StylePicker.jsx';
+import Checklist from '../onboarding/Checklist.jsx';
+import Celebration from '../onboarding/Celebration.jsx';
+import './studio.css';
+import '../onboarding/onboarding.css';
+
+export default function Studio() {
+  const project = useProject((s) => s.project);
+  const { picker, toast, set, notify } = useUI();
+  const [booting, setBooting] = useState(true);
+  const [backupReminder, setBackupReminder] = useState(false);
+  const allDone = useOnboarding((s) => s.loaded && s.isDone() && !s.celebrated);
+
+  // Démarrage : on rouvre le dernier projet, sinon on propose les styles.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      await useOnboarding.getState().hydrate();
+      const meta = await db.getMeta();
+      if (!meta.firstUseAt) await db.setMeta({ firstUseAt: Date.now() });
+      const p = meta.lastProjectId ? await db.loadProject(meta.lastProjectId) : null;
+      if (!alive) return;
+      if (p) { useProject.getState().load(p); set({ savedAt: p.updatedAt }); } else set({ picker: true });
+      if (p && db.shouldRemindBackup(meta.lastBackupAt ?? meta.firstUseAt ?? Date.now(), Date.now())) setBackupReminder(true);
+      setBooting(false);
+    })();
+    const stopAutosave = startAutosave({ onSaved: (p) => set({ savedAt: p.updatedAt }) });
+    return () => { alive = false; stopAutosave(); engine.stop(); };
+  }, [set]);
+
+  useEffect(() => { engine.sync(project); }, [project]);
+
+  // Raccourcis : Espace = lecture, Ctrl+Z / Ctrl+Y = annuler / refaire.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (isTyping(e) || !useProject.getState().project) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (e.code === 'Space' && !mod) {
+        if (e.target.closest?.('button, [role="tab"]')) e.target.blur();
+        e.preventDefault();
+        engine.toggle().then(() => engine.isPlaying() && useOnboarding.getState().complete('play'));
+      } else if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); useProject.getState().undo(); }
+      else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); useProject.getState().redo(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const pick = async (styleId) => {
+    const p = createStarterProject(styleId);
+    engine.stop();
+    useProject.getState().load(p);
+    set({ picker: false, selectedTrack: 'synth', chordBar: 0 });
+    await db.saveProject(p);
+    db.requestPersistentStorage();
+    await engine.play();
+    useOnboarding.getState().complete('play');
+  };
+
+  const backupNow = async () => {
+    downloadBlob(db.exportProjectFile(project), `${safeFileName(project.name)}.p4beat.json`);
+    await db.setMeta({ lastBackupAt: Date.now() });
+    setBackupReminder(false);
+    notify('Copie de sécurité téléchargée.', 'success');
+  };
+  const later = async () => { await db.setMeta({ lastBackupAt: Date.now() }); setBackupReminder(false); };
+
+  const startLesson = () => {
+    useOnboarding.getState().markCelebrated();
+    notify('Leçon 1 : appuie 10 fois sur « − » à côté du BPM, écoute, puis remonte.', 'info');
+    document.querySelector('.bpm input')?.focus();
+  };
+
+  if (booting) return <div className="boot">P4 IN DE BEAT</div>;
+  if (picker || !project) return <StylePicker onPick={pick} onClose={project ? () => set({ picker: false }) : null} />;
+
+  return (
+    <div className="studio">
+      <TransportBar />
+      {backupReminder && (
+        <div className="banner" role="status">
+          <ShieldAlert size={18} aria-hidden="true" />
+          <p><b>Exporte une copie de sécurité.</b> Tes projets vivent dans ce navigateur : effacer ses données efface tout.</p>
+          <button type="button" className="btn btn--sm btn--primary" onClick={backupNow}>Exporter maintenant</button>
+          <button type="button" className="icon-btn" onClick={later} aria-label="Me le rappeler plus tard"><X size={16} aria-hidden="true" /></button>
+        </div>
+      )}
+      <main className="studio__main">
+        <div className="studio__work">
+          <DrumMachine />
+          <div className="studio__melody">
+            <NoteGrid />
+            <div className="studio__side">
+              <ChordPad />
+              <InstrumentKeys />
+            </div>
+          </div>
+        </div>
+        <aside className="studio__aside">
+          <MixerPanel />
+          <Checklist />
+        </aside>
+      </main>
+      {allDone && <Celebration onClose={() => useOnboarding.getState().markCelebrated()} onLesson={startLesson} />}
+      {toast && <p key={toast.id} className={`toast toast--${toast.kind}`} role="status">{toast.text}</p>}
+    </div>
+  );
+}

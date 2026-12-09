@@ -6,12 +6,13 @@ export const LOOP_STEPS = 64;
 let rig = null;
 let project = null;
 let repeatId = null;
+let playingFlag = false;
 const stepListeners = new Set();
 const stateListeners = new Set();
 const emitState = () => stateListeners.forEach((cb) => cb(isPlaying()));
 
 export const isAudioReady = () => Tone.getContext().state === 'running' && !!rig;
-export const isPlaying = () => Tone.getTransport().state === 'started';
+export const isPlaying = () => playingFlag;
 
 /** À appeler après un geste (clic/touche) : débloque le son (iPhone compris). */
 export async function startAudio() {
@@ -19,6 +20,7 @@ export async function startAudio() {
   if (!rig) {
     rig = createRig();
     if (project) sync(project);
+    emitState();
   }
   return true;
 }
@@ -52,12 +54,14 @@ export async function play() {
   }, '16n', 0);
   tr.position = 0;
   tr.start('+0.05');
+  playingFlag = true;
   emitState();
 }
 
 export function stop() {
   const tr = Tone.getTransport();
   tr.stop();
+  playingFlag = false;
   if (repeatId != null) { tr.clear(repeatId); repeatId = null; }
   stepListeners.forEach((cb) => cb(-1));
   emitState();

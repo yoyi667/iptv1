@@ -39,7 +39,7 @@
   /* 3. Composants */
   --btn-bg: transparent; --btn-border: var(--accent); --btn-text: var(--text); --btn-glow: var(--glow-accent);
   --btn-primary-bg: var(--accent); --btn-primary-text: #12021a;
-  --pad-off: var(--surface-3); --pad-on: var(--accent); --pad-on-glow: var(--glow-accent); --pad-beat: color-mix(in oklab, var(--surface-3) 70%, var(--p-violet-400));
+  --pad-off: var(--surface-3); --pad-on: var(--accent); --pad-on-glow: var(--glow-accent); --pad-beat: color-mix(in oklab, var(--surface-3) 88%, var(--p-violet-400));
   --pad-playhead: var(--accent-2);
   --note-bg: var(--accent-2); --note-glow: var(--glow-accent-2); --note-scale-row: color-mix(in oklab, var(--accent-2) 9%, transparent);
   --vu-low: var(--p-turq-400); --vu-mid: var(--p-orange-400); --vu-high: var(--p-pink-500);
