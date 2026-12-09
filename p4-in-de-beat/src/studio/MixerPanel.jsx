@@ -15,7 +15,7 @@ export default function MixerPanel() {
   const { applyLive, apply } = useProject();
   const { advanced, fxTrack, set } = useUI();
   const vuRefs = useRef({});
-  const rows = [...project.drums, ...project.tracks];
+  const rows = [...project.drums, ...project.tracks, ...(project.voice?.takes.length ? [project.voice] : [])];
 
   // VU-mètres : une boucle d'animation qui lit les niveaux sans re-rendu React.
   useEffect(() => {

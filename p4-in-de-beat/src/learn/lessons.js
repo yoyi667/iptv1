@@ -378,7 +378,7 @@ export const MODULES = [
         body: [
           'Le [[dj|DJ]] enchaîne les morceaux sans couper la danse. Pour mélanger deux morceaux, il faut le même tempo : c’est le [[calage|calage]].',
           'Bonne nouvelle : un morceau à **70 BPM** se cale sur un morceau à **140** (le double). Le pied tape au même endroit.',
-          'Le mode DJ arrive dans une prochaine version du studio. En attendant, entraîne ton oreille ici.',
+          'Essaie ensuite le **mode DJ** (menu « DJ ») : charge deux instrus, puis appuie sur SYNC pour caler leurs tempos.',
         ],
         demo: { text: 'Un RnB à 70 et une trap à 140 : écoute, la pulsation est la même.', variants: [
           { label: 'RnB 70', make: () => ({ ...starter('rnb'), bpm: 70 }) },

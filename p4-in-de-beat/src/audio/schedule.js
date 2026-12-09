@@ -2,7 +2,7 @@
 
 /** Ids des pistes audibles (solo prioritaire, sinon toutes sauf muettes). */
 export function audibleIds(project) {
-  const all = [...project.drums, ...project.tracks];
+  const all = [...project.drums, ...project.tracks, ...(project.voice ? [project.voice] : [])];
   const solos = all.filter((t) => t.solo);
   return new Set((solos.length ? solos : all.filter((t) => !t.mute)).map((t) => t.id));
 }

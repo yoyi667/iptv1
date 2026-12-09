@@ -10,6 +10,8 @@ const touch = (p, patch) => ({ ...p, ...patch, updatedAt: Date.now() });
 
 const mapDrum = (p, id, fn) => touch(p, { drums: p.drums.map((d) => (d.id === id ? fn(d) : d)) });
 const mapTrack = (p, id, fn) => touch(p, { tracks: p.tracks.map((t) => (t.id === id ? fn(t) : t)) });
+/** Piste de batterie, mélodique ou la voix (« voice »). */
+const mapAny = (p, id, fn) => (id === 'voice' ? touch(p, { voice: fn(p.voice) }) : p.drums.some((d) => d.id === id) ? mapDrum(p, id, fn) : mapTrack(p, id, fn));
 const setStep = (d, i, v) => ({ ...d, steps: d.steps.map((s, j) => (j === i ? v : s)) });
 
 export const toggleStep = (p, trackId, step) => mapDrum(p, trackId, (d) => setStep(d, step, d.steps[step] ? 0 : 1));
@@ -33,8 +35,7 @@ export const addChord = (p, trackId, pitches, start, length) =>
   pitches.reduce((acc, pitch) => addNote(acc, trackId, { pitch, start, length, velocity: 0.7 }), p);
 
 export function setMixer(p, trackId, patch) {
-  const fn = (t) => ({ ...t, ...patch });
-  return p.drums.some((d) => d.id === trackId) ? mapDrum(p, trackId, fn) : mapTrack(p, trackId, fn);
+  return mapAny(p, trackId, (t) => ({ ...t, ...patch }));
 }
 
 export const setBpm = (p, bpm) => touch(p, { bpm: clamp(Math.round(bpm) || 90, 40, 200) });
@@ -59,7 +60,7 @@ export function setFx(p, trackId, patch) {
     Object.entries(patch).forEach(([k, v]) => { fx[k] = v && typeof v === 'object' ? { ...fx[k], ...v } : v; });
     return { ...t, fx };
   };
-  return p.drums.some((d) => d.id === trackId) ? mapDrum(p, trackId, merge) : mapTrack(p, trackId, merge);
+  return mapAny(p, trackId, merge);
 }
 
 /** Remplace tout le rythme de batterie : { kick: [16], snare: [16]… }. */
@@ -86,3 +87,21 @@ export function moveSection(p, id, dir) {
 }
 export const toggleSectionPart = (p, id, part) =>
   mapSong(p, (s) => ({ ...s, sections: s.sections.map((x) => (x.id === id ? { ...x, parts: { ...x.parts, [part]: !x.parts[part] } } : x)) }));
+
+// --- Mode cabine : prises de voix et tag producteur ---
+export const newVoice = () => ({ id: 'voice', name: 'Voix', volume: 0.9, pan: 0, mute: false, solo: false, fx: { ...DEFAULT_FX(), reverb: 0.15 }, takeId: null, takes: [] });
+
+/** Ajoute une prise { id, name, trim, offset, passes, createdAt } et la choisit. */
+export function addTake(p, take) {
+  const v = p.voice ?? newVoice();
+  return touch(p, { voice: { ...v, takes: [...v.takes, take], takeId: take.id } });
+}
+export const selectTake = (p, id) => (p.voice ? touch(p, { voice: { ...p.voice, takeId: id } }) : p);
+export function removeTake(p, id) {
+  if (!p.voice) return p;
+  const takes = p.voice.takes.filter((t) => t.id !== id);
+  const takeId = p.voice.takeId === id ? (takes.at(-1)?.id ?? null) : p.voice.takeId;
+  return touch(p, { voice: { ...p.voice, takes, takeId } });
+}
+export const setTakeOffset = (p, id, ms) => (p.voice ? touch(p, { voice: { ...p.voice, takes: p.voice.takes.map((t) => (t.id === id ? { ...t, offset: clamp(Math.round(ms), -300, 300) } : t)) } }) : p);
+export const setTag = (p, patch) => touch(p, { tag: { on: false, volume: 0.9, ...p.tag, ...patch } });

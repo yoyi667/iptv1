@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer, Piano, GraduationCap } from 'lucide-react';
+import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer, Piano, GraduationCap, Mic, Disc3 } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { useOnboarding } from '../onboarding/onboardingStore.js';
 import { setMeta } from '../store/persistence.js';
@@ -16,7 +16,7 @@ import IdeaButton from './IdeaButton.jsx';
 export default function TransportBar() {
   const project = useProject((s) => s.project);
   const { apply, applyLive, undo, redo, past, future } = useProject();
-  const { advanced, savedAt, set, notify } = useUI();
+  const { advanced, savedAt, cabin, set, notify } = useUI();
   const playing = usePlaying();
   const audioReady = useAudioReady();
   const [exporting, setExporting] = useState(false);
@@ -49,6 +49,7 @@ export default function TransportBar() {
       <nav className="transport__nav" aria-label="Sections">
         <Link to="/instruments"><Piano size={15} aria-hidden="true" /> Instruments</Link>
         <Link to="/apprendre"><GraduationCap size={15} aria-hidden="true" /> Apprendre</Link>
+        <Link to="/dj"><Disc3 size={15} aria-hidden="true" /> DJ</Link>
       </nav>
       <input
         className="transport__name" value={project.name} aria-label="Nom du projet" maxLength={60}
@@ -103,6 +104,9 @@ export default function TransportBar() {
         <span className={`save-state ${saved ? 'is-saved' : ''}`} aria-live="polite">
           {saved ? <><Check size={14} aria-hidden="true" /> Enregistré</> : <><Loader2 size={14} className="spin" aria-hidden="true" /> Enregistrement…</>}
         </span>
+        <button type="button" className={`toggle ${cabin ? 'is-on' : ''}`} aria-pressed={cabin} onClick={() => set({ cabin: !cabin })} title="Cabine : pose ta voix sur l’instru, enregistre ton tag">
+          <Mic size={14} aria-hidden="true" /> Cabine
+        </button>
         <ProjectsMenu />
         <div className="tip-anchor">
           <button type="button" className="btn btn--primary" onClick={exportWav} disabled={exporting}>

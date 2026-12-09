@@ -26,6 +26,7 @@
     "react-router-dom": "^7.18.7",
     "three": "^0.187.0",
     "tone": "^15.1.22",
+    "web-audio-beat-detector": "^8.2.39",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

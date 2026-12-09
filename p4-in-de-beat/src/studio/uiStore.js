@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { getInstrument } from '../music/catalog.js';
 
 /** Couleur d'une piste : celle de son instrument (batterie = rose). */
-export const trackColor = (t) => (t?.instrument ? getInstrument(t.instrument).color : 'var(--accent)');
+export const trackColor = (t) => (t?.id === 'voice' ? 'var(--accent-5)' : t?.instrument ? getInstrument(t.instrument).color : 'var(--accent)');
 const guessLayout = () => (typeof navigator !== 'undefined' && /^fr|^be/i.test(navigator.language || '') ? 'azerty' : 'qwerty');
 
 export const useUI = create((set) => ({
@@ -13,6 +13,7 @@ export const useUI = create((set) => ({
   slideTool: false,
   chordBar: 0,
   chordExt: 'triad',
+  cabin: false,
   fxTrack: null,
   pendingTrack: null,
   keyLayout: guessLayout(),

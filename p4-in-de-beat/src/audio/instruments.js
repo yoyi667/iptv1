@@ -2,6 +2,7 @@
 import * as Tone from 'tone';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { DEFAULT_FX } from '../store/migrate.js';
+import { takeStart, voiceStartsAt } from './mediaMath.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
 
@@ -258,6 +259,12 @@ export function createRig({ preview = true } = {}) {
     if (pkit) previewDrums[id] = pkit[id];
   });
   const melodic = {}; const previewMelodic = {}; const kinds = {};
+  // Voix (mode cabine) : un lecteur sur sa propre tranche. Tag : joué une fois au début, sans effets.
+  let voicePlayer = null;
+  const tagGain = new Tone.Gain(0.9).connect(master);
+  const tagPlayer = new Tone.Player().connect(tagGain);
+  base.push(tagGain, tagPlayer);
+  let media = { voice: null, tag: null };
 
   const rig = {
     drums, melodic, previewDrums, previewMelodic, strips, masterMeter, click,
@@ -278,12 +285,33 @@ export function createRig({ preview = true } = {}) {
         if (preview) { previewMelodic[t.id] = createInstrument(t.instrument); previewMelodic[t.id].out.connect(strips[t.id].input); }
         kinds[t.id] = t.instrument;
       });
+      if (project.voice && !strips.voice) {
+        strips.voice = createStrip(master, buses);
+        voicePlayer = new Tone.Player().connect(strips.voice.input);
+        if (media.voice) voicePlayer.buffer = media.voice;
+      }
     },
+    /** Sons enregistrés à jouer (buffers décodés, ou null). */
+    setMedia(m) {
+      media = m;
+      if (voicePlayer && m.voice) voicePlayer.buffer = m.voice;
+      if (m.tag) tagPlayer.buffer = m.tag;
+    },
+    /** Au début de chaque passage de boucle (`pass`) : relance la prise de voix ; au tout début : le tag. */
+    startMedia(project, pass, time, { voice = true } = {}) {
+      const take = project.voice?.takes?.find((t) => t.id === project.voice.takeId);
+      if (voice && take && media.voice && voicePlayer && voiceStartsAt(pass, take.passes)) {
+        const { at, from } = takeStart(time, take.offset);
+        if (from < media.voice.duration) voicePlayer.start(at, from);
+      }
+      if (pass === 0 && project.tag?.on && media.tag) tagPlayer.start(time);
+    },
+    stopMedia() { voicePlayer?.stop(); tagPlayer.stop(); },
     /** Volume, pan, muet/solo, effets. `bypass` : ids en mode « Avant ». */
     applyMix(project, bypass = new Set()) {
       rig.ensure(project);
       const ok = audibleIds(project);
-      [...project.drums, ...project.tracks].forEach((t) => {
+      [...project.drums, ...project.tracks, ...(project.voice ? [project.voice] : [])].forEach((t) => {
         const st = strips[t.id]; if (!st) return;
         st.ch.volume.value = t.volume <= 0 ? -Infinity : Tone.gainToDb(t.volume);
         st.ch.pan.value = t.pan;
@@ -291,8 +319,9 @@ export function createRig({ preview = true } = {}) {
         st.setFx(t.fx, bypass.has(t.id));
       });
       if (delayBus) delayBus.delayTime.value = (60 / project.bpm) * 0.75;
+      tagGain.gain.value = project.tag?.volume ?? 0.9;
     },
-    dispose: () => [...base, reverbBus, delayBus, ...Object.values(strips).flatMap((s) => s.nodes), ...Object.values(melodic).flatMap((m) => m.nodes), ...Object.values(previewMelodic).flatMap((m) => m.nodes)].filter(Boolean).forEach((n) => n.dispose()),
+    dispose: () => [...base, reverbBus, delayBus, voicePlayer, ...Object.values(strips).flatMap((s) => s.nodes), ...Object.values(melodic).flatMap((m) => m.nodes), ...Object.values(previewMelodic).flatMap((m) => m.nodes)].filter(Boolean).forEach((n) => n.dispose()),
   };
   return rig;
 }

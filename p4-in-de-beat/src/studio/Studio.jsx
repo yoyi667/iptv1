@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldAlert, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
@@ -22,11 +22,13 @@ import StylePicker from '../onboarding/StylePicker.jsx';
 import Checklist from '../onboarding/Checklist.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
 import './studio.css';
+
+const CabinPanel = lazy(() => import('../cabin/CabinPanel.jsx'));
 import '../onboarding/onboarding.css';
 
 export default function Studio() {
   const project = useProject((s) => s.project);
-  const { picker, toast, set, notify } = useUI();
+  const { picker, toast, cabin, set, notify } = useUI();
   const [booting, setBooting] = useState(true);
   const [backupReminder, setBackupReminder] = useState(false);
   const allDone = useOnboarding((s) => s.loaded && s.isDone() && !s.celebrated);
@@ -125,6 +127,7 @@ export default function Studio() {
       )}
       {lessonId && <ExerciseBanner key={`${lessonId}-${project.id}`} lessonId={lessonId} onClose={() => setParams({})} />}
       <Timeline />
+      {cabin && <Suspense fallback={null}><CabinPanel /></Suspense>}
       <main className="studio__main">
         <div className="studio__work">
           <DrumMachine />

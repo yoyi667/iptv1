@@ -16,6 +16,8 @@
 @media (max-width: 640px) {
   .site-head { gap: var(--sp-3); padding-inline: var(--sp-3); }
   .site-head__nav a { padding-inline: var(--sp-2); font-size: var(--fs-xs); }
+  .site-head__nav { gap: 0; min-width: 0; }
+  .site-head__nav a svg { display: none; }
   .page__main { width: calc(100% - 2 * var(--sp-3)); }
 }
 .page p, .page dd, .page li { text-wrap: pretty; }

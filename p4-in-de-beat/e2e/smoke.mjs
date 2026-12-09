@@ -1,7 +1,9 @@
 /* Test de bout en bout : build servi par `vite preview`, piloté par Playwright. Usage : npm run build && npm run e2e */
 import { createRequire } from 'node:module';
 import { spawn, execSync } from 'node:child_process';
-import { statSync, readFileSync } from 'node:fs';
+import { statSync, readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -9,15 +11,21 @@ try { pw = require('playwright'); } catch { pw = require(`${execSync('npm root -
 
 const PORT = 4179;
 const URL = process.env.E2E_URL || `http://localhost:${PORT}`;
-const server = process.env.E2E_URL ? { kill() {} } : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = process.env.E2E_URL ? { kill() {} } : spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 const results = [];
 let lastCheck = 'départ';
 const check = (name, ok, detail = '') => { lastCheck = name; results.push(ok); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); };
 
 try {
-  await new Promise((r) => setTimeout(r, 2500));
-  const browser = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  for (let i = 0; i < 60; i++) { try { await fetch(URL); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
+  const browser = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, permissions: ['microphone'] });
+  // Faux contrôleur MIDI : le test envoie ses messages avec window.__midi([status, d1, d2]).
+  await ctx.addInitScript(() => {
+    const input = { name: 'Contrôleur test', onmidimessage: null };
+    window.__midi = (data) => input.onmidimessage?.({ data: new Uint8Array(data) });
+    navigator.requestMIDIAccess = async () => ({ inputs: new Map([['t', input]]), onstatechange: null });
+  });
   const page = await ctx.newPage();
   const errors = [];
   if (process.env.E2E_DEBUG) page.on('console', (m) => (m.text().startsWith('DEBUG') || m.type() === 'error') && console.log(m.text()));
@@ -100,10 +108,79 @@ try {
   await page.waitForTimeout(600);
   check('Décortiquer : lecture couche 1', (await page.getAttribute('.layer__play >> nth=0', 'aria-pressed')) === 'true');
 
+  // --- V3 : cabine ---
+  await page.goto(`${URL}/studio`);
+  await page.waitForSelector('.transport');
+  await page.click('.timeline >> text=Boucle');
+  await page.click('.transport button:has-text("Cabine")');
+  await page.click('text=Activer le micro');
+  await page.waitForSelector('.mic-level', { timeout: 5000 }).catch(() => {});
+  check('Cabine : micro activé', await page.isVisible('.mic-level'));
+  await page.click('.cabin .segmented button:has-text("1 boucle")');
+  await page.click('text=Enregistrer une prise');
+  await page.waitForSelector('.takes li', { timeout: 40000 }).catch(() => {});
+  check('Cabine : prise enregistrée', (await page.$$('.takes li')).length === 1);
+  check('Cabine : piste Voix au mixage', await page.isVisible('.mix-row:has-text("Voix")'));
+  await page.click('text=Enregistrer mon tag');
+  await page.waitForTimeout(1600);
+  await page.click('.cabin button:has-text("Arrêter")');
+  await page.waitForSelector('.cabin__tag', { timeout: 8000 }).catch(() => {});
+  check('Tag producteur enregistré et placé au début', (await page.getAttribute('.cabin__tag .toggle', 'aria-pressed').catch(() => null)) === 'true');
+
+  // --- V3 : DJ ---
+  const dir = mkdtempSync(join(tmpdir(), 'p4-'));
+  const wav = join(dir, 'clics-128.wav');
+  writeFileSync(wav, clickTrack(128, 20));
+  await page.click('.transport__nav >> text=DJ');
+  await page.waitForSelector('.lib li');
+  await page.click('.lib li .chip >> nth=0');
+  await page.waitForFunction(() => !document.querySelector('.deck--A .deck-play').disabled, null, { timeout: 60000 }).catch(() => {});
+  check('DJ : instru chargée sur A', !(await page.isDisabled('.deck--A .deck-play')));
+  await page.setInputFiles('.dj__files label:nth-of-type(2) input', wav);
+  await page.waitForFunction(() => !document.querySelector('.deck--B .deck-play').disabled, null, { timeout: 30000 }).catch(() => {});
+  const bpmB = await page.textContent('.deck--B .deck__bpm');
+  check('DJ : BPM auto du fichier', bpmB.startsWith('128'), bpmB);
+  const wav120 = join(dir, 'clics-120.wav');
+  writeFileSync(wav120, clickTrack(120, 20));
+  await page.setInputFiles('.dj__files label:nth-of-type(1) input', wav120);
+  await page.waitForFunction(() => document.querySelector('.deck--A .deck__title b').textContent === 'clics-120', null, { timeout: 30000 }).catch(() => {});
+  await page.click('.deck--A .deck-play');
+  await page.click('.deck--B .deck-play');
+  await page.click('.deck--B .sync-btn');
+  const [ta, tb] = [await page.textContent('.deck--A .deck__bpm'), await page.textContent('.deck--B .deck__bpm')];
+  check('DJ : SYNC', ta === tb, `${ta} / ${tb}`);
+  await page.click('.deck--A .segmented button:has-text("4 temps")');
+  check('DJ : boucle 4 temps', (await page.getAttribute('.deck--A .segmented button:has-text("4 temps")', 'aria-pressed')) === 'true');
+  await page.click('.rec-mix');
+  await page.waitForTimeout(1500);
+  const [mix] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('.rec-mix')]);
+  check('DJ : mix enregistré en WAV', mix.suggestedFilename().endsWith('.wav') && statSync(await mix.path()).size > 50000, mix.suggestedFilename());
+  await page.click('text=Contrôleur MIDI');
+  await page.click('text=Apprendre (MIDI learn)');
+  await page.click('.deck--A .deck-play');
+  await page.evaluate(() => window.__midi([0x90, 36, 100]));
+  await page.click('text=Apprendre (MIDI learn)');
+  await page.evaluate(() => window.__midi([0x90, 36, 100]));
+  await page.waitForTimeout(200);
+  check('DJ : MIDI learn (touche → lecture A)', (await page.getAttribute('.deck--A .deck-play', 'aria-pressed')) === 'false');
+
   check('Aucune erreur JS', errors.length === 0, errors.join(' | '));
   await browser.close();
 } finally {
   server.kill();
+}
+/** Fichier WAV de test : un coup grave à chaque temps. */
+function clickTrack(bpm, seconds, sr = 44100) {
+  const n = sr * seconds;
+  const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) {
+    const ph = (i / sr) % (60 / bpm);
+    const v = ph < 0.12 ? Math.sin(2 * Math.PI * (60 + 200 * Math.exp(-ph * 40)) * ph) * Math.exp(-ph * 18) * 0.9 : 0;
+    b.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+  }
+  return b;
 }
 const failed = results.filter((r) => !r).length;
 console.log(failed ? `\n${failed} échec(s)` : '\nTout est vert.');

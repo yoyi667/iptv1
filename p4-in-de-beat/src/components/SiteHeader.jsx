@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { AudioLines, Piano, GraduationCap } from 'lucide-react';
+import { AudioLines, Piano, GraduationCap, Disc3 } from 'lucide-react';
 import './site.css';
 
 /** En-tête des pages Instruments / Apprendre / Lexique. */
@@ -11,6 +11,7 @@ export default function SiteHeader() {
         <NavLink to="/studio"><AudioLines size={16} aria-hidden="true" /> Studio</NavLink>
         <NavLink to="/instruments"><Piano size={16} aria-hidden="true" /> Instruments</NavLink>
         <NavLink to="/apprendre"><GraduationCap size={16} aria-hidden="true" /> Apprendre</NavLink>
+        <NavLink to="/dj"><Disc3 size={16} aria-hidden="true" /> DJ</NavLink>
       </nav>
     </header>
   );

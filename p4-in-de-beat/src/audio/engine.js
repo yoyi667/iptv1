@@ -2,6 +2,7 @@
 import * as Tone from 'tone';
 import { createRig, playStep } from './instruments.js';
 import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
+import { mediaFor } from './media.js';
 
 export { LOOP_STEPS };
 const bypass = new Set();
@@ -9,6 +10,10 @@ let rig = null;
 let project = null;
 let repeatId = null;
 let playingFlag = false;
+let pass = 0;
+let withVoice = true;
+let forceLoop = false;
+let mediaKey = '';
 const stepListeners = new Set();
 const stateListeners = new Set();
 const emitState = () => stateListeners.forEach((cb) => cb(isPlaying()));
@@ -39,9 +44,16 @@ export function sync(p) {
   tr.loopStart = 0;
   tr.loopEnd = `${(tr.PPQ / 4) * songSteps(p.song)}i`;
   rig.applyMix(p, bypass);
+  const take = p.voice?.takes?.find((t) => t.id === p.voice.takeId);
+  const key = `${take?.id}:${take?.trim}|${!!p.tag?.on}`;
+  if (key !== mediaKey) { mediaKey = key; mediaFor(p).then((m) => rig?.setMedia(m)).catch(() => {}); }
 }
 
-export async function play() {
+/** À appeler quand une prise ou le tag vient d'être (ré)enregistré. */
+export function reloadMedia() { mediaKey = ''; if (project) sync(project); }
+
+/** Lance la lecture. `at` : instant précis (Tone) ; `voice: false` : la prise de voix ne joue pas (enregistrement). */
+export async function play({ at = null, voice = true, loop = false } = {}) {
   await startAudio();
   const tr = Tone.getTransport();
   if (isPlaying() || !project) return;
@@ -52,12 +64,16 @@ export async function play() {
     const total = songSteps(project.song);
     const raw = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
     const { index, section, step } = sectionAt(project.song, raw);
+    if (raw === 0) { rig.startMedia(project, pass, time, { voice: withVoice }); pass++; }
     playStep(rig, project, step, time, { metronome: project.metronome, parts: section?.parts ?? null });
     Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index)), time);
-    if (!project.loop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / project.bpm / 4);
+    if (!project.loop && !forceLoop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / project.bpm / 4);
   }, '16n', 0);
   tr.position = 0;
-  tr.start('+0.05');
+  pass = 0;
+  withVoice = voice;
+  forceLoop = loop;
+  tr.start(at ?? '+0.05');
   playingFlag = true;
   emitState();
 }
@@ -65,6 +81,7 @@ export async function play() {
 export function stop() {
   const tr = Tone.getTransport();
   tr.stop();
+  rig?.stopMedia();
   playingFlag = false;
   if (repeatId != null) { tr.clear(repeatId); repeatId = null; }
   stepListeners.forEach((cb) => cb(-1, -1));
@@ -101,3 +118,12 @@ export function setBypass(id, on) {
   if (rig && project) rig.applyMix(project, bypass);
 }
 export const isBypassed = (id) => bypass.has(id);
+
+/** Décompte : `beats` clics avant la mesure. Renvoie l'instant (Tone) où la mesure commence. */
+export async function countIn(beats = 4) {
+  await startAudio();
+  const beat = 60 / (project?.bpm ?? 100);
+  const t0 = Tone.now() + 0.2;
+  for (let i = 0; i < beats; i++) rig.click.triggerAttackRelease(i === 0 ? 'C6' : 'G5', '32n', t0 + i * beat);
+  return t0 + beats * beat;
+}

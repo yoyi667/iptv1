@@ -38,6 +38,8 @@ export async function loadProject(id) {
 export const listProjects = async () => (await get(K.index)) ?? [];
 
 export async function deleteProject(id) {
+  const p = await get(K.project(id)).catch(() => null);
+  await Promise.all((p?.voice?.takes ?? []).map((t) => del(`p4:take:${t.id}`)));
   await del(K.project(id));
   await del(K.versions(id));
   await set(K.index, (await listProjects()).filter((e) => e.id !== id));

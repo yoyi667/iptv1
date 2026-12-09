@@ -1,0 +1,59 @@
+/** Calculs des platines (purs, testés) : position, tempo, SYNC, phase, boucles, onde, MIDI. */
+
+/** Position (s) dans le morceau. `anchor` = dernier point connu { pos, time, rate }. */
+export function positionAt(anchor, now, playing, loop, duration) {
+  let p = playing ? anchor.pos + (now - anchor.time) * anchor.rate : anchor.pos;
+  if (loop && p >= loop.end) p = loop.start + ((p - loop.start) % (loop.end - loop.start));
+  return Math.max(0, Math.min(duration, p));
+}
+
+/** Taux de lecture pour caler `bpm` sur `target` (ou sur son double / sa moitié), dans la plage du tempo. */
+export function syncRate(bpm, target, range = 0.16) {
+  for (const k of [1, 0.5, 2]) {
+    const r = (target * k) / bpm;
+    if (Math.abs(r - 1) <= range + 1e-9) return r;
+  }
+  return null;
+}
+
+/** Où en est-on dans le temps en cours (0 = pile sur le temps, 0,5 = entre deux) ? */
+export const beatPhase = (pos, firstBeat, beatLen) => ((((pos - firstBeat) / beatLen) % 1) + 1) % 1;
+
+/** Décale la position au plus près pour tomber sur la même phase que l'autre platine. */
+export function alignPhase(pos, firstBeat, beatLen, targetPhase) {
+  let d = targetPhase - beatPhase(pos, firstBeat, beatLen);
+  if (d > 0.5) d -= 1;
+  if (d < -0.5) d += 1;
+  return pos + d * beatLen;
+}
+
+/** Boucle de `beats` temps qui démarre sur le temps juste avant `pos`. */
+export function makeLoop(pos, beats, bpm, firstBeat = 0) {
+  const beatLen = 60 / bpm;
+  const start = firstBeat + Math.floor((pos - firstBeat) / beatLen + 1e-6) * beatLen;
+  return { start: Math.max(0, start), end: Math.max(0, start) + beats * beatLen, beats };
+}
+
+/** Crêtes de l'onde : `buckets` valeurs 0-1 (max absolu par tranche). */
+export function peaks(data, buckets) {
+  const out = new Float32Array(buckets);
+  const size = data.length / buckets;
+  for (let b = 0; b < buckets; b++) {
+    let m = 0;
+    const end = Math.min(data.length, Math.floor((b + 1) * size));
+    for (let i = Math.floor(b * size); i < end; i++) { const v = Math.abs(data[i]); if (v > m) m = v; }
+    out[b] = m;
+  }
+  return out;
+}
+
+/** Message MIDI → { key, value 0-1 } ; null si ce n'est ni une note ni un bouton rotatif. */
+export function parseMidi([status, d1, d2 = 0]) {
+  const cmd = status & 0xf0;
+  const ch = status & 0x0f;
+  if (cmd === 0xb0) return { key: `cc:${ch}:${d1}`, value: d2 / 127, kind: 'cc' };
+  if (cmd === 0x90 || cmd === 0x80) return { key: `note:${ch}:${d1}`, value: cmd === 0x90 && d2 > 0 ? 1 : 0, kind: 'note' };
+  return null;
+}
+
+export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
