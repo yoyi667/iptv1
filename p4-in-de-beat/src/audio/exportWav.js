@@ -14,7 +14,7 @@ export const safeFileName = (name) =>
 
 export async function renderProjectToWav(project, loops = 2) {
   const buffer = await Tone.Offline(({ transport }) => {
-    const rig = createRig();
+    const rig = createRig({ preview: false });
     rig.applyMix(project);
     transport.bpm.value = project.bpm;
     transport.swing = project.swing;

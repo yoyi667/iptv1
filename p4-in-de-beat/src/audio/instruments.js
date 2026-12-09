@@ -4,6 +4,21 @@ import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
 
+/**
+ * Une voix mono exige des départs strictement croissants. Si la page rame, le séquenceur est en retard et
+ * Tone ramène les départs passés à « maintenant » : deux coups tomberaient au même instant et planteraient.
+ * On garde donc des départs croissants, en lisant l'horloge du synthé lui-même (l'export a la sienne).
+ */
+function monotonic(node, fn) {
+  let last = -Infinity;
+  return (t, ...rest) => {
+    // +10 ms : l'horloge audio avance même pendant ce calcul ; sans marge, Tone recalerait encore sur « maintenant ».
+    const at = Math.max(t, node.context.currentTime + 0.01, last + 0.001);
+    last = at;
+    return fn(at, ...rest);
+  };
+}
+
 function drumKit() {
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.045, octaves: 6, envelope: { attack: 0.001, decay: 0.45, sustain: 0, release: 0.1 } });
   const snareFilter = new Tone.Filter(1800, 'highpass');
@@ -16,12 +31,12 @@ function drumKit() {
   const openhat = metal(0.32);
   const perc = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 1.5, envelope: { decay: 0.09, sustain: 0 }, volume: -6 });
   return {
-    kick: { out: kick, hit: (t, v) => kick.triggerAttackRelease('C1', 0.4, t, v) },
-    snare: { out: [snareFilter, snareBody], hit: (t, v) => { snare.triggerAttackRelease(0.18, t, v); snareBody.triggerAttackRelease('A2', 0.1, t, v); } },
-    clap: { out: clapFilter, hit: (t, v) => clap.triggerAttackRelease(0.14, t, v) },
-    hat: { out: hat, hit: (t, v) => hat.triggerAttackRelease(420, 0.05, t, v * 0.8) },
-    openhat: { out: openhat, hit: (t, v) => openhat.triggerAttackRelease(420, 0.3, t, v * 0.7) },
-    perc: { out: perc, hit: (t, v) => perc.triggerAttackRelease('G4', 0.08, t, v) },
+    kick: { out: kick, hit: monotonic(kick, (t, v) => kick.triggerAttackRelease('C1', 0.4, t, v)) },
+    snare: { out: [snareFilter, snareBody], hit: monotonic(snare, (t, v) => { snare.triggerAttackRelease(0.18, t, v); snareBody.triggerAttackRelease('A2', 0.1, t, v); }) },
+    clap: { out: clapFilter, hit: monotonic(clap, (t, v) => clap.triggerAttackRelease(0.14, t, v)) },
+    hat: { out: hat, hit: monotonic(hat, (t, v) => hat.triggerAttackRelease(420, 0.05, t, v * 0.8)) },
+    openhat: { out: openhat, hit: monotonic(openhat, (t, v) => openhat.triggerAttackRelease(420, 0.3, t, v * 0.7)) },
+    perc: { out: perc, hit: monotonic(perc, (t, v) => perc.triggerAttackRelease('G4', 0.08, t, v)) },
     nodes: [kick, snare, snareFilter, snareBody, clap, clapFilter, hat, openhat, perc],
   };
 }
@@ -31,16 +46,17 @@ export function createInstrument(kind) {
   if (kind === 'bass') {
     const dist = new Tone.Distortion(0.25);
     const s = new Tone.MonoSynth({ oscillator: { type: 'sine' }, filter: { Q: 0, type: 'lowpass', rolloff: -12 }, filterEnvelope: { attack: 0.001, decay: 0.2, sustain: 1, baseFrequency: 900, octaves: 0 }, envelope: { attack: 0.002, decay: 1.4, sustain: 0.55, release: 0.25 } }).connect(dist);
+    const playAt = monotonic(s, (t, pitch, dur, v, slideTo) => {
+      s.triggerAttack(midiHz(pitch), t, v);
+      if (slideTo != null) {
+        s.frequency.setValueAtTime(midiHz(pitch), t + dur * 0.55);
+        s.frequency.exponentialRampToValueAtTime(midiHz(slideTo), t + dur * 0.95);
+      }
+      s.triggerRelease(t + dur);
+    });
     return {
       out: dist, nodes: [s, dist],
-      play(pitch, dur, t, v, slideTo) {
-        s.triggerAttack(midiHz(pitch), t, v);
-        if (slideTo != null) {
-          s.frequency.setValueAtTime(midiHz(pitch), t + dur * 0.55);
-          s.frequency.exponentialRampToValueAtTime(midiHz(slideTo), t + dur * 0.95);
-        }
-        s.triggerRelease(t + dur);
-      },
+      play: (pitch, dur, t, v, slideTo) => playAt(t, pitch, dur, v, slideTo),
       on: (p, v) => s.triggerAttack(midiHz(p), undefined, v),
       off: () => s.triggerRelease(),
     };
@@ -65,8 +81,12 @@ export function createInstrument(kind) {
   };
 }
 
-/** Assemble tout : pistes → canal (volume/pan) → VU → bus master (compresseur + limiteur). */
-export function createRig() {
+/**
+ * Assemble tout : pistes → canal (volume/pan) → VU → bus master (compresseur + limiteur).
+ * `preview` : un 2e jeu de voix pour l'aperçu et le clavier. Un synthé mono (kick, basse…) exige des départs
+ * toujours plus tardifs : partagé avec le séquenceur, un clic pendant la lecture le ferait planter.
+ */
+export function createRig({ preview = true } = {}) {
   const limiter = new Tone.Limiter(-1).toDestination();
   const comp = new Tone.Compressor({ threshold: -16, ratio: 3, attack: 0.01, release: 0.2 }).connect(limiter);
   const masterMeter = new Tone.Meter({ normalRange: true, smoothing: 0.85 });
@@ -80,14 +100,23 @@ export function createRig() {
     channels[id] = ch; meters[id] = m; nodes.push(ch, m);
   };
   const kit = drumKit(); nodes.push(...kit.nodes);
-  const drums = {};
-  ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc'].forEach((id) => { drums[id] = kit[id]; channel(id, kit[id].out); });
-  const melodic = {};
-  ['piano', 'synth', 'bass', 'guitar'].forEach((id) => { melodic[id] = createInstrument(id); nodes.push(...melodic[id].nodes); channel(id, melodic[id].out); });
+  const pkit = preview ? drumKit() : null; if (pkit) nodes.push(...pkit.nodes);
+  const drums = {}; const previewDrums = {};
+  ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc'].forEach((id) => {
+    drums[id] = kit[id];
+    if (pkit) previewDrums[id] = pkit[id];
+    channel(id, [kit[id].out, pkit?.[id].out].flat().filter(Boolean));
+  });
+  const melodic = {}; const previewMelodic = {};
+  ['piano', 'synth', 'bass', 'guitar'].forEach((id) => {
+    melodic[id] = createInstrument(id); nodes.push(...melodic[id].nodes);
+    if (preview) { previewMelodic[id] = createInstrument(id); nodes.push(...previewMelodic[id].nodes); }
+    channel(id, [melodic[id].out, previewMelodic[id]?.out].filter(Boolean));
+  });
   const click = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.01 }, volume: -12 }).connect(comp);
   nodes.push(click);
   return {
-    drums, melodic, channels, meters, masterMeter, click,
+    drums, melodic, previewDrums, previewMelodic, channels, meters, masterMeter, click,
     /** Applique volume / pan / muet / solo du projet. */
     applyMix(project) {
       const ok = audibleIds(project);

@@ -83,10 +83,10 @@ export function meter(id) {
 export async function preview(trackId, pitch, dur = 0.35) {
   await startAudio();
   const t = Tone.now() + 0.01;
-  if (rig.drums[trackId]) rig.drums[trackId].hit(t, 1);
-  else rig.melodic[trackId]?.play(pitch, dur, t, 0.8);
+  if (rig.previewDrums[trackId]) rig.previewDrums[trackId].hit(t, 1);
+  else rig.previewMelodic[trackId]?.play(pitch, dur, t, 0.8);
 }
 
 /** Clavier : note tenue. */
-export async function noteOn(trackId, pitch) { await startAudio(); rig.melodic[trackId]?.on(pitch, 0.8); }
-export function noteOff(trackId, pitch) { rig?.melodic[trackId]?.off(pitch); }
+export async function noteOn(trackId, pitch) { await startAudio(); rig.previewMelodic[trackId]?.on(pitch, 0.8); }
+export function noteOff(trackId, pitch) { rig?.previewMelodic[trackId]?.off(pitch); }
