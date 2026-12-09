@@ -1,6 +1,7 @@
 /** Instruments 100 % synthèse + « rig » (pistes, mixage, VU) réutilisé en live et à l'export. */
 import * as Tone from 'tone';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
+import { DEFAULT_FX } from '../store/migrate.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
 
@@ -41,7 +42,52 @@ function drumKit() {
   };
 }
 
-/** Crée un instrument mélodique : { out, play(pitch, dur, time, vel, slideTo), on(pitch, vel), off(pitch), nodes }. */
+const DRUM_IDS = ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc'];
+
+/** Instrument polyphonique générique. */
+function poly(synth, out, nodes) {
+  return {
+    out, nodes,
+    play: (p, d, t, v) => synth.triggerAttackRelease(midiHz(p), d, t, v),
+    on: (p, v) => synth.triggerAttack(midiHz(p), undefined, v),
+    off: (p) => synth.triggerRelease(midiHz(p)),
+  };
+}
+
+/** Cordes pincées : plusieurs voix « Karplus-Strong » jouées à tour de rôle. */
+function plucked(count, opts, gain) {
+  const out = new Tone.Gain(gain);
+  const voices = Array.from({ length: count }, () => new Tone.PluckSynth(opts).connect(out));
+  let i = 0;
+  const pluck = (p, t) => voices[i++ % voices.length].triggerAttack(midiHz(p), t);
+  return { out, nodes: [...voices, out], play: (p, d, t) => pluck(p, t), on: (p) => pluck(p), off: () => {} };
+}
+
+/** Cordes frottées : dents de scie douces + filtre + vibrato. */
+function bowed(cutoff, attack, volume) {
+  const synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 2, spread: 14 }, envelope: { attack, decay: 0.2, sustain: 0.85, release: 0.45 }, volume });
+  const filter = new Tone.Filter(cutoff, 'lowpass');
+  const vib = new Tone.Vibrato(5.2, 0.07);
+  synth.chain(filter, vib);
+  return poly(synth, vib, [synth, filter, vib]);
+}
+
+/** Chorale : voyelle obtenue par 3 filtres « formants » (comme la bouche qui s'ouvre ou s'arrondit). */
+function choir(vowel) {
+  const out = new Tone.Gain(1.8);
+  const vib = new Tone.Vibrato(4.8, 0.12);
+  const formants = vowel === 'aah' ? [[800, 1], [1150, 0.5], [2900, 0.25]] : [[350, 1], [600, 0.45], [2400, 0.12]];
+  const nodes = formants.flatMap(([f, g]) => {
+    const bp = new Tone.Filter({ type: 'bandpass', frequency: f, Q: 6 });
+    const gn = new Tone.Gain(g);
+    vib.connect(bp); bp.connect(gn); gn.connect(out);
+    return [bp, gn];
+  });
+  const synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 3, spread: 22 }, envelope: { attack: 0.28, decay: 0.1, sustain: 0.9, release: 0.9 }, volume: -4 }).connect(vib);
+  return poly(synth, out, [synth, vib, ...nodes, out]);
+}
+
+/** Crée un instrument mélodique (id du catalogue) : { out, play(pitch, dur, time, vel, slideTo), on, off, nodes }. */
 export function createInstrument(kind) {
   if (kind === 'bass') {
     const dist = new Tone.Distortion(0.25);
@@ -61,78 +107,194 @@ export function createInstrument(kind) {
       off: () => s.triggerRelease(),
     };
   }
-  if (kind === 'guitar') {
-    const out = new Tone.Gain(1.4);
-    const voices = Array.from({ length: 6 }, () => new Tone.PluckSynth({ attackNoise: 1.2, dampening: 3800, resonance: 0.92 }).connect(out));
-    let i = 0;
-    const pluck = (p, t) => voices[i++ % voices.length].triggerAttack(midiHz(p), t);
-    return { out, nodes: [...voices, out], play: (p, d, t) => pluck(p, t), on: (p) => pluck(p), off: () => {} };
+  switch (kind) {
+    case 'guitar': return plucked(6, { attackNoise: 1.2, dampening: 3800, resonance: 0.92 }, 1.4);
+    case 'harp': return plucked(10, { attackNoise: 0.5, dampening: 7000, resonance: 0.97 }, 1.1);
+    case 'violin': return bowed(4200, 0.12, -13);
+    case 'viola': return bowed(3000, 0.14, -12);
+    case 'cello': return bowed(2000, 0.16, -10);
+    case 'contrabass': return bowed(1100, 0.1, -6);
+    case 'choirAah': return choir('aah');
+    case 'choirOoh': return choir('ooh');
+    case 'brass': {
+      const synth = new Tone.PolySynth(Tone.MonoSynth, { oscillator: { type: 'sawtooth' }, filter: { Q: 2, type: 'lowpass', rolloff: -24 }, filterEnvelope: { attack: 0.06, decay: 0.25, sustain: 0.6, release: 0.4, baseFrequency: 280, octaves: 3.2 }, envelope: { attack: 0.05, decay: 0.2, sustain: 0.8, release: 0.3 }, volume: -14 });
+      const out = new Tone.Gain(1); synth.connect(out);
+      return poly(synth, out, [synth, out]);
+    }
+    case 'woodwind': {
+      const synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.07, decay: 0.1, sustain: 0.9, release: 0.25 }, volume: -9 });
+      const filter = new Tone.Filter(3200, 'lowpass');
+      const vib = new Tone.Vibrato(5.5, 0.06);
+      synth.chain(filter, vib);
+      return poly(synth, vib, [synth, filter, vib]);
+    }
+    case 'timpani': {
+      const synth = new Tone.PolySynth(Tone.MembraneSynth, { pitchDecay: 0.03, octaves: 1.3, envelope: { attack: 0.002, decay: 1.6, sustain: 0.05, release: 1.2 }, volume: -8 });
+      const filter = new Tone.Filter(1200, 'lowpass'); synth.connect(filter);
+      return poly(synth, filter, [synth, filter]);
+    }
+    case 'synth': {
+      const synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 3, spread: 24 }, envelope: { attack: 0.04, decay: 0.3, sustain: 0.5, release: 0.6 }, volume: -14 });
+      const filter = new Tone.Filter(2400, 'lowpass'); synth.connect(filter);
+      return poly(synth, filter, [synth, filter]);
+    }
+    default: { // piano électrique doux
+      const synth = new Tone.PolySynth(Tone.FMSynth, { harmonicity: 3, modulationIndex: 8, oscillator: { type: 'sine' }, modulation: { type: 'sine' }, envelope: { attack: 0.004, decay: 1.4, sustain: 0.15, release: 0.9 }, modulationEnvelope: { attack: 0.002, decay: 0.6, sustain: 0, release: 0.4 }, volume: -10 });
+      const filter = new Tone.Filter(5000, 'lowpass'); synth.connect(filter);
+      return poly(synth, filter, [synth, filter]);
+    }
   }
-  const poly = kind === 'synth'
-    ? new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 3, spread: 24 }, envelope: { attack: 0.04, decay: 0.3, sustain: 0.5, release: 0.6 }, volume: -14 })
-    : new Tone.PolySynth(Tone.FMSynth, { harmonicity: 3, modulationIndex: 8, oscillator: { type: 'sine' }, modulation: { type: 'sine' }, envelope: { attack: 0.004, decay: 1.4, sustain: 0.15, release: 0.9 }, modulationEnvelope: { attack: 0.002, decay: 0.6, sustain: 0, release: 0.4 }, volume: -10 });
-  const filter = new Tone.Filter(kind === 'synth' ? 2400 : 5000, 'lowpass');
-  poly.connect(filter);
+}
+
+/** Joueur autonome pour la page d'un instrument (sans projet). */
+export function createPlayer(kind) {
+  const limiter = new Tone.Limiter(-1).toDestination();
+  const verb = new Tone.Freeverb({ roomSize: 0.7, dampening: 3500, wet: 0.18 }).connect(limiter);
+  if (kind === 'drums') {
+    const kit = drumKit();
+    DRUM_IDS.forEach((id) => [kit[id].out].flat().forEach((o) => o.connect(verb)));
+    return { hit: (id) => kit[id].hit(Tone.now() + 0.01, 1), dispose: () => [...kit.nodes, verb, limiter].forEach((n) => n.dispose()) };
+  }
+  const inst = createInstrument(kind);
+  inst.out.connect(verb);
   return {
-    out: filter, nodes: [poly, filter],
-    play: (p, d, t, v) => poly.triggerAttackRelease(midiHz(p), d, t, v),
-    on: (p, v) => poly.triggerAttack(midiHz(p), undefined, v),
-    off: (p) => poly.triggerRelease(midiHz(p)),
+    on: (p) => inst.on(p, 0.8), off: (p) => inst.off(p),
+    play: (p, d = 0.5, t = Tone.now() + 0.01) => inst.play(p, d, t, 0.8),
+    dispose: () => [...inst.nodes, verb, limiter].forEach((n) => n.dispose()),
   };
 }
 
 /**
- * Assemble tout : pistes → canal (volume/pan) → VU → bus master (compresseur + limiteur).
+ * Tranche de console : entrée → [effets actifs seulement] → « pompe » (sidechain) → canal (volume/pan) → master,
+ * + envois vers la reverb et l'écho partagés. Un effet éteint est retiré du circuit : il ne coûte rien au processeur.
+ */
+function createStrip(dest, buses) {
+  const input = new Tone.Gain(1);
+  const duck = new Tone.Gain(1);
+  const ch = new Tone.Channel();
+  const meter = new Tone.Meter({ normalRange: true, smoothing: 0.8 });
+  const sendR = new Tone.Gain(0);
+  const sendD = new Tone.Gain(0);
+  ch.connect(dest);
+  ch.connect(meter);
+  const fx = {};
+  const make = {
+    filter: () => new Tone.Filter({ type: 'lowpass', frequency: 20000, rolloff: -24 }),
+    eq: () => new Tone.EQ3(0, 0, 0),
+    drive: () => new Tone.Distortion(0.2),
+    comp: () => new Tone.Compressor({ threshold: -22, ratio: 4, attack: 0.01, release: 0.15 }),
+    makeup: () => new Tone.Gain(Tone.dbToGain(5)),
+  };
+  const get = (k) => (k === 'duck' ? duck : (fx[k] ??= make[k]()));
+  let chainKey = null;
+  let rOn = false; let dOn = false;
+  let duckLast = -Infinity;
+  input.connect(ch);
+  return {
+    input, ch, meter, sidechain: false,
+    get nodes() { return [input, duck, ch, meter, sendR, sendD, ...Object.values(fx)]; },
+    /** Applique les effets (bypass = « Avant » : tout neutre). */
+    setFx(fxv = DEFAULT_FX(), bypass = false) {
+      const f = bypass ? DEFAULT_FX() : fxv;
+      const active = [];
+      if (f.filter.on) { const n = get('filter'); n.type = f.filter.type; n.frequency.value = f.filter.freq; active.push('filter'); }
+      if (f.eq.low || f.eq.mid || f.eq.high) { const n = get('eq'); n.low.value = f.eq.low; n.mid.value = f.eq.mid; n.high.value = f.eq.high; active.push('eq'); }
+      if (f.drive > 0) { get('drive').distortion = f.drive; active.push('drive'); }
+      if (f.comp) active.push('comp', 'makeup');
+      if (f.sidechain) active.push('duck');
+      const key = active.join();
+      if (key !== chainKey) {
+        [input, duck, ...Object.values(fx)].forEach((n) => n.disconnect());
+        input.chain(...active.map(get), ch);
+        chainKey = key;
+      }
+      if (!rOn && f.reverb > 0) { ch.connect(sendR); sendR.connect(buses.reverb()); rOn = true; }
+      if (!dOn && f.delay > 0) { ch.connect(sendD); sendD.connect(buses.delay()); dOn = true; }
+      sendR.gain.value = f.reverb; sendD.gain.value = f.delay;
+      this.sidechain = !!f.sidechain;
+    },
+    /** La « pompe » : le son baisse à chaque kick puis remonte. */
+    duck(t) {
+      const at = Math.max(t, duck.context.currentTime + 0.01, duckLast + 0.001);
+      duckLast = at;
+      duck.gain.cancelScheduledValues(at);
+      duck.gain.setValueAtTime(0.22, at);
+      duck.gain.linearRampToValueAtTime(1, at + 0.2);
+    },
+  };
+}
+
+/**
+ * Le « rig » : toutes les pistes du projet, leurs effets, le master.
  * `preview` : un 2e jeu de voix pour l'aperçu et le clavier. Un synthé mono (kick, basse…) exige des départs
  * toujours plus tardifs : partagé avec le séquenceur, un clic pendant la lecture le ferait planter.
  */
 export function createRig({ preview = true } = {}) {
   const limiter = new Tone.Limiter(-1).toDestination();
-  const comp = new Tone.Compressor({ threshold: -16, ratio: 3, attack: 0.01, release: 0.2 }).connect(limiter);
+  const master = new Tone.Compressor({ threshold: -16, ratio: 3, attack: 0.01, release: 0.2 }).connect(limiter);
   const masterMeter = new Tone.Meter({ normalRange: true, smoothing: 0.85 });
-  comp.connect(masterMeter);
-  const channels = {}; const meters = {}; const nodes = [limiter, comp, masterMeter];
-  const channel = (id, out) => {
-    const ch = new Tone.Channel().connect(comp);
-    const m = new Tone.Meter({ normalRange: true, smoothing: 0.8 });
-    ch.connect(m);
-    (Array.isArray(out) ? out : [out]).forEach((o) => o.connect(ch));
-    channels[id] = ch; meters[id] = m; nodes.push(ch, m);
+  master.connect(masterMeter);
+  // Reverb et écho partagés, créés au premier envoi (sinon ils tourneraient pour rien).
+  let reverbBus = null; let delayBus = null;
+  const buses = {
+    reverb: () => (reverbBus ??= new Tone.Freeverb({ roomSize: 0.84, dampening: 3200, wet: 1 }).connect(master)),
+    delay: () => (delayBus ??= new Tone.FeedbackDelay({ delayTime: 0.3, feedback: 0.38, wet: 1 }).connect(master)),
   };
-  const kit = drumKit(); nodes.push(...kit.nodes);
-  const pkit = preview ? drumKit() : null; if (pkit) nodes.push(...pkit.nodes);
+  const click = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.01 }, volume: -12 }).connect(master);
+  const base = [limiter, master, masterMeter, click];
+  const strips = {};
+
+  const kit = drumKit(); base.push(...kit.nodes);
+  const pkit = preview ? drumKit() : null; if (pkit) base.push(...pkit.nodes);
   const drums = {}; const previewDrums = {};
-  ['kick', 'snare', 'clap', 'hat', 'openhat', 'perc'].forEach((id) => {
+  DRUM_IDS.forEach((id) => {
+    strips[id] = createStrip(master, buses);
     drums[id] = kit[id];
+    [kit[id].out, pkit?.[id].out].flat().filter(Boolean).forEach((o) => o.connect(strips[id].input));
     if (pkit) previewDrums[id] = pkit[id];
-    channel(id, [kit[id].out, pkit?.[id].out].flat().filter(Boolean));
   });
-  const melodic = {}; const previewMelodic = {};
-  ['piano', 'synth', 'bass', 'guitar'].forEach((id) => {
-    melodic[id] = createInstrument(id); nodes.push(...melodic[id].nodes);
-    if (preview) { previewMelodic[id] = createInstrument(id); nodes.push(...previewMelodic[id].nodes); }
-    channel(id, [melodic[id].out, previewMelodic[id]?.out].filter(Boolean));
-  });
-  const click = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.01 }, volume: -12 }).connect(comp);
-  nodes.push(click);
-  return {
-    drums, melodic, previewDrums, previewMelodic, channels, meters, masterMeter, click,
-    /** Applique volume / pan / muet / solo du projet. */
-    applyMix(project) {
-      const ok = audibleIds(project);
-      [...project.drums, ...project.tracks].forEach((t) => {
-        const ch = channels[t.id]; if (!ch) return;
-        ch.volume.value = t.volume <= 0 ? -Infinity : Tone.gainToDb(t.volume);
-        ch.pan.value = t.pan;
-        ch.mute = !ok.has(t.id);
+  const melodic = {}; const previewMelodic = {}; const kinds = {};
+
+  const rig = {
+    drums, melodic, previewDrums, previewMelodic, strips, masterMeter, click,
+    /** Crée / remplace / retire les pistes mélodiques pour suivre le projet. */
+    ensure(project) {
+      const ids = new Set(project.tracks.map((t) => t.id));
+      Object.keys(melodic).forEach((id) => {
+        if (ids.has(id)) return;
+        [...melodic[id].nodes, ...(previewMelodic[id]?.nodes ?? []), ...strips[id].nodes].forEach((n) => n.dispose());
+        delete melodic[id]; delete previewMelodic[id]; delete strips[id]; delete kinds[id];
+      });
+      project.tracks.forEach((t) => {
+        if (kinds[t.id] === t.instrument) return;
+        if (kinds[t.id]) [...melodic[t.id].nodes, ...(previewMelodic[t.id]?.nodes ?? [])].forEach((n) => n.dispose());
+        strips[t.id] ??= createStrip(master, buses);
+        melodic[t.id] = createInstrument(t.instrument);
+        melodic[t.id].out.connect(strips[t.id].input);
+        if (preview) { previewMelodic[t.id] = createInstrument(t.instrument); previewMelodic[t.id].out.connect(strips[t.id].input); }
+        kinds[t.id] = t.instrument;
       });
     },
-    dispose: () => nodes.forEach((n) => n.dispose()),
+    /** Volume, pan, muet/solo, effets. `bypass` : ids en mode « Avant ». */
+    applyMix(project, bypass = new Set()) {
+      rig.ensure(project);
+      const ok = audibleIds(project);
+      [...project.drums, ...project.tracks].forEach((t) => {
+        const st = strips[t.id]; if (!st) return;
+        st.ch.volume.value = t.volume <= 0 ? -Infinity : Tone.gainToDb(t.volume);
+        st.ch.pan.value = t.pan;
+        st.ch.mute = !ok.has(t.id);
+        st.setFx(t.fx, bypass.has(t.id));
+      });
+      if (delayBus) delayBus.delayTime.value = (60 / project.bpm) * 0.75;
+    },
+    dispose: () => [...base, reverbBus, delayBus, ...Object.values(strips).flatMap((s) => s.nodes), ...Object.values(melodic).flatMap((m) => m.nodes), ...Object.values(previewMelodic).flatMap((m) => m.nodes)].filter(Boolean).forEach((n) => n.dispose()),
   };
+  return rig;
 }
 
 const cache = new WeakMap();
-/** Index { drums: Map(step→events), notes: Map(step→[{track, ev}]) } mis en cache par projet. */
+/** Index des événements par pas, mis en cache par projet. */
 function indexFor(project) {
   let idx = cache.get(project);
   if (idx) return idx;
@@ -140,21 +302,28 @@ function indexFor(project) {
   drumEvents(project).forEach((e) => drums.set(e.step, [...(drums.get(e.step) ?? []), e]));
   const ok = audibleIds(project);
   project.tracks.filter((t) => ok.has(t.id)).forEach((t) =>
-    noteEvents(t).forEach((ev) => notes.set(ev.startStep, [...(notes.get(ev.startStep) ?? []), { id: t.id, ev }])));
+    noteEvents(t).forEach((ev) => notes.set(ev.startStep, [...(notes.get(ev.startStep) ?? []), { id: t.id, part: t.instrument === 'bass' ? 'bass' : 'melody', ev }])));
   idx = { drums, notes };
   cache.set(project, idx);
   return idx;
 }
 
-/** Joue un pas (0-63) du projet à l'instant `time`. */
-export function playStep(rig, project, step, time, { metronome = false } = {}) {
+/** Joue un pas (0-63) à l'instant `time`. `parts` : parties jouées par le bloc du morceau (null = tout). */
+export function playStep(rig, project, step, time, { metronome = false, parts = null } = {}) {
   const sixteenth = 60 / project.bpm / 4;
   const idx = indexFor(project);
-  (idx.drums.get(step % 16) ?? []).forEach(({ trackId, hits }) => {
-    const gap = sixteenth / hits;
-    for (let h = 0; h < hits; h++) rig.drums[trackId].hit(time + h * gap, h ? 0.75 : 1);
+  if (!parts || parts.drums) {
+    (idx.drums.get(step % 16) ?? []).forEach(({ trackId, hits }) => {
+      const gap = sixteenth / hits;
+      for (let h = 0; h < hits; h++) {
+        rig.drums[trackId].hit(time + h * gap, h ? 0.75 : 1);
+        if (trackId === 'kick') Object.values(rig.strips).forEach((st) => st.sidechain && st.duck(time + h * gap));
+      }
+    });
+  }
+  (idx.notes.get(step) ?? []).forEach(({ id, part, ev }) => {
+    if (parts && !parts[part]) return;
+    rig.melodic[id]?.play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo);
   });
-  (idx.notes.get(step) ?? []).forEach(({ id, ev }) =>
-    rig.melodic[id].play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo));
   if (metronome && step % 4 === 0) rig.click.triggerAttackRelease(step % 16 === 0 ? 'C6' : 'G5', 0.03, time);
 }

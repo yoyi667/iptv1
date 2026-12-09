@@ -20,7 +20,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const page = await ctx.newPage();
   const errors = [];
-  if (process.env.E2E_DEBUG) page.on('console', (m) => m.text().startsWith('DEBUG') && console.log(m.text()));
+  if (process.env.E2E_DEBUG) page.on('console', (m) => (m.text().startsWith('DEBUG') || m.type() === 'error') && console.log(m.text()));
   page.on('pageerror', (e) => { errors.push(e.message); if (process.env.E2E_DEBUG) console.log(`  [erreur après « ${lastCheck} »]\n${e.stack.split('\n').slice(0, 8).join('\n')}`); });
 
   await page.goto(URL);

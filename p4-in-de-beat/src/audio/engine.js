@@ -1,8 +1,10 @@
-/** Moteur audio live (singleton) : lecture, boucle 4 mesures, métronome, VU, aperçu des notes. */
+/** Moteur audio live (singleton) : lecture boucle ou morceau, métronome, VU, effets « Avant/Après », aperçu des notes. */
 import * as Tone from 'tone';
 import { createRig, playStep } from './instruments.js';
+import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
 
-export const LOOP_STEPS = 64;
+export { LOOP_STEPS };
+const bypass = new Set();
 let rig = null;
 let project = null;
 let repeatId = null;
@@ -35,8 +37,8 @@ export function sync(p) {
   tr.swingSubdivision = '16n';
   tr.loop = true;
   tr.loopStart = 0;
-  tr.loopEnd = '4m';
-  rig.applyMix(p);
+  tr.loopEnd = `${(tr.PPQ / 4) * songSteps(p.song)}i`;
+  rig.applyMix(p, bypass);
 }
 
 export async function play() {
@@ -47,10 +49,12 @@ export async function play() {
   const ticksPer16 = tr.PPQ / 4;
   if (repeatId != null) tr.clear(repeatId);
   repeatId = tr.scheduleRepeat((time) => {
-    const step = Math.round(tr.getTicksAtTime(time) / ticksPer16) % LOOP_STEPS;
-    playStep(rig, project, step, time, { metronome: project.metronome });
-    Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step)), time);
-    if (!project.loop && step === LOOP_STEPS - 1) Tone.getDraw().schedule(stop, time + 60 / project.bpm / 4);
+    const total = songSteps(project.song);
+    const raw = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
+    const { index, section, step } = sectionAt(project.song, raw);
+    playStep(rig, project, step, time, { metronome: project.metronome, parts: section?.parts ?? null });
+    Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index)), time);
+    if (!project.loop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / project.bpm / 4);
   }, '16n', 0);
   tr.position = 0;
   tr.start('+0.05');
@@ -63,7 +67,7 @@ export function stop() {
   tr.stop();
   playingFlag = false;
   if (repeatId != null) { tr.clear(repeatId); repeatId = null; }
-  stepListeners.forEach((cb) => cb(-1));
+  stepListeners.forEach((cb) => cb(-1, -1));
   emitState();
 }
 
@@ -74,7 +78,7 @@ export const onState = (cb) => { stateListeners.add(cb); return () => stateListe
 /** Niveau 0-1 d'une piste (ou 'master'). */
 export function meter(id) {
   if (!rig) return 0;
-  const m = id === 'master' ? rig.masterMeter : rig.meters[id];
+  const m = id === 'master' ? rig.masterMeter : rig.strips[id]?.meter;
   const v = m ? m.getValue() : 0;
   return Math.min(1, Array.isArray(v) ? Math.max(...v) : v);
 }
@@ -90,3 +94,10 @@ export async function preview(trackId, pitch, dur = 0.35) {
 /** Clavier : note tenue. */
 export async function noteOn(trackId, pitch) { await startAudio(); rig.previewMelodic[trackId]?.on(pitch, 0.8); }
 export function noteOff(trackId, pitch) { rig?.previewMelodic[trackId]?.off(pitch); }
+
+/** « Avant / Après » : coupe (true) ou remet les effets d'une piste. */
+export function setBypass(id, on) {
+  if (on) bypass.add(id); else bypass.delete(id);
+  if (rig && project) rig.applyMix(project, bypass);
+}
+export const isBypassed = (id) => bypass.has(id);

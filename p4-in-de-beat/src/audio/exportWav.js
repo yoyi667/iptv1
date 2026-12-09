@@ -2,12 +2,13 @@
 import * as Tone from 'tone';
 import toWav from 'audiobuffer-to-wav';
 import { createRig, playStep } from './instruments.js';
-
-const LOOP_STEPS = 64;
+import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
 const TAIL = 1.5; // secondes pour laisser sonner la fin
 
-/** Durée musicale (s) de `loops` boucles de 4 mesures. */
-export const songDuration = (project, loops = 2) => loops * LOOP_STEPS * (60 / project.bpm / 4);
+/** Nombre de pas rendus : le morceau entier, ou `loops` boucles de 4 mesures. */
+export const renderSteps = (project, loops = 2) => (project.song?.mode === 'song' ? songSteps(project.song) : loops * LOOP_STEPS);
+/** Durée musicale (s) du rendu. */
+export const songDuration = (project, loops = 2) => renderSteps(project, loops) * (60 / project.bpm / 4);
 
 export const safeFileName = (name) =>
   name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'beat';
@@ -22,7 +23,9 @@ export async function renderProjectToWav(project, loops = 2) {
     const ticksPer16 = transport.PPQ / 4;
     transport.scheduleRepeat((time) => {
       const raw = Math.round(transport.getTicksAtTime(time) / ticksPer16);
-      if (raw < loops * LOOP_STEPS) playStep(rig, project, raw % LOOP_STEPS, time);
+      if (raw >= renderSteps(project, loops)) return;
+      const { section, step } = sectionAt(project.song, raw);
+      playStep(rig, project, step, time, { parts: section?.parts ?? null });
     }, '16n', 0);
     transport.start(0);
   }, songDuration(project, loops) + TAIL, 2, 44100);
