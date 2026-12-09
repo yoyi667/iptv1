@@ -1,0 +1,7 @@
+# Netlify : choisir « p4-in-de-beat » comme dossier de base, le reste est lu ici.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
