@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Magnet, Trash2, Spline } from 'lucide-react';
+import { Magnet, Trash2, Spline, Plus, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { fitNote } from '../store/projectOps.js';
 import { isInScale, snapToScale, midiToName, ROOTS, FR_NAMES, MODES } from '../music/theory.js';
 import * as engine from '../audio/engine.js';
-import { usePlaying, usePlayStep } from './hooks.js';
-import { useUI, TRACK_COLORS } from './uiStore.js';
+import { CATALOG, getInstrument } from '../music/catalog.js';
+import { usePlaying, usePlayStep, useSelectedTrack } from './hooks.js';
+import { useUI, trackColor } from './uiStore.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
 
-const RANGES = { bass: [28, 55], guitar: [40, 76], piano: [48, 84], synth: [48, 84] };
 const ROW = 16;
 const STEPS = 64;
 const BLACK = [1, 3, 6, 8, 10];
@@ -24,10 +24,11 @@ function Playhead() {
 export default function NoteGrid() {
   const project = useProject((s) => s.project);
   const apply = useProject((s) => s.apply);
-  const { selectedTrack, magnet, slideTool, advanced, set } = useUI();
-  const track = project.tracks.find((t) => t.id === selectedTrack);
+  const { magnet, slideTool, advanced, set } = useUI();
+  const track = useSelectedTrack();
+  const selectedTrack = track.id;
   const { root, mode } = project.scale;
-  const [lo, hi] = RANGES[selectedTrack];
+  const [lo, hi] = getInstrument(track.instrument).range;
   const pitches = [];
   for (let p = hi; p >= lo; p--) pitches.push(p);
 
@@ -107,7 +108,17 @@ export default function NoteGrid() {
   const remove = (e, id) => { e.preventDefault(); apply('removeNote', track.id, id); };
   const notes = track.notes.map((n) => (drag && drag.id === n.id ? drag.draft : n));
   if (drag?.mode === 'create') notes.push(drag.draft);
-  const color = TRACK_COLORS[track.id];
+  const color = trackColor(track);
+  const addTrack = (instrument) => {
+    apply('addTrack', instrument);
+    set({ selectedTrack: useProject.getState().project.tracks.at(-1).id, slideTool: false });
+    document.getElementById('add-track')?.hidePopover?.();
+  };
+  const removeTrack = () => {
+    if (!window.confirm(`Retirer la piste « ${track.name} » et ses notes ? (Ctrl+Z pour annuler)`)) return;
+    apply('removeTrack', track.id);
+    set({ selectedTrack: useProject.getState().project.tracks[0].id });
+  };
   const modes = advanced ? Object.keys(MODES) : ['major', 'minor'];
 
   return (
@@ -116,10 +127,19 @@ export default function NoteGrid() {
         <h2 id="notes-title">Grille de notes</h2>
         <div className="tabs" role="tablist" aria-label="Instrument">
           {project.tracks.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={t.id === selectedTrack} className="tab" style={{ '--track': TRACK_COLORS[t.id] }} onClick={() => set({ selectedTrack: t.id, slideTool: false })}>
+            <button key={t.id} type="button" role="tab" aria-selected={t.id === selectedTrack} className="tab" style={{ '--track': trackColor(t) }} onClick={() => set({ selectedTrack: t.id, slideTool: false })}>
               <span className="tab__dot" aria-hidden="true" />{t.name}
             </button>
           ))}
+          <button type="button" className="tab tab--add" popoverTarget="add-track" aria-label="Ajouter un instrument"><Plus size={14} aria-hidden="true" /></button>
+          <div id="add-track" popover="auto" className="menu-pop add-track">
+            <p className="menu-pop__title">Ajouter un instrument</p>
+            {CATALOG.filter((c) => c.id !== 'drums').map((c) => (
+              <button key={c.id} type="button" className="menu-item" style={{ '--track': c.color }} onClick={() => addTrack(c.id)}>
+                <span><span className="tab__dot" aria-hidden="true" />{c.name}</span><small>{c.family}</small>
+              </button>
+            ))}
+          </div>
         </div>
         <HelpButton title="Grille de notes">
           <p>Chaque ligne est une note (grave en bas, aigu en haut). Le temps avance de gauche à droite : 4 mesures.</p>
@@ -142,13 +162,16 @@ export default function NoteGrid() {
         <button type="button" className={`toggle ${magnet ? 'is-on' : ''}`} aria-pressed={magnet} onClick={() => set({ magnet: !magnet })} title="Aimant : les notes se collent à la gamme">
           <Magnet size={16} aria-hidden="true" /> <span className="toggle__label">Rester dans la gamme</span>
         </button>
-        {track.id === 'bass' && (
+        {track.instrument === 'bass' && (
           <button type="button" className={`toggle ${slideTool ? 'is-on' : ''}`} aria-pressed={slideTool} onClick={() => set({ slideTool: !slideTool })} title="Clique une note pour la faire glisser vers la suivante">
             <Spline size={16} aria-hidden="true" /> <span className="toggle__label">Slide 808</span>
           </button>
         )}
         <button type="button" className="toggle toggle--danger" onClick={() => apply('clearTrack', track.id)} disabled={!track.notes.length}>
           <Trash2 size={16} aria-hidden="true" /> <span className="toggle__label">Vider la piste</span>
+        </button>
+        <button type="button" className="toggle toggle--danger" onClick={removeTrack} disabled={project.tracks.length <= 1} title="Retirer cet instrument du projet">
+          <X size={16} aria-hidden="true" /> <span className="toggle__label">Retirer</span>
         </button>
       </div>
 

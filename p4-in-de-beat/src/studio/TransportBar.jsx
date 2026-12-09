@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer } from 'lucide-react';
+import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer, Piano, GraduationCap } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { useOnboarding } from '../onboarding/onboardingStore.js';
 import { setMeta } from '../store/persistence.js';
@@ -11,6 +11,7 @@ import { useUI } from './uiStore.js';
 import Tip from '../onboarding/Tip.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
 import ProjectsMenu from './ProjectsMenu.jsx';
+import IdeaButton from './IdeaButton.jsx';
 
 export default function TransportBar() {
   const project = useProject((s) => s.project);
@@ -30,6 +31,7 @@ export default function TransportBar() {
     setExporting(true);
     try {
       const blob = await renderProjectToWav(project, 2);
+      if (project.song.mode === 'song') notify('Morceau entier exporté.', 'success');
       downloadBlob(blob, `${safeFileName(project.name)}.wav`);
       useOnboarding.getState().complete('export');
       setMeta({ lastWavAt: Date.now() });
@@ -44,6 +46,10 @@ export default function TransportBar() {
   return (
     <header className="transport" aria-label="Commandes du studio">
       <Link to="/" className="transport__logo" aria-label="P4 IN DE BEAT, retour à l’accueil">P4</Link>
+      <nav className="transport__nav" aria-label="Sections">
+        <Link to="/instruments"><Piano size={15} aria-hidden="true" /> Instruments</Link>
+        <Link to="/apprendre"><GraduationCap size={15} aria-hidden="true" /> Apprendre</Link>
+      </nav>
       <input
         className="transport__name" value={project.name} aria-label="Nom du projet" maxLength={60}
         onChange={(e) => applyLive('name', 'setName', e.target.value)}
@@ -82,6 +88,7 @@ export default function TransportBar() {
         <button type="button" className={`toggle ${project.loop ? 'is-on' : ''}`} aria-pressed={project.loop} onClick={() => apply('setFlag', 'loop', !project.loop)} title="Boucle : rejoue les 4 mesures sans s’arrêter">
           <Repeat size={16} aria-hidden="true" /> <span className="toggle__label">Boucle</span>
         </button>
+        <IdeaButton />
         <HelpButton title="Lecture et tempo">
           <p><b>Lecture</b> (ou la barre Espace) lance ton beat. Il tourne en boucle sur 4 mesures.</p>
           <p><b>BPM</b> = la vitesse : le nombre de temps par minute. Drill ≈ 142, RnB ≈ 75.</p>

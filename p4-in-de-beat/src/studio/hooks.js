@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
 import * as engine from '../audio/engine.js';
+import { useProject } from '../store/projectStore.js';
+import { useUI } from './uiStore.js';
+
+/** Piste mélodique choisie (ou la première si elle a été retirée). */
+export function useSelectedTrack() {
+  const tracks = useProject((s) => s.project.tracks);
+  const id = useUI((s) => s.selectedTrack);
+  return tracks.find((t) => t.id === id) ?? tracks[0];
+}
 
 /** Lecture en cours ? */
 export function usePlaying() {
@@ -18,8 +27,15 @@ export function useAudioReady() {
 /** Pas joué en ce moment (0-63) ou -1. */
 export function usePlayStep() {
   const [step, setStep] = useState(-1);
-  useEffect(() => engine.onStep(setStep), []);
+  useEffect(() => engine.onStep((s) => setStep(s)), []);
   return step;
+}
+
+/** Bloc du morceau joué en ce moment, ou -1. */
+export function usePlaySection() {
+  const [index, setIndex] = useState(-1);
+  useEffect(() => engine.onStep((_, i) => setIndex(i)), []);
+  return index;
 }
 
 /** Vrai si la touche vient d'un champ de saisie (on ne déclenche pas de raccourci). */

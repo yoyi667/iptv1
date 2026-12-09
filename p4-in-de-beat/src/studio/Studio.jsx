@@ -15,6 +15,7 @@ import NoteGrid from './NoteGrid.jsx';
 import ChordPad from './ChordPad.jsx';
 import InstrumentKeys from './InstrumentKeys.jsx';
 import MixerPanel from './MixerPanel.jsx';
+import Timeline from './Timeline.jsx';
 import StylePicker from '../onboarding/StylePicker.jsx';
 import Checklist from '../onboarding/Checklist.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
@@ -46,6 +47,17 @@ export default function Studio() {
   }, [set]);
 
   useEffect(() => { engine.sync(project); }, [project]);
+
+  // Venu d'une page instrument (« Utiliser dans le studio ») : on ajoute la piste et on la sélectionne.
+  useEffect(() => {
+    const pending = useUI.getState().pendingTrack;
+    if (!project || !pending) return;
+    set({ pendingTrack: null });
+    if (pending.instrument === 'drums') { document.querySelector('.drum')?.scrollIntoView({ block: 'center' }); return; }
+    useProject.getState().apply('addTrack', pending.instrument, pending.notes ?? []);
+    set({ selectedTrack: useProject.getState().project.tracks.at(-1).id });
+    notify(`${pending.name} ajouté : joue-le au clavier ou dessine dans la grille.`, 'success');
+  }, [project, set, notify]);
 
   // Raccourcis : Espace = lecture, Ctrl+Z / Ctrl+Y = annuler / refaire.
   useEffect(() => {
@@ -102,6 +114,7 @@ export default function Studio() {
           <button type="button" className="icon-btn" onClick={later} aria-label="Me le rappeler plus tard"><X size={16} aria-hidden="true" /></button>
         </div>
       )}
+      <Timeline />
       <main className="studio__main">
         <div className="studio__work">
           <DrumMachine />

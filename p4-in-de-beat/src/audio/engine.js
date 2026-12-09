@@ -92,7 +92,7 @@ export async function preview(trackId, pitch, dur = 0.35) {
 }
 
 /** Clavier : note tenue. */
-export async function noteOn(trackId, pitch) { await startAudio(); rig.previewMelodic[trackId]?.on(pitch, 0.8); }
+export async function noteOn(trackId, pitch, vel = 0.8) { await startAudio(); rig.previewMelodic[trackId]?.on(pitch, vel); }
 export function noteOff(trackId, pitch) { rig?.previewMelodic[trackId]?.off(pitch); }
 
 /** « Avant / Après » : coupe (true) ou remet les effets d'une piste. */

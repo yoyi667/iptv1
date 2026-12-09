@@ -1,7 +1,9 @@
 /** État de l'interface (pas sauvegardé dans le projet). */
 import { create } from 'zustand';
+import { getInstrument } from '../music/catalog.js';
 
-export const TRACK_COLORS = { piano: 'var(--accent-2)', synth: 'var(--accent-4)', bass: 'var(--accent)', guitar: 'var(--accent-3)' };
+/** Couleur d'une piste : celle de son instrument (batterie = rose). */
+export const trackColor = (t) => (t?.instrument ? getInstrument(t.instrument).color : 'var(--accent)');
 const guessLayout = () => (typeof navigator !== 'undefined' && /^fr|^be/i.test(navigator.language || '') ? 'azerty' : 'qwerty');
 
 export const useUI = create((set) => ({
@@ -10,6 +12,9 @@ export const useUI = create((set) => ({
   magnet: true,
   slideTool: false,
   chordBar: 0,
+  chordExt: 'triad',
+  fxTrack: null,
+  pendingTrack: null,
   keyLayout: guessLayout(),
   savedAt: 0,
   toast: null,
