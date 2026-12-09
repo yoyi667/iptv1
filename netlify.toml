@@ -1,0 +1,8 @@
+# Sur cette branche, Netlify publie P4 IN DE BEAT (dossier p4-in-de-beat). La branche main (ISSA TV) n'est pas concernée.
+[build]
+  base = "p4-in-de-beat"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
