@@ -40,15 +40,27 @@ export function midiToName(midi) {
 const QUALITY = { '4,3': '', '3,4': 'm', '3,3': 'dim', '4,4': 'aug' };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
-/** Les 7 accords (triades) de la gamme, à partir de l'octave donnée. */
-export function chordsInScale(root, mode, octave = 4) {
+const SEVENTH = { '4,3,4': 'maj7', '4,3,3': '7', '3,4,3': 'm7', '3,3,4': 'm7♭5', '3,4,4': 'm(maj7)', '4,4,3': 'maj7♯5', '3,3,3': 'dim7' };
+
+/**
+ * Les 7 accords de la gamme, à partir de l'octave donnée.
+ * ext : 'triad' (3 notes), '7' (+ la 7e), '9' (+ la 7e et la 9e).
+ */
+export function chordsInScale(root, mode, octave = 4, ext = 'triad') {
   const steps = MODES[mode].steps;
   const base = 12 * (octave + 1) + pc(root);
   const deg = (i) => base + steps[i % 7] + 12 * Math.floor(i / 7);
   return steps.map((_, i) => {
-    const notes = [deg(i), deg(i + 2), deg(i + 4)];
+    let notes = [deg(i), deg(i + 2), deg(i + 4)];
     const q = QUALITY[`${notes[1] - notes[0]},${notes[2] - notes[1]}`] ?? '';
+    const name = FR_NAMES[mod12(notes[0])];
+    let label = name + q;
+    if (ext !== 'triad') {
+      notes = [...notes, deg(i + 6)];
+      label = name + (SEVENTH[`${notes[1] - notes[0]},${notes[2] - notes[1]},${notes[3] - notes[2]}`] ?? `${q}7`);
+    }
+    if (ext === '9') { notes = [...notes, deg(i + 8)]; label += '(9)'; }
     const roman = q === 'm' || q === 'dim' ? ROMAN[i].toLowerCase() : ROMAN[i];
-    return { degree: i, roman: roman + (q === 'dim' ? '°' : ''), label: FR_NAMES[mod12(notes[0])] + q, notes };
+    return { degree: i, roman: roman + (q === 'dim' ? '°' : ''), label, notes };
   });
 }

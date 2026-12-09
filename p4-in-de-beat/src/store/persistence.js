@@ -1,6 +1,7 @@
 /** Sauvegarde locale (IndexedDB via idb-keyval) + fichiers projet. */
 import { get, set, del } from 'idb-keyval';
 import { uid } from './uid.js';
+import { migrate } from './migrate.js';
 
 const K = { index: 'p4:index', meta: 'p4:meta', project: (id) => `p4:project:${id}`, versions: (id) => `p4:versions:${id}` };
 const MAX_VERSIONS = 20;
@@ -27,7 +28,7 @@ export async function saveProject(p) {
 
 export async function loadProject(id) {
   try {
-    const p = await get(K.project(id));
+    const p = migrate(await get(K.project(id)));
     return isValidProject(p) ? p : null;
   } catch {
     return null;
@@ -58,7 +59,7 @@ export async function importProjectFile(fileOrText) {
   const text = typeof fileOrText === 'string' ? fileOrText : await fileOrText.text();
   let data;
   try { data = JSON.parse(text); } catch { throw new Error('Ce fichier n’est pas un projet P4 IN DE BEAT.'); }
-  const p = data?.project;
+  const p = migrate(data?.project);
   if (!isValidProject(p)) throw new Error('Ce fichier n’est pas un projet P4 IN DE BEAT.');
   return { ...p, id: uid(), name: `${p.name} (importé)`, updatedAt: Date.now() };
 }

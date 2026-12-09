@@ -1,6 +1,8 @@
 /** Les 6 styles et leurs beats de départ (compositions originales, règles simples). */
 import { chordsInScale } from './theory.js';
 import { uid } from '../store/uid.js';
+import { DEFAULT_FX } from '../store/migrate.js';
+import { defaultSong } from './song.js';
 
 export const DRUM_VOICES = [
   { id: 'kick', name: 'Kick' },
@@ -80,10 +82,10 @@ export function createStarterProject(styleId) {
   const now = Date.now();
   const notesFor = { piano: pianoNotes, bass: bassNotes };
   return {
-    id: uid(), version: 1, name: `Mon beat ${s.name}`, styleId: s.id,
+    id: uid(), version: 2, song: defaultSong(), name: `Mon beat ${s.name}`, styleId: s.id,
     bpm: s.bpm, swing: s.swing, scale: { ...s.scale }, loop: true, metronome: false,
     createdAt: now, updatedAt: now,
-    drums: DRUM_VOICES.map((v) => ({ ...v, steps: [...s.drums[v.id]], volume: 0.8, pan: 0, mute: false, solo: false })),
-    tracks: MELODIC.map((m) => ({ ...m, notes: notesFor[m.id] ?? [], volume: m.id === 'piano' ? 0.6 : 0.8, pan: 0, mute: false, solo: false })),
+    drums: DRUM_VOICES.map((v) => ({ ...v, steps: [...s.drums[v.id]], volume: 0.8, pan: 0, mute: false, solo: false, fx: DEFAULT_FX() })),
+    tracks: MELODIC.map((m) => ({ ...m, notes: notesFor[m.id] ?? [], volume: m.id === 'piano' ? 0.6 : 0.8, pan: 0, mute: false, solo: false, fx: DEFAULT_FX() })),
   };
 }

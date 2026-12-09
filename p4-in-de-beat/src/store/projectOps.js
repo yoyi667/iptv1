@@ -1,5 +1,8 @@
 /** Opérations pures sur un projet : chaque fonction renvoie un NOUVEAU projet. */
 import { uid } from './uid.js';
+import { DEFAULT_FX } from './migrate.js';
+import { getInstrument } from '../music/catalog.js';
+import { newSection } from '../music/song.js';
 
 const STEPS = 64;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -39,3 +42,47 @@ export const setSwing = (p, v) => touch(p, { swing: clamp(v, 0, 0.5) });
 export const setScale = (p, root, mode) => touch(p, { scale: { root, mode } });
 export const setName = (p, name) => touch(p, { name: String(name).slice(0, 60) || 'Sans titre' });
 export const setFlag = (p, key, value) => touch(p, { [key]: !!value });
+
+/** Ajoute une piste d'instrument (avec des notes éventuelles). La nouvelle piste est la dernière. */
+export function addTrack(p, instrument, notes = []) {
+  const base = getInstrument(instrument).name;
+  const same = p.tracks.filter((t) => t.instrument === instrument).length;
+  const track = { id: uid(), instrument, name: same ? `${base} ${same + 1}` : base, notes: notes.map((n) => fitNote({ velocity: 0.8, slide: false, ...n, id: uid() })), volume: 0.8, pan: 0, mute: false, solo: false, fx: DEFAULT_FX() };
+  return touch(p, { tracks: [...p.tracks, track] });
+}
+export const removeTrack = (p, trackId) => (p.tracks.length <= 1 ? p : touch(p, { tracks: p.tracks.filter((t) => t.id !== trackId) }));
+
+/** Règle un effet : setFx(p, 'piano', { reverb: 0.4 }) ou { filter: { on: true } } (fusion). */
+export function setFx(p, trackId, patch) {
+  const merge = (t) => {
+    const fx = { ...t.fx };
+    Object.entries(patch).forEach(([k, v]) => { fx[k] = v && typeof v === 'object' ? { ...fx[k], ...v } : v; });
+    return { ...t, fx };
+  };
+  return p.drums.some((d) => d.id === trackId) ? mapDrum(p, trackId, merge) : mapTrack(p, trackId, merge);
+}
+
+/** Remplace tout le rythme de batterie : { kick: [16], snare: [16]… }. */
+export const applyDrums = (p, map) => touch(p, { drums: p.drums.map((d) => (map[d.id] ? { ...d, steps: [...map[d.id]] } : d)) });
+
+/** Remplace les notes d'une piste par des accords : [{ notes, start, length }]. */
+export function applyChords(p, trackId, events) {
+  return events.reduce((acc, e) => addChord(acc, trackId, e.notes, e.start, e.length), clearTrack(p, trackId));
+}
+
+const mapSong = (p, fn) => touch(p, { song: fn(p.song) });
+export const setSongMode = (p, mode) => mapSong(p, (s) => ({ ...s, mode }));
+export const addSection = (p, type) => mapSong(p, (s) => ({ ...s, sections: [...s.sections, newSection(type)].slice(0, 16) }));
+export const removeSection = (p, id) => mapSong(p, (s) => (s.sections.length <= 1 ? s : { ...s, sections: s.sections.filter((x) => x.id !== id) }));
+export function moveSection(p, id, dir) {
+  return mapSong(p, (s) => {
+    const i = s.sections.findIndex((x) => x.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= s.sections.length) return s;
+    const sections = [...s.sections];
+    [sections[i], sections[j]] = [sections[j], sections[i]];
+    return { ...s, sections };
+  });
+}
+export const toggleSectionPart = (p, id, part) =>
+  mapSong(p, (s) => ({ ...s, sections: s.sections.map((x) => (x.id === id ? { ...x, parts: { ...x.parts, [part]: !x.parts[part] } } : x)) }));

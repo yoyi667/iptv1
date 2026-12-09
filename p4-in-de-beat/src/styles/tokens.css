@@ -6,6 +6,7 @@
   --p-turq-400: #3ff0e3;   --p-turq-500: #12d6c8;
   --p-orange-400: #ffa24a; --p-orange-500: #ff7a2f;
   --p-violet-400: #a66bff;
+  --p-yellow-400: #ffd34e; --p-blue-400: #7ea8ff;
   --p-sun: linear-gradient(180deg, #ffd34e 0%, #ff8a3d 35%, #ff2e88 70%, #8a2be2 100%);
   --p-chrome: linear-gradient(180deg, #fdfcff 0%, #b9c6ff 45%, #3a2c6b 50%, #e7c8ff 75%, #ffffff 100%);
   --p-ink-100: #f4efff; --p-ink-300: #c4b8e6; --p-ink-500: #8a7cb3;
@@ -18,7 +19,7 @@
   --bg: var(--p-night-950); --surface: var(--p-night-900); --surface-2: var(--p-night-800); --surface-3: var(--p-night-700);
   --border: color-mix(in oklab, var(--p-night-500) 60%, transparent);
   --text: var(--p-ink-100); --text-muted: var(--p-ink-300); --text-faint: var(--p-ink-500);
-  --accent: var(--p-pink-500); --accent-2: var(--p-turq-400); --accent-3: var(--p-orange-400); --accent-4: var(--p-violet-400);
+  --accent: var(--p-pink-500); --accent-2: var(--p-turq-400); --accent-3: var(--p-orange-400); --accent-4: var(--p-violet-400); --accent-5: var(--p-yellow-400); --accent-6: var(--p-blue-400);
   --sunset: var(--p-sun); --chrome: var(--p-chrome);
   --glow-strength: 1;
   --glow-accent: 0 0 6px var(--p-pink-400), 0 0 18px color-mix(in oklab, var(--p-pink-500) 70%, transparent), 0 0 42px color-mix(in oklab, var(--p-pink-500) 35%, transparent);
