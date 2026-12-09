@@ -1,0 +1,89 @@
+/* Apprendre, leçons, lexique, décortiquer. */
+.learn-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: var(--sp-6); align-items: start; }
+.modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--sp-5) var(--sp-6); }
+.module h2 { margin: 0 0 var(--sp-2); font: 400 var(--fs-lg)/1.2 var(--f-display); color: var(--text); }
+.lesson-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.lesson-row { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-1); border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: var(--fs-sm); transition: background var(--dur-fast); }
+.lesson-row:hover { background: var(--surface); }
+.lesson-row__state { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--text-faint); }
+.lesson-row.is-done .lesson-row__state { border-color: var(--accent-2); background: var(--accent-2); color: #12021a; }
+.lesson-row__min { color: var(--text-faint); font: 500 var(--fs-xs) var(--f-mono); }
+.learn-side { display: flex; flex-direction: column; gap: var(--sp-4); position: sticky; top: 88px; }
+.learn-box { padding: var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); }
+.learn-box h2 { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-2); font-size: var(--fs-md); font-weight: 700; }
+.learn-box > p { margin: 0 0 var(--sp-3); color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+.style-links { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.style-links a, .style-tabs a { display: inline-block; padding: 4px var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--border); color: var(--text-muted); text-decoration: none; font-size: var(--fs-sm); font-weight: 600; }
+.style-links a:hover, .style-tabs a:hover { color: var(--text); border-color: var(--accent); }
+.style-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-5); }
+.style-tabs a.active { color: var(--text); border-color: var(--accent); background: color-mix(in oklab, var(--accent) 14%, transparent); }
+
+/* Leçon */
+.lesson__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-5); color: var(--text-muted); }
+.lesson__done { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-2); font-weight: 700; }
+.lesson__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--sp-6); align-items: start; }
+.lesson__body { max-width: 66ch; font-size: var(--fs-md); line-height: 1.7; }
+.lesson__body p { margin: 0 0 var(--sp-4); }
+.lesson__body b { color: var(--text); }
+.lesson__side { display: flex; flex-direction: column; gap: var(--sp-4); }
+.lesson__next { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-7); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); border: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.lesson__next span { color: var(--text-faint); font-size: var(--fs-sm); }
+.lesson__next b { flex: 1; font-size: var(--fs-md); }
+.lesson__next:hover { border-color: var(--accent); }
+.exercise { border-color: color-mix(in oklab, var(--accent) 40%, var(--border)); }
+.exercise__note { margin: var(--sp-2) 0 0 !important; color: var(--text-faint) !important; font-size: var(--fs-xs) !important; }
+
+/* Mot du lexique */
+.term { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted var(--accent-2); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: help; }
+.term:hover { color: var(--accent-2); }
+.term-pop { position: fixed; inset: auto auto 24px 50%; translate: -50% 0; width: min(420px, calc(100vw - 32px)); margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--accent-2); background: var(--surface-2); color: var(--text); font-size: var(--fs-sm); line-height: 1.5; box-shadow: 0 16px 40px rgb(0 0 0 / .5); }
+.term-pop b { color: var(--accent-2); margin-right: 4px; }
+.term-pop a { color: var(--text-muted); margin-left: 4px; font-size: var(--fs-xs); }
+
+/* Écoute */
+.demo { padding: var(--sp-4); border-radius: var(--r-md); border: 1px solid color-mix(in oklab, var(--accent-2) 35%, var(--border)); background: radial-gradient(120% 120% at 0% 0%, color-mix(in oklab, var(--accent-2) 8%, transparent), transparent 60%), var(--surface); }
+.demo h2 { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
+.demo > p { margin: 0 0 var(--sp-3); color: var(--text-muted); font-size: var(--fs-sm); }
+.demo__variants { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.demo__btn { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; font-size: var(--fs-sm); transition: border-color var(--dur-fast), background var(--dur-fast); }
+.demo__btn:hover { border-color: var(--accent-2); }
+.demo__btn.is-on { border-color: var(--accent-2); background: color-mix(in oklab, var(--accent-2) 18%, transparent); box-shadow: var(--glow-accent-2); }
+.demo__num { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-3); font: 600 11px var(--f-mono); }
+
+/* Quiz */
+.quiz__options { display: flex; flex-direction: column; gap: var(--sp-2); }
+.quiz__opt { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); color: var(--text); text-align: left; font-size: var(--fs-sm); }
+.quiz__opt:hover { border-color: var(--text-faint); }
+.quiz__opt.is-ok { border-color: var(--accent-2); background: color-mix(in oklab, var(--accent-2) 14%, transparent); }
+.quiz__opt.is-ko { border-color: var(--accent-3); }
+.quiz__result { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
+.quiz__result.is-ok { color: var(--accent-2); }
+.quiz__result.is-ko { color: var(--accent-3); }
+
+/* Lexique */
+.glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 var(--sp-6); margin: 0; }
+.glossary__item { padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); scroll-margin-top: 96px; }
+.glossary__item:target { background: color-mix(in oklab, var(--accent-2) 10%, transparent); box-shadow: -12px 0 0 color-mix(in oklab, var(--accent-2) 10%, transparent), 12px 0 0 color-mix(in oklab, var(--accent-2) 10%, transparent); }
+.glossary dt { font-weight: 700; color: var(--text); }
+.glossary dd { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+
+/* Décortiquer */
+.layers { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0 0 var(--sp-6); padding: 0; list-style: none; max-width: 760px; }
+.layer { display: grid; grid-template-columns: 56px 1fr; gap: var(--sp-4); align-items: start; padding: var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); transition: border-color var(--dur-fast), background var(--dur-fast); }
+.layer h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-md); }
+.layer p { margin: 0; color: var(--text-muted); line-height: 1.55; }
+.layer.is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 8%, var(--surface)); }
+.layer.is-under { border-color: color-mix(in oklab, var(--accent) 35%, var(--border)); }
+.layer__play { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--accent); color: #12021a; box-shadow: var(--glow-accent, 0 0 18px color-mix(in oklab, var(--accent) 50%, transparent)); }
+
+/* Bandeau d'exercice dans le studio */
+.lesson-banner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, var(--border)); background: color-mix(in oklab, var(--accent) 9%, var(--surface)); font-size: var(--fs-sm); }
+.lesson-banner p { flex: 1; margin: 0; min-width: 240px; }
+.lesson-banner.is-done { border-color: var(--accent-2); background: color-mix(in oklab, var(--accent-2) 12%, var(--surface)); }
+.lesson-banner__ok { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-2); font-weight: 700; }
+.lesson-banner a { color: var(--text); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .learn-grid, .lesson__grid { grid-template-columns: 1fr; }
+  .learn-side { position: static; }
+}

@@ -5,6 +5,10 @@ const Landing = lazy(() => import('./landing/Landing.jsx'));
 const Studio = lazy(() => import('./studio/Studio.jsx'));
 const InstrumentsPage = lazy(() => import('./instruments/InstrumentsPage.jsx'));
 const InstrumentPage = lazy(() => import('./instruments/InstrumentPage.jsx'));
+const LearnPage = lazy(() => import('./learn/LearnPage.jsx'));
+const LessonPage = lazy(() => import('./learn/LessonPage.jsx'));
+const GlossaryPage = lazy(() => import('./learn/GlossaryPage.jsx'));
+const BreakdownPage = lazy(() => import('./learn/BreakdownPage.jsx'));
 
 export default function App() {
   return (
@@ -15,6 +19,11 @@ export default function App() {
           <Route path="/studio" element={<Studio />} />
           <Route path="/instruments" element={<InstrumentsPage />} />
           <Route path="/instruments/:id" element={<InstrumentPage />} />
+          <Route path="/apprendre" element={<LearnPage />} />
+          <Route path="/apprendre/:id" element={<LessonPage />} />
+          <Route path="/lexique" element={<GlossaryPage />} />
+          <Route path="/decortiquer/:style" element={<BreakdownPage />} />
+          <Route path="/decortiquer" element={<BreakdownPage />} />
           <Route path="*" element={<Landing />} />
         </Routes>
       </Suspense>

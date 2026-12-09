@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldAlert, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { startAutosave } from '../store/autosave.js';
@@ -16,6 +17,7 @@ import ChordPad from './ChordPad.jsx';
 import InstrumentKeys from './InstrumentKeys.jsx';
 import MixerPanel from './MixerPanel.jsx';
 import Timeline from './Timeline.jsx';
+import ExerciseBanner from '../learn/ExerciseBanner.jsx';
 import StylePicker from '../onboarding/StylePicker.jsx';
 import Checklist from '../onboarding/Checklist.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
@@ -28,6 +30,9 @@ export default function Studio() {
   const [booting, setBooting] = useState(true);
   const [backupReminder, setBackupReminder] = useState(false);
   const allDone = useOnboarding((s) => s.loaded && s.isDone() && !s.celebrated);
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const lessonId = params.get('lecon');
 
   // Démarrage : on rouvre le dernier projet, sinon on propose les styles.
   useEffect(() => {
@@ -101,8 +106,7 @@ export default function Studio() {
 
   const startLesson = () => {
     useOnboarding.getState().markCelebrated();
-    notify('Leçon 1 : appuie 10 fois sur « − » à côté du BPM, écoute, puis remonte.', 'info');
-    document.querySelector('.bpm input')?.focus();
+    navigate('/apprendre/tempo');
   };
 
   if (booting) return <div className="boot">P4 IN DE BEAT</div>;
@@ -119,6 +123,7 @@ export default function Studio() {
           <button type="button" className="icon-btn" onClick={later} aria-label="Me le rappeler plus tard"><X size={16} aria-hidden="true" /></button>
         </div>
       )}
+      {lessonId && <ExerciseBanner key={`${lessonId}-${project.id}`} lessonId={lessonId} onClose={() => setParams({})} />}
       <Timeline />
       <main className="studio__main">
         <div className="studio__work">

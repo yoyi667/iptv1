@@ -13,7 +13,7 @@
 
 /* Fiche */
 .inst-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-5); }
-.inst-head .page__title { color: var(--text); text-shadow: 0 0 24px color-mix(in oklab, var(--track) 45%, transparent); }
+.inst-head .page__title { color: var(--text); }
 .inst-meta { margin: 0; color: var(--text-muted); }
 .inst-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: var(--sp-5); align-items: start; }
 .inst-play { display: flex; flex-direction: column; gap: var(--sp-4); }

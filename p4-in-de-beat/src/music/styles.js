@@ -65,8 +65,8 @@ export const STYLES = [
 export const getStyle = (id) => STYLES.find((s) => s.id === id) ?? STYLES[0];
 
 /** Crée un projet complet prêt à jouer pour le style. */
-export function createStarterProject(styleId) {
-  const s = getStyle(styleId);
+export function createStarterProject(styleId, overrides = {}) {
+  const s = { ...getStyle(styleId), ...overrides };
   const chords = chordsInScale(s.scale.root, s.scale.mode, 4);
   const bassRoots = chordsInScale(s.scale.root, s.scale.mode, 1);
   const pianoNotes = [];

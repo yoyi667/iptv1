@@ -18,3 +18,4 @@
   .site-head__nav a { padding-inline: var(--sp-2); font-size: var(--fs-xs); }
   .page__main { width: calc(100% - 2 * var(--sp-3)); }
 }
+.page p, .page dd, .page li { text-wrap: pretty; }
