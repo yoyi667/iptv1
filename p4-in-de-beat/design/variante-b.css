@@ -1,0 +1,45 @@
+/* Variante B — « Coucher Chrome » : fin d'après-midi sur la baie. Pastels chauds, chrome, glow doux. */
+:root {
+  /* 1. Primitives */
+  --p-night-950: #0c0a1a; --p-night-900: #141127; --p-night-800: #1d1937; --p-night-700: #2a2449; --p-night-500: #554d82;
+  --p-coral-400: #ff8a7a;  --p-coral-500: #ff6257;
+  --p-mint-400: #7ff5e6;   --p-mint-500: #3ddcc9;
+  --p-peach-400: #ffc07a;  --p-peach-500: #ff9f4a;
+  --p-lilac-400: #c29bff;
+  --p-sun: linear-gradient(180deg, #ffe08a 0%, #ffb06a 35%, #ff6f7d 70%, #b071ff 100%);
+  --p-chrome: linear-gradient(180deg, #ffffff 0%, #d9e2ff 44%, #574a8c 50%, #ffd9c2 76%, #ffffff 100%);
+  --p-ink-100: #fbf6ff; --p-ink-300: #cfc6e8; --p-ink-500: #9187b8;
+  --f-display: "Syncopate", system-ui, sans-serif;
+  --f-script: "Mr Dafoe", cursive;
+  --f-body: "Manrope", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* 2. Sémantique */
+  --bg: var(--p-night-950); --surface: var(--p-night-900); --surface-2: var(--p-night-800); --surface-3: var(--p-night-700);
+  --border: color-mix(in oklab, var(--p-night-500) 55%, transparent);
+  --text: var(--p-ink-100); --text-muted: var(--p-ink-300); --text-faint: var(--p-ink-500);
+  --accent: var(--p-coral-500); --accent-2: var(--p-mint-400); --accent-3: var(--p-peach-400); --accent-4: var(--p-lilac-400);
+  --sunset: var(--p-sun); --chrome: var(--p-chrome);
+  --glow-strength: .6;
+  --glow-accent: 0 0 4px var(--p-coral-400), 0 0 14px color-mix(in oklab, var(--p-coral-500) 45%, transparent);
+  --glow-accent-2: 0 0 4px var(--p-mint-400), 0 0 14px color-mix(in oklab, var(--p-mint-500) 45%, transparent);
+  --glow-accent-3: 0 0 4px var(--p-peach-400), 0 0 12px color-mix(in oklab, var(--p-peach-500) 40%, transparent);
+  --text-glow: 0 0 6px color-mix(in oklab, var(--p-coral-500) 50%, transparent);
+  --success: var(--p-mint-400); --warning: var(--p-peach-400); --danger: #ff5c7a;
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--p-mint-400);
+
+  --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.563rem; --fs-2xl: 1.953rem; --fs-3xl: 2.441rem; --fs-hero: clamp(2.2rem, 6vw, 4.6rem);
+  --lh-tight: 1.1; --lh-body: 1.6;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+  --ease-out: cubic-bezier(.22,1,.36,1); --dur-fast: 120ms; --dur: 240ms; --dur-slow: 520ms;
+
+  /* 3. Composants */
+  --btn-bg: transparent; --btn-border: var(--accent); --btn-text: var(--text); --btn-glow: var(--glow-accent);
+  --btn-primary-bg: var(--sunset); --btn-primary-text: #1a0b16;
+  --pad-off: var(--surface-3); --pad-on: var(--accent); --pad-on-glow: var(--glow-accent); --pad-beat: color-mix(in oklab, var(--surface-3) 70%, var(--p-lilac-400));
+  --pad-playhead: var(--accent-2);
+  --note-bg: var(--accent-2); --note-glow: var(--glow-accent-2); --note-scale-row: color-mix(in oklab, var(--accent-2) 8%, transparent);
+  --vu-low: var(--p-mint-400); --vu-mid: var(--p-peach-400); --vu-high: var(--p-coral-500);
+  --card-bg: var(--surface); --card-border: var(--border);
+}

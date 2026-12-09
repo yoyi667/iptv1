@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Yellowtail&family=Outfit:wght@400;600;700&family=Syncopate:wght@700&family=Mr+Dafoe&family=Manrope:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<script>document.write('<link rel="stylesheet" href="variante-'+(location.hash.slice(1)||'a')+'.css">')</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 var(--fs-md)/var(--lh-body) var(--f-body);padding:var(--sp-6)}
+.hero{position:relative;height:260px;border-radius:var(--r-lg);overflow:hidden;background:linear-gradient(180deg,var(--bg) 0%,var(--surface-3) 100%);border:1px solid var(--border)}
+.sun{position:absolute;left:50%;bottom:70px;width:190px;height:190px;transform:translateX(-50%);border-radius:50%;background:var(--sunset);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px);mask:repeating-linear-gradient(180deg,#000 0 62%,transparent 62% 66%,#000 66% 74%,transparent 74% 79%,#000 79% 85%,transparent 85% 91%,#000 91%)}
+.grid{position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(var(--accent) 1px,transparent 1px) 0 0/100% 18px,linear-gradient(90deg,var(--accent) 1px,transparent 1px) 0 0/40px 100%;transform:perspective(200px) rotateX(55deg);transform-origin:bottom;opacity:.55}
+.palm{position:absolute;bottom:80px;font-size:70px;filter:brightness(0);opacity:.85}
+.eyebrow{font:600 var(--fs-xs)/1 var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:var(--accent-2)}
+h1{font:400 var(--fs-3xl)/var(--lh-tight) var(--f-display);margin:var(--sp-3) 0;background:var(--chrome);-webkit-background-clip:text;color:transparent;text-transform:uppercase}
+h1 em{font:400 1.25em var(--f-script);background:none;color:var(--accent);-webkit-text-fill-color:var(--accent);text-shadow:var(--text-glow);text-transform:none}
+.row{display:flex;gap:var(--sp-3);align-items:center;margin:var(--sp-5) 0;flex-wrap:wrap}
+.btn{padding:var(--sp-3) var(--sp-5);border-radius:var(--r-pill);font:700 var(--fs-sm) var(--f-body);border:2px solid var(--btn-border);color:var(--btn-text);background:var(--btn-bg);box-shadow:var(--btn-glow)}
+.btn.primary{background:var(--btn-primary-bg);color:var(--btn-primary-text);border-color:transparent}
+.pads{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;padding:var(--sp-4);background:var(--surface);border-radius:var(--r-md);border:1px solid var(--border)}
+.pads i{aspect-ratio:1;border-radius:var(--r-sm);background:var(--pad-off)}.pads i:nth-child(4n+1){background:var(--pad-beat)}
+.pads i.on{background:var(--pad-on);box-shadow:var(--pad-on-glow)}.pads i.ph{outline:2px solid var(--pad-playhead)}
+.lbl{font:600 var(--fs-xs) var(--f-mono);color:var(--text-faint);margin:var(--sp-2) 0}
+.notes{position:relative;height:90px;background:repeating-linear-gradient(180deg,var(--note-scale-row) 0 15px,transparent 15px 30px),var(--surface);border-radius:var(--r-md);border:1px solid var(--border)}
+.notes b{position:absolute;height:13px;border-radius:4px;background:var(--note-bg);box-shadow:var(--note-glow)}
+.vu{display:flex;gap:4px;align-items:flex-end;height:70px}.vu span{width:14px;border-radius:3px;background:linear-gradient(0deg,var(--vu-low) 0 55%,var(--vu-mid) 55% 80%,var(--vu-high) 80%)}
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);padding:var(--sp-5);flex:1}
+.card h3{font:400 var(--fs-lg) var(--f-display);margin:0 0 var(--sp-2)}.card p{margin:0;color:var(--text-muted);font-size:var(--fs-sm)}
+.sw{display:flex;gap:6px}.sw div{width:38px;height:38px;border-radius:8px}
+</style></head><body>
+<div class="hero"><div class="sun"></div><div class="grid"></div><div class="palm" style="left:30px">🌴</div><div class="palm" style="right:30px;transform:scaleX(-1)">🌴</div></div>
+<p class="eyebrow" style="margin-top:var(--sp-5)">Studio de beatmaking pour débutants</p>
+<h1>Ton premier beat, <em>ce soir.</em></h1>
+<p style="color:var(--text-muted);max-width:52ch">Choisis un style, écoute le beat de départ, puis change-le. Chaque leçon se termine dans le studio.</p>
+<div class="row"><button class="btn primary">Ouvrir mon studio</button><button class="btn">Activer le son</button>
+<div class="sw"><div style="background:var(--accent)"></div><div style="background:var(--accent-2)"></div><div style="background:var(--accent-3)"></div><div style="background:var(--accent-4)"></div><div style="background:var(--surface-3)"></div></div></div>
+<div class="lbl">KICK · 16 PAS</div>
+<div class="pads"><i class="on"></i><i></i><i></i><i class="on ph"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+<div class="row" style="align-items:stretch">
+<div class="notes" style="flex:2"><b style="left:4%;top:16px;width:18%"></b><b style="left:24%;top:46px;width:10%"></b><b style="left:38%;top:31px;width:28%"></b><b style="left:70%;top:61px;width:14%"></b></div>
+<div class="vu"><span style="height:80%"></span><span style="height:55%"></span><span style="height:95%"></span><span style="height:35%"></span></div></div>
+<div class="row" style="align-items:stretch"><div class="card"><h3>Drill</h3><p>142 BPM · 808 qui glisse, hi-hats en rafale.</p></div><div class="card"><h3>Shatta</h3><p>100 BPM · Rebond ensoleillé, percus serrées.</p></div></div>
+</body></html>

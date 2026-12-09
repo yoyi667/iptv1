@@ -1,0 +1,25 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--fs-md)/var(--lh-body) var(--f-body); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.boot { display: grid; place-items: center; min-height: 100vh; font-family: var(--f-display); color: var(--text-faint); letter-spacing: .1em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Boutons partagés */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 40px; padding: var(--sp-2) var(--sp-5); border-radius: var(--r-pill); font-weight: 700; font-size: var(--fs-sm); border: 2px solid var(--btn-border); color: var(--btn-text); background: var(--btn-bg); transition: box-shadow var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out), background var(--dur) var(--ease-out); text-decoration: none; }
+.btn:hover { box-shadow: var(--btn-glow); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.btn--primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent; }
+.btn--ghost { border-color: var(--border); }
+.btn--ghost:hover { border-color: var(--accent-2); box-shadow: var(--glow-accent-2); }
+.btn--sm { min-height: 32px; padding: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); }
+.btn--icon { min-height: 36px; width: 36px; padding: 0; }
+.chrome-text { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.script { font-family: var(--f-script); color: var(--accent); text-shadow: var(--text-glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
