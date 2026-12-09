@@ -53,7 +53,12 @@ export default function Studio() {
     const pending = useUI.getState().pendingTrack;
     if (!project || !pending) return;
     set({ pendingTrack: null });
-    if (pending.instrument === 'drums') { document.querySelector('.drum')?.scrollIntoView({ block: 'center' }); return; }
+    if (pending.instrument === 'drums') {
+      if (pending.drums) useProject.getState().apply('applyDrums', pending.drums);
+      notify(pending.drums ? 'Ton rythme est dans la boîte à rythmes.' : 'La batterie est ici : clique les cases pour créer ton rythme.', 'success');
+      document.querySelector('.drum')?.scrollIntoView({ block: 'center' });
+      return;
+    }
     useProject.getState().apply('addTrack', pending.instrument, pending.notes ?? []);
     set({ selectedTrack: useProject.getState().project.tracks.at(-1).id });
     notify(`${pending.name} ajouté : joue-le au clavier ou dessine dans la grille.`, 'success');

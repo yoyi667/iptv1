@@ -18,6 +18,7 @@ export function useComputerKeys(base, onOn, onOff) {
   const cb = useRef({ onOn, onOff });
   cb.current = { onOn, onOff };
   useEffect(() => {
+    if (base == null) return undefined; // désactivé (ex. batterie : les pads gèrent leurs touches)
     const kd = (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
       const off = offsetOf(e.code);

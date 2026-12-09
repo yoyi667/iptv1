@@ -150,17 +150,21 @@ export function createInstrument(kind) {
 export function createPlayer(kind) {
   const limiter = new Tone.Limiter(-1).toDestination();
   const verb = new Tone.Freeverb({ roomSize: 0.7, dampening: 3500, wet: 0.18 }).connect(limiter);
+  const clickSynth = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.01 }, volume: -14 }).connect(limiter);
+  const click = monotonic(clickSynth, (t, high) => clickSynth.triggerAttackRelease(high ? 'C6' : 'G5', 0.03, t));
+  const common = { click, now: () => Tone.now() };
   if (kind === 'drums') {
     const kit = drumKit();
     DRUM_IDS.forEach((id) => [kit[id].out].flat().forEach((o) => o.connect(verb)));
-    return { hit: (id) => kit[id].hit(Tone.now() + 0.01, 1), dispose: () => [...kit.nodes, verb, limiter].forEach((n) => n.dispose()) };
+    return { ...common, hit: (id, t = Tone.now() + 0.01) => kit[id].hit(t, 1), dispose: () => [...kit.nodes, clickSynth, verb, limiter].forEach((n) => n.dispose()) };
   }
   const inst = createInstrument(kind);
   inst.out.connect(verb);
   return {
-    on: (p) => inst.on(p, 0.8), off: (p) => inst.off(p),
+    ...common,
+    on: (p, v = 0.8) => inst.on(p, v), off: (p) => inst.off(p),
     play: (p, d = 0.5, t = Tone.now() + 0.01) => inst.play(p, d, t, 0.8),
-    dispose: () => [...inst.nodes, verb, limiter].forEach((n) => n.dispose()),
+    dispose: () => [...inst.nodes, clickSynth, verb, limiter].forEach((n) => n.dispose()),
   };
 }
 
