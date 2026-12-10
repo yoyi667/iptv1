@@ -1,0 +1,58 @@
+# P4 V5+ : feuille de route (session 1 détaillée)
+
+> **Pour l'agent :** sous-skill requis : superpowers:executing-plans (pas de sous-agents, demande de l'utilisateur). Cases `- [ ]` pour le suivi.
+
+**But :** corriger le grésillement, puis rapprocher P4 des logiciels des captures, une amélioration par session.
+**Architecture :** une seule sortie audio partagée et protégée pour toute l'appli ; graphe du studio allégé et libéré hors du studio ; chaque session suivante a son propre plan détaillé écrit au début de la session.
+**Tech :** Vite + React 19, Tone.js 15, zustand, idb-keyval, Playwright (mesures).
+**Spec :** message utilisateur du 2026-12-10 + `FEATURES.md` + `SPEC.md`.
+
+## Contraintes globales
+- Thème Miami « Néon Nuit » et tokens `src/styles/tokens.css` ; noms P4 en français ; aucun logo, icône ou graphisme copié.
+- PC d'abord, doit marcher sur téléphone (paysage pour les instruments).
+- Leçons et exercices = fichiers JSON lus par un seul moteur ; leçons ≤ 150 mots, français simple.
+- Fin de chaque session : vérification, `npm run build`, push branche + `main` (Netlify).
+
+## Points à surveiller (session 1)
+- Deux sons en même temps (accueil + studio, aperçu clavier + lecture, 2 platines au centre, basses EQ au max) : la sortie ne dépasse jamais 0 dB.
+- Exports WAV / pistes / MIDI inchangés : les rendus hors ligne ont leur propre chaîne de sortie.
+- Retour au studio après les platines : le studio se recrée et rejoue.
+- Latence du clavier toujours jouable (`baseLatency` ≤ 0,05 s).
+- Téléphone lent : à tester à la main (le navigateur de test ne mesure pas les coupures).
+
+---
+
+## Session 1 : bug du son (studio + platines)
+
+**Mesures (avant) :** pic de sortie 1,43 (+3 dB), 7 à 35 dépassements par minute dans le studio ; le « limiteur » Tone = compresseur à genou doux (30 dB), pas un mur ; ~500-650 sources audio toujours actives ; le studio continue de tourner sur la page DJ (~530 sources). Écartés : 3D de l'accueil (arrêtée et libérée), son de l'accueil (libéré), rendus React (~12/s), erreurs console (aucune).
+
+### Tâche 1 : sortie unique protégée
+**Fichiers :** créer `src/audio/output.js`, `src/audio/output.test.js` ; modifier `instruments.js` (createRig, createPlayer), `dj/djEngine.js`, `landing/landingAudio.js`.
+**Produit :** `softClipCurve(n = 4096, knee = 0.8, ceiling = 0.98): Float32Array` ; `createOutputChain(): { input: Tone.Gain, dispose() }` (compresseur genou 0, seuil -3 dB, ratio 20, attaque 1 ms → WaveShaper `softClipCurve`, suréchantillonnage 2x) ; `appOutput(): Tone.Gain` (singleton du contexte temps réel, branché sur Tone.Destination). Les rendus hors ligne utilisent `createOutputChain()`.
+- [ ] Test : `softClipCurve` : `y(0.5) === 0.5`, max |y| ≤ 0.98, croissante, `y(-x) === -y(x)`.
+- [ ] Lancer `npx vitest run src/audio/output.test.js` → échec (fonction absente).
+- [ ] Coder `output.js` ; remplacer les 4 `new Tone.Limiter(...).toDestination()` par `appOutput()` (temps réel) ou `createOutputChain()` (hors ligne).
+- [ ] `npx vitest run` → tout vert ; commit.
+
+### Tâche 2 : graphe allégé, libéré hors du studio
+**Fichiers :** `src/audio/engine.js`, `src/audio/instruments.js`, `src/studio/Studio.jsx`, `src/main.jsx`.
+**Produit :** `releaseEngine(): void` (arrête, libère le rig, `rig = null`) appelé au démontage du studio ; voix d'aperçu créées au premier usage ; polyphonie max 8 ; contexte `latencyHint: 'balanced'`, `lookAhead: 0.1` fixé au démarrage.
+- [ ] Mesure avant (tâche 3) : sources actives au repos dans le studio et sur la page DJ.
+- [ ] Coder ; e2e `npm run e2e` → tout vert (exports, cabine, DJ, retour au studio) ; commit.
+
+### Tâche 3 : contrôle santé audio (10 min)
+**Fichiers :** créer `e2e/audio-health.mjs`, `e2e/audio-probe.js` (compteurs injectés : pics à la sortie, nœuds créés / vivants, sources actives, images lentes, rendus React) ; script `npm run audio-check` (`MINUTES=10` par défaut : 5 min studio + 5 min platines).
+- [ ] Critères : 0 dépassement, pic ≤ 0,99 ; sources sur la page DJ < 100 ; nœuds vivants en fin ≤ 1,2 × ceux de la minute 2 ; `baseLatency` ≤ 0,05 ; aucune erreur JS. Cas forcés : son d'accueil + studio, 2 platines au centre avec un fichier carré pleine échelle et basses au max.
+- [ ] Lancer avant correction (doit échouer : dépassements) puis après (doit passer) ; commit ; build ; push branche + `main`.
+
+---
+
+## Sessions suivantes (un plan détaillé au début de chacune)
+2. **Ressemblance studio, l'écran** : barre du haut avec écran « LCD » (position, tempo, mesure, tonalité, CPU) ; navigateur à gauche (sons, instruments, effets, projets) ; vue Arrangement au centre (en-têtes M / S / REC / volume, régions colorées par piste, règle, tête de lecture, boucle, marqueurs) ; zone du bas à onglets : Éditeur / Mixage vertical en dB / Info.
+3. **Ressemblance studio, l'édition** : clips déplaçables par piste, aimantation, zoom, automation, ligne de vélocité, notes fantômes, outils (crayon, pinceau, gomme, découper, sélection, muet), inspecteur (quantifier, transposer), tap tempo, signature, tempo à décimales, effets en plus.
+4. **Ressemblance DJ** : ondes côte à côte au centre colorées par fréquence, infos platine (temps écoulé / restant, tonalité), bibliothèque (colonnes, recherche, tri, playlists, historique), gain, 3 effets en chaîne, modes de pads (repères, boucles, slicer, pitch play, sampler), scratch au jog, pré-écoute casque sur PC si le navigateur permet une 2e sortie. Séparation voix / batterie (type Neural Mix) : trop lourde dans le navigateur, remplacée par un isolement par bandes d'EQ.
+5. **Panneau Info** en bas : texte de l'élément survolé (attribut `data-info`) + bouton « ? » qui ouvre la leçon liée.
+6. **Instruments en grand** : piano pleine largeur 2 à 7 octaves, noms Do Ré Mi / C D E, AZERTY avec octave ; manches guitare et violon ; pads 4x4 ; téléphone en paysage, défilement horizontal.
+7. **Moteur de leçons JSON + vue Apprendre** : outil concerné allumé, étapes guidées, progression cochée et sauvegardée ; 4 niveaux avec test (quiz + exercice, 80 % pour passer).
+8. **Mode entraînement + score** : boucle d'un passage, ralenti 50-100 %, mode attente, notes qui descendent vers le clavier, décompte ; score justesse + rythme en %, étoiles, meilleur score ; démos animées.
+9. à 12. **Leçons**, un niveau par session (débutant, intermédiaire, avancé, expert) : instru (rythme, notes, gammes, accords, basse / 808, mélodie, structure, mixage, mastering) et DJ (tempo, calage, phrasé, EQ, transitions, effets, scratch).

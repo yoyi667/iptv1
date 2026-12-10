@@ -1,0 +1,101 @@
+# FEATURES — fonctions vues sur les captures (✓ = P4 l'a déjà, ✗ = à faire)
+Captures reçues : GarageBand iPad (famille Logic), FL Studio, Serato DJ Pro, contrôleur Hercules pour djay, Logic Pro, Ableton Live 12.
+Pas de capture BandLab ni rekordbox : non listés.
+
+## Organisation d'écran commune (studio)
+- ✗ Barre du haut unique : transport au centre, tempo / mesure / tonalité / position dans un écran « LCD »
+- ✗ Vue Arrangement : pistes en lignes, temps de gauche à droite, règle des mesures + tête de lecture
+- ✗ En-têtes de pistes à gauche (nom, icône, M, S, armer REC, volume) à côté des régions
+- ✗ Régions colorées par piste sur la ligne de temps (mini-notes ou forme d'onde dedans)
+- ✗ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, pan rond, numéro de piste)
+- ✗ Panneau gauche : navigateur (sons, instruments, effets, projets, favoris) ou inspecteur
+- ✗ Panneau Info / aide rapide en bas qui explique l'élément survolé
+
+## GarageBand iPad
+- ✓ Projets (ouvrir / nouveau)
+- ✗ Choix de vue (pistes ↔ instrument en grand)
+- ✓ Entrée micro / enregistrement (Cabine)
+- ✓ Bouton table de mixage, bouton FX
+- ✓ Stop, lecture, enregistrement
+- ✓ VU général
+- ✓ Métronome, boucle
+- ✓ Aide « ? »
+- ✓ Ajouter une piste (+)
+- ✓ Muet / solo / volume par piste
+- ✗ Armer l'enregistrement et écoute directe par piste
+- ✗ Icône d'instrument par piste
+- ✓ Sections nommées (Intro, Couplet, Refrain) — en blocs globaux, pas par piste
+
+## FL Studio
+- ✗ Menus texte (Fichier, Édition, Ajouter, Vue, Options, Outils, Aide)
+- ✓ Mode PAT / SONG (Boucle / Morceau)
+- ✗ Tempo à décimales
+- ✗ Compteur de position (mesure:temps:pas) en grand
+- ✗ Moniteur CPU / mémoire
+- ✗ Barre d'indice (texte d'aide de l'élément survolé)
+- ✗ Volume général et hauteur générale (boutons ronds)
+- ✓ Décompte avant enregistrement
+- ✗ Aimantation réglable (1 pas, 1/2 temps, temps, mesure)
+- ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris
+- ✓ Rack des instruments / séquenceur pas à pas
+- ✗ Playlist : motifs posés librement sur plusieurs pistes
+- ✗ Marqueurs nommés sur la règle (Début, Boucle…)
+- ✗ Courbes d'automation (volume, filtre, effets, tempo)
+- ✓ Piano roll avec clavier vertical et noms de notes
+- ✗ Outils du piano roll : pinceau, découper, sélection, muet, zoom, lecture
+- ✗ Notes fantômes des autres pistes
+- ✗ Ligne de vélocité sous le piano roll
+- ✓ Effets : filtre, EQ, saturation, compresseur, reverb, écho
+- ✗ Effets en plus : vocoder, flanger, waveshaper, delay-reverb
+- ✗ Fenêtres déplaçables / redimensionnables
+
+## Logic Pro
+- ✗ Boutons de vue : bibliothèque, inspecteur, aide rapide, éditeurs
+- ✓ Tempo et tonalité affichés
+- ✗ Signature rythmique (4/4 fixe)
+- ✗ Inspecteur de région : muet, boucle, quantifier, transposer, vélocité
+- ✓ Tranche de piste avec effets et envois
+- ✗ Pistes numérotées et colorées avec M / S / R et pan rond
+- ✗ Menus Aimantation / Glisser, zoom horizontal et vertical
+- ✗ Outils pointeur / crayon
+
+## Ableton Live 12
+- ✗ Tap tempo
+- ✓ Tempo, métronome
+- ✓ Gamme et tonalité globales
+- ✗ Quantification de lancement (« 2 mesures »)
+- ✗ Début et longueur de boucle réglables sur la règle
+- ✗ Overdub, armer l'automation
+- ✓ MIDI learn (platines seulement)
+- ✗ Vue Arrangement avec clips par piste
+- ✗ Groupes de pistes repliables
+- ✓ Pistes de retour Reverb / Délai partagées (envois)
+- ✗ Mixer en bas : VU vertical en dB, valeurs chiffrées
+- ✗ Vue Info en bas à gauche
+- ✗ Vue détail du clip / des effets en bas
+
+## Serato DJ Pro
+- ✓ 2 platines : titre, BPM
+- ✗ Artiste, temps écoulé / restant
+- ✓ Jog virtuel
+- ✓ Vue d'ensemble du morceau par platine
+- ✗ Formes d'onde des 2 platines côte à côte au centre, colorées par fréquence
+- ✓ Repères (hot cues) colorés, boucles auto, SYNC, tempo
+- ✗ Tonalité du morceau affichée
+- ✓ Effets (1 effet par platine)
+- ✗ 3 effets en chaîne par platine
+- ✓ Sampler
+- ✗ Bibliothèque : dossiers / playlists, colonnes (titre, artiste, BPM, tonalité, durée), recherche, tri
+- ✗ Historique des morceaux joués
+- ✓ Enregistrer le mix
+
+## djay + contrôleur Hercules
+- ✓ Jog, tempo fader, volume par platine, crossfader
+- ✓ EQ 3 bandes, filtre, niveau général
+- ✗ Gain par platine
+- ✗ Pré-écoute au casque (cue 1 / 2)
+- ✓ SYNC, CUE, lecture / pause
+- ✓ Pads : repères, sampler
+- ✗ Pads : boucles (bounce loop), slicer, pitch play
+- ✗ Séparation voix / batterie / basse (type « Neural Mix »)
+- ✗ Scratch au jog (son vinyle qui suit la main)

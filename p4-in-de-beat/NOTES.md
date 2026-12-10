@@ -1,10 +1,10 @@
-# NOTES — décisions
-- Dossier `p4-in-de-beat/` (ISSA TV reste à la racine). Netlify : base `p4-in-de-beat`, publish `dist`, publié depuis `main`. PWA : vite-plugin-pwa (mise à jour sur demande, `start_url /studio`).
-- Design : variante A « Néon Nuit » → `src/styles/tokens.css` (3 couches : primitives → sémantique → composants). Polices locales @fontsource (Audiowide, Yellowtail, Outfit, JetBrains Mono).
-- JS + JSDoc (pas TS). État : zustand + fonctions pures `store/projectOps.js` (testées). Annuler/refaire = historique de snapshots (100).
-- Sons 100 % synthèse Tone.js : batterie + 14 instruments mélodiques (`audio/instruments.js`). Pistes dynamiques, effets par piste : seuls les effets allumés sont dans le circuit (sinon export 2× plus lent).
-- Pattern : batterie 16 pas (1 mesure, répétée), grille de notes 64 pas (4 mesures). Rolls = 1-4 coups par pas. V4 : MIDI = @tonejs/midi (batterie canal 10 GM), pistes séparées = 1 rendu par piste (`only` + `bare` sans compresseur) zippé avec fflate.
-- Sauvegarde idb-keyval : `p4:index`, `p4:project:<id>`, `p4:versions:<id>` (20 max), `p4:onboarding`, `p4:meta`, `p4:learn`, `p4:take:<id>` (voix), `p4:tag`, `p4:midimap`.
-- Styles de départ (BPM) : drill 142, RnB 75, rap FR 92 (boom bap), rap US 140 (trap demi-temps), reggaeton 95 (dembow), shatta 100 (à vérifier).
-- V2 : morceau = blocs (parties batterie/basse/mélodie), leçons = prédicats sur le projet. V3 : prises de voix relancées par passage de boucle (latence + recalage ±ms), tag au 1er passage ; DJ = Player / GrainPlayer (key lock), instru rendue sur 2 boucles puis répétée (3× plus rapide).
-- Audio : aperçu/clavier = voix séparées du séquenceur ; voix mono = départs strictement croissants (+10 ms si retard), sinon Tone plante quand la page rame.
+# NOTES — fait / reste à faire
+- Fait : V1 à V4 (studio, instruments, Apprendre, cabine, DJ, exports WAV / pistes / MIDI, appli installable hors ligne), en ligne via `main` → Netlify.
+- Fait : analyse V5 → `FEATURES.md` (6 logiciels, ✓ / ✗) et mesures du grésillement.
+- Cause du grésillement (mesurée) : sortie jusqu'à +3 dB (limiteur Tone = compresseur à genou doux 30 dB) + ~500-650 sources audio toujours actives, studio encore actif sur la page DJ.
+- Écartés : 3D et son de l'accueil (bien arrêtés), rendus React (~12/s), erreurs console (aucune).
+- Plan : `docs/superpowers/plans/2026-12-10-p4-v5-feuille-de-route.md` (en attente d'accord).
+- Reste : S1 bug du son → S2-S4 ressemblance (studio écran, studio édition, DJ) → S5 panneau Info → S6 instruments en grand.
+- Reste : S7 moteur de leçons JSON + Apprendre + niveaux → S8 entraînement + score → S9-S12 leçons (un niveau par session).
+- Repères : dossier `p4-in-de-beat/`, tokens `src/styles/tokens.css`, état zustand + `store/projectOps.js`, sauvegarde idb-keyval (`p4:*`).
+- Repères audio : synthèse Tone.js, rig dans `audio/instruments.js`, moteur `audio/engine.js`, platines `dj/djEngine.js`.
