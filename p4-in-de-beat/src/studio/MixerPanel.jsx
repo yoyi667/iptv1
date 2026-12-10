@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import * as engine from '../audio/engine.js';
@@ -8,6 +8,16 @@ import FxPanel from './FxPanel.jsx';
 /** Un effet est-il allumé sur la piste ? */
 const hasFx = (fx) => !!fx && (fx.filter.on || fx.eq.low || fx.eq.mid || fx.eq.high || fx.drive > 0 || fx.comp || fx.reverb > 0 || fx.delay > 0 || fx.sidechain);
 import HelpButton from '../onboarding/HelpButton.jsx';
+
+/** Volume (gain 0-1) en décibels lisibles. */
+const dbText = (v) => (v <= 0.001 ? '−∞ dB' : `${(20 * Math.log10(v)).toFixed(1).replace('-', '−')} dB`);
+const MARKS = [0, -6, -12, -24];
+/** Graduation en dB, alignée sur le fader (position = gain). */
+const Scale = () => (
+  <div className="strip__scale" aria-hidden="true">
+    {MARKS.map((d) => <span key={d} style={{ bottom: `${10 ** (d / 20) * 100}%` }}>{d}</span>)}
+  </div>
+);
 
 /** Table de mixage : volume, panoramique (avancé), muet, solo, VU-mètre. */
 export default function MixerPanel() {
@@ -37,30 +47,42 @@ export default function MixerPanel() {
           <p><b>M</b> (muet) coupe la piste. <b>S</b> (solo) n’écoute qu’elle : pratique pour entendre un détail.</p>
           {advanced && <p><b>Pan</b> place le son à gauche ou à droite du casque.</p>}
           <p><b>FX</b> ouvre les effets de la piste (filtre, reverb, écho…), avec « Avant / Après » pour comparer.</p>
+          <p>Les chiffres sont en <b>dB</b> (décibels) : 0 dB = volume plein, −6 dB = moitié moins fort.</p>
           <p>Le VU « Total » ne doit pas rester tout en haut (rose) : baisse un peu les pistes trop fortes.</p>
         </HelpButton>
       </header>
-      <div className="mix-row mix-row--master">
-        <span className="mix-row__name">Total</span>
-        <div className="vu vu--master" ref={(el) => { vuRefs.current.master = el; }} aria-hidden="true"><i /></div>
-      </div>
-      <div className="mixer__rows">
-        {rows.map((t) => (
-          <Fragment key={t.id}>
-          <div className={`mix-row ${t.mute ? 'is-muted' : ''}`} style={{ '--track': trackColor(t) }}>
-            <span className="mix-row__name">{t.name}</span>
-            <div className="vu" ref={(el) => { vuRefs.current[t.id] = el; }} aria-hidden="true"><i /></div>
-            <input type="range" className="fader" min={0} max={1} step={0.01} value={t.volume} aria-label={`Volume ${t.name}`} onChange={(e) => applyLive(`vol-${t.id}`, 'setMixer', t.id, { volume: Number(e.target.value) })} />
-            {advanced && (
-              <input type="range" className="fader fader--pan" min={-1} max={1} step={0.05} value={t.pan} aria-label={`Panoramique ${t.name}`} title="Gauche ← → Droite" onChange={(e) => applyLive(`pan-${t.id}`, 'setMixer', t.id, { pan: Number(e.target.value) })} onDoubleClick={() => apply('setMixer', t.id, { pan: 0 })} />
-            )}
-            <button type="button" className="ms ms--mute" aria-pressed={t.mute} aria-label={`Muet ${t.name}`} onClick={() => apply('setMixer', t.id, { mute: !t.mute })}>M</button>
-            <button type="button" className="ms ms--solo" aria-pressed={t.solo} aria-label={`Solo ${t.name}`} onClick={() => apply('setMixer', t.id, { solo: !t.solo })}>S</button>
-            <button type="button" className={`ms ms--fx ${hasFx(t.fx) ? 'has-fx' : ''}`} aria-expanded={fxTrack === t.id} aria-controls={`fx-${t.id}`} aria-label={`Effets ${t.name}`} title="Effets" onClick={() => set({ fxTrack: fxTrack === t.id ? null : t.id })}><SlidersHorizontal size={12} aria-hidden="true" /></button>
+      <div className="mixer__body">
+        <div className="mixer__strips">
+          {rows.map((t, i) => (
+            <div key={t.id} className={`strip ${t.mute ? 'is-muted' : ''} ${fxTrack === t.id ? 'is-fx' : ''}`} style={{ '--track': trackColor(t) }}>
+              <span className="strip__num" aria-hidden="true">{i + 1}</span>
+              <button type="button" className={`ms ms--fx ${hasFx(t.fx) ? 'has-fx' : ''}`} aria-expanded={fxTrack === t.id} aria-controls={`fx-${t.id}`} aria-label={`Effets ${t.name}`} title="Effets" onClick={() => set({ fxTrack: fxTrack === t.id ? null : t.id })}><SlidersHorizontal size={13} aria-hidden="true" /></button>
+              {advanced && (
+                <input type="range" className="strip__pan" min={-1} max={1} step={0.05} value={t.pan} aria-label={`Panoramique ${t.name}`} title="Gauche ← → Droite" onChange={(e) => applyLive(`pan-${t.id}`, 'setMixer', t.id, { pan: Number(e.target.value) })} />
+              )}
+              <div className="strip__ms">
+                <button type="button" className="ms ms--mute" aria-pressed={t.mute} aria-label={`Muet ${t.name}`} onClick={() => apply('setMixer', t.id, { mute: !t.mute })}>M</button>
+                <button type="button" className="ms ms--solo" aria-pressed={t.solo} aria-label={`Solo ${t.name}`} onClick={() => apply('setMixer', t.id, { solo: !t.solo })}>S</button>
+              </div>
+              <div className="strip__fader">
+                <Scale />
+                <input type="range" className="fader fader--v" min={0} max={1} step={0.01} value={t.volume} aria-label={`Volume ${t.name}`} aria-valuetext={dbText(t.volume)} onChange={(e) => applyLive(`vol-${t.id}`, 'setMixer', t.id, { volume: Number(e.target.value) })} />
+                <div className="vu vu--v" ref={(el) => { vuRefs.current[t.id] = el; }} aria-hidden="true"><i /></div>
+              </div>
+              <output className="strip__db">{dbText(t.volume)}</output>
+              <span className="strip__name" title={t.name}>{t.name}</span>
+            </div>
+          ))}
+          <div className="strip strip--master">
+            <span className="strip__num" aria-hidden="true">T</span>
+            <div className="strip__fader">
+              <Scale />
+              <div className="vu vu--v vu--master" ref={(el) => { vuRefs.current.master = el; }} aria-hidden="true"><i /></div>
+            </div>
+            <span className="strip__name">Total</span>
           </div>
-          {fxTrack === t.id && <FxPanel track={t} isKick={t.id === 'kick'} />}
-          </Fragment>
-        ))}
+        </div>
+        {rows.filter((t) => t.id === fxTrack).map((t) => <FxPanel key={t.id} track={t} isKick={t.id === 'kick'} />)}
       </div>
     </section>
   );

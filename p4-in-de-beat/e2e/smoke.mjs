@@ -52,6 +52,8 @@ try {
   await page.keyboard.press('Control+y');
   check('Refaire', (await kickPad.getAttribute('aria-pressed')) === 'true');
 
+  await page.click('.arrange__name >> text=Synthé');
+  check('Arrangement : clic sur une piste ouvre son éditeur', await page.isVisible('.grid__lane'));
   await page.click('.chord >> nth=0');
   const label = await page.getAttribute('.grid__lane', 'aria-label');
   check('Accord en 1 clic : 3 notes dans le Synthé', label.includes('3 notes'), label);
@@ -88,6 +90,8 @@ try {
   // --- V2 ---
   await page.click('.timeline >> text=Morceau');
   check('Morceau : 6 blocs', (await page.$$('.block:not(.block--add)')).length === 6);
+  await page.click('.dock__tab >> text=Mixage');
+  check('Mixage vertical en dB', (await page.textContent('.strip__db')).includes('dB'));
   await page.click('[aria-label="Effets Synthé"]');
   await page.click('.fx button.toggle:has-text("Compresseur")');
   check('Effets : compresseur allumé', (await page.getAttribute('.fx button.toggle:has-text("Compresseur")', 'aria-pressed')) === 'true');
@@ -97,6 +101,8 @@ try {
   await page.click('#idea-pop >> text=Des accords');
   check('Idée : accords proposés', /→/.test(await page.textContent('.idea-pop__result')));
   await page.keyboard.press('Escape');
+  await page.click('.dock__tab >> text=Éditeur');
+  await page.click('.dock__switch button:has-text("Mélodie")');
   await page.click('[aria-label="Ajouter un instrument"]');
   await page.click('#add-track >> text=Violoncelle');
   check('Instrument ajouté', (await page.getAttribute('.grid__lane', 'aria-label')).includes('Violoncelle'));
@@ -112,7 +118,7 @@ try {
   await page.goto(`${URL}/apprendre/tempo`);
   await page.click('text=Faire l’exercice dans le studio');
   await page.waitForSelector('.lesson-banner');
-  await page.fill('.bpm input', '100');
+  await page.fill('.lcd__bpm input', '100');
   await page.waitForSelector('.lesson-banner.is-done', { timeout: 3000 }).catch(() => {});
   check('Leçon : exercice validé dans le studio', await page.isVisible('.lesson-banner.is-done'));
   await page.goto(`${URL}/decortiquer/drill`);
@@ -132,7 +138,9 @@ try {
   await page.click('text=Enregistrer une prise');
   await page.waitForSelector('.takes li', { timeout: 40000 }).catch(() => {});
   check('Cabine : prise enregistrée', (await page.$$('.takes li')).length === 1);
-  check('Cabine : piste Voix au mixage', await page.isVisible('.mix-row:has-text("Voix")'));
+  await page.click('.dock__tab >> text=Mixage');
+  check('Cabine : piste Voix au mixage', await page.isVisible('.strip:has-text("Voix")'));
+  await page.click('.dock__tab >> text=Éditeur');
   await page.click('text=Enregistrer mon tag');
   await page.waitForTimeout(1600);
   await page.click('.cabin button:has-text("Arrêter")');

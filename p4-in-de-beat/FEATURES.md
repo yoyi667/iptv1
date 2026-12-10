@@ -3,12 +3,12 @@ Captures reçues : GarageBand iPad (famille Logic), FL Studio, Serato DJ Pro, co
 Pas de capture BandLab ni rekordbox : non listés.
 
 ## Organisation d'écran commune (studio)
-- ✗ Barre du haut unique : transport au centre, tempo / mesure / tonalité / position dans un écran « LCD »
-- ✗ Vue Arrangement : pistes en lignes, temps de gauche à droite, règle des mesures + tête de lecture
-- ✗ En-têtes de pistes à gauche (nom, icône, M, S, armer REC, volume) à côté des régions
-- ✗ Régions colorées par piste sur la ligne de temps (mini-notes ou forme d'onde dedans)
-- ✗ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, pan rond, numéro de piste)
-- ✗ Panneau gauche : navigateur (sons, instruments, effets, projets, favoris) ou inspecteur
+- ✓ Barre du haut : transport + écran « LCD » (position, tempo, mesure, tonalité, charge)
+- ✓ Vue Arrangement : pistes en lignes, temps de gauche à droite, règle des mesures + tête de lecture
+- ✓ En-têtes de pistes à gauche (nom, couleur, M, S, volume) ; ✗ armer REC
+- ✓ Régions colorées par piste sur la ligne de temps (mini-notes dedans)
+- ✓ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, numéro de piste) ; ✗ pan rond
+- ✓ Panneau gauche : navigateur (sons, instruments, effets, projets) ; ✗ favoris
 - ✗ Panneau Info / aide rapide en bas qui explique l'élément survolé
 
 ## GarageBand iPad

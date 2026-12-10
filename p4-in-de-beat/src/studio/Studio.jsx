@@ -11,15 +11,11 @@ import { useOnboarding } from '../onboarding/onboardingStore.js';
 import { isTyping } from './hooks.js';
 import { useUI } from './uiStore.js';
 import TransportBar from './TransportBar.jsx';
-import DrumMachine from './DrumMachine.jsx';
-import NoteGrid from './NoteGrid.jsx';
-import ChordPad from './ChordPad.jsx';
-import InstrumentKeys from './InstrumentKeys.jsx';
-import MixerPanel from './MixerPanel.jsx';
-import Timeline from './Timeline.jsx';
+import Arrangement from './Arrangement.jsx';
+import Dock from './Dock.jsx';
+import Browser from './Browser.jsx';
 import ExerciseBanner from '../learn/ExerciseBanner.jsx';
 import StylePicker from '../onboarding/StylePicker.jsx';
-import Checklist from '../onboarding/Checklist.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
 import './studio.css';
 
@@ -28,7 +24,7 @@ import '../onboarding/onboarding.css';
 
 export default function Studio() {
   const project = useProject((s) => s.project);
-  const { picker, toast, cabin, set, notify } = useUI();
+  const { picker, toast, cabin, browserOpen, set, notify } = useUI();
   const [booting, setBooting] = useState(true);
   const [backupReminder, setBackupReminder] = useState(false);
   const allDone = useOnboarding((s) => s.loaded && s.isDone() && !s.celebrated);
@@ -62,12 +58,13 @@ export default function Studio() {
     set({ pendingTrack: null });
     if (pending.instrument === 'drums') {
       if (pending.drums) useProject.getState().apply('applyDrums', pending.drums);
+      set({ editor: 'drums', dock: 'editor' });
       notify(pending.drums ? 'Ton rythme est dans la boîte à rythmes.' : 'La batterie est ici : clique les cases pour créer ton rythme.', 'success');
       document.querySelector('.drum')?.scrollIntoView({ block: 'center' });
       return;
     }
     useProject.getState().apply('addTrack', pending.instrument, pending.notes ?? []);
-    set({ selectedTrack: useProject.getState().project.tracks.at(-1).id });
+    set({ selectedTrack: useProject.getState().project.tracks.at(-1).id, editor: 'notes', dock: 'editor' });
     notify(`${pending.name} ajouté : joue-le au clavier ou dessine dans la grille.`, 'success');
   }, [project, set, notify]);
 
@@ -91,7 +88,7 @@ export default function Studio() {
     const p = createStarterProject(styleId);
     engine.stop();
     useProject.getState().load(p);
-    set({ picker: false, selectedTrack: 'synth', chordBar: 0 });
+    set({ picker: false, selectedTrack: 'synth', chordBar: 0, editor: 'drums', dock: 'editor' });
     await db.saveProject(p);
     db.requestPersistentStorage();
     await engine.play();
@@ -126,23 +123,14 @@ export default function Studio() {
         </div>
       )}
       {lessonId && <ExerciseBanner key={`${lessonId}-${project.id}`} lessonId={lessonId} onClose={() => setParams({})} />}
-      <Timeline />
       {cabin && <Suspense fallback={null}><CabinPanel /></Suspense>}
       <main className="studio__main">
-        <div className="studio__work">
-          <DrumMachine />
-          <div className="studio__melody">
-            <NoteGrid />
-            <div className="studio__side">
-              <ChordPad />
-              <InstrumentKeys />
-            </div>
-          </div>
+        <Browser />
+        {browserOpen && <button type="button" className="studio__scrim" onClick={() => set({ browserOpen: false })} aria-label="Fermer le navigateur" />}
+        <div className="studio__center">
+          <Arrangement />
+          <Dock />
         </div>
-        <aside className="studio__aside">
-          <MixerPanel />
-          <Checklist />
-        </aside>
       </main>
       {allDone && <Celebration onClose={() => useOnboarding.getState().markCelebrated()} onLesson={startLesson} />}
       {toast && <p key={toast.id} className={`toast toast--${toast.kind}`} role="status">{toast.text}</p>}

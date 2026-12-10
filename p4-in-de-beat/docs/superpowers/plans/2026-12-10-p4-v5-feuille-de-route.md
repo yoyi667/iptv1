@@ -56,3 +56,13 @@
 7. **Moteur de leçons JSON + vue Apprendre** : outil concerné allumé, étapes guidées, progression cochée et sauvegardée ; 4 niveaux avec test (quiz + exercice, 80 % pour passer).
 8. **Mode entraînement + score** : boucle d'un passage, ralenti 50-100 %, mode attente, notes qui descendent vers le clavier, décompte ; score justesse + rythme en %, étoiles, meilleur score ; démos animées.
 9. à 12. **Leçons**, un niveau par session (débutant, intermédiaire, avancé, expert) : instru (rythme, notes, gammes, accords, basse / 808, mélodie, structure, mixage, mastering) et DJ (tempo, calage, phrasé, EQ, transitions, effets, scratch).
+
+## Session 2 : écran du studio façon logiciel pro (détail)
+But : tout le studio tient dans l'écran du PC (plus de page qui défile) : barre de contrôle avec écran LCD, navigateur à gauche, Arrangement au centre, dock à onglets en bas.
+- [x] T1 `uiStore` : `dock` ('editor' | 'mix' | 'info'), `editor` ('drums' | 'notes', défaut 'drums'), `drumsOpen`, `browserOpen`.
+- [x] T2 `TransportBar` en 2 rangées (appli / contrôle) + `Lcd.jsx` : position MES.TEMPS, tempo ±, 4/4, tonalité, charge estimée.
+- [x] T3 `Arrangement.jsx` : barre Structure (Timeline), règle (mesures, marqueurs de blocs, boucle), lignes Batterie (repliable en 6) + pistes (couleur, nom, M, S, volume), régions colorées avec mini-notes, tête de lecture. Clic sur une ligne = choisir l'éditeur.
+- [x] T4 `Dock.jsx` : onglets Éditeur (boîte à rythmes ou grille + accords + clavier) / Mixage (tranches verticales en dB) / Info (piste choisie + « Pour bien démarrer »).
+- [x] T5 `Browser.jsx` : Sons (écoute), Instruments (ajouter), Effets (ouvre les effets de la piste), Projets.
+- [x] T6 Écrans : ≥ 1100 px trois zones ; < 1100 px navigateur en tiroir ; < 720 px pile qui défile (S6 fera le paysage téléphone).
+- [x] T7 Vérif : e2e mis à jour et vert, captures 1440 / 1024 / 390, détecteur impeccable.

@@ -71,7 +71,7 @@ export default function ProjectsMenu() {
 
   return (
     <>
-      <button type="button" className="btn btn--ghost" popoverTarget="projects-pop"><FolderOpen size={16} aria-hidden="true" /> Projets</button>
+      <button type="button" className="btn btn--ghost" popoverTarget="projects-pop" title="Mes projets"><FolderOpen size={16} aria-hidden="true" /> <span className="transport__label">Projets</span></button>
       <div id="projects-pop" popover="auto" className="menu-pop" ref={popRef} onToggle={refresh}>
         <div className="menu-pop__actions">
           <button type="button" className="menu-item" onClick={() => { set({ picker: true }); close(); }}><FilePlus2 size={16} aria-hidden="true" /> Nouveau beat</button>

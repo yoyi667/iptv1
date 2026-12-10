@@ -9,6 +9,10 @@ const guessLayout = () => (typeof navigator !== 'undefined' && /^fr|^be/i.test(n
 export const useUI = create((set) => ({
   advanced: false,
   selectedTrack: 'synth',
+  dock: 'editor', // onglet du bas : editor | mix | info
+  editor: 'drums', // éditeur affiché : drums | notes
+  drumsOpen: false, // Arrangement : batterie dépliée en 6 lignes
+  browserOpen: false, // navigateur en tiroir (petits écrans)
   magnet: true,
   slideTool: false,
   chordBar: 0,
