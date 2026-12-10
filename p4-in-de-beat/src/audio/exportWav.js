@@ -16,12 +16,12 @@ export const safeFileName = (name) =>
   name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'beat';
 
 /** Rendu hors-ligne → buffer stéréo (voix et tag compris). Sert à l'export et au mode DJ. */
-export async function renderProject(project, { loops = 2, media = null } = {}) {
+export async function renderProject(project, { loops = 2, media = null, only = null, bare = false } = {}) {
   const m = media ?? (await mediaFor(project).catch(() => ({ voice: null, tag: null })));
   const n = project.song?.mode === 'song' ? loops : loopsToRender(project, loops);
   const wrap = songSteps(project.song);
   return Tone.Offline(({ transport }) => {
-    const rig = createRig({ preview: false });
+    const rig = createRig({ preview: false, bare });
     rig.applyMix(project);
     rig.setMedia(m);
     transport.bpm.value = project.bpm;
@@ -31,9 +31,9 @@ export async function renderProject(project, { loops = 2, media = null } = {}) {
     transport.scheduleRepeat((time) => {
       const raw = Math.round(transport.getTicksAtTime(time) / ticksPer16);
       if (raw >= renderSteps(project, n)) return;
-      if (raw % wrap === 0) rig.startMedia(project, raw / wrap, time);
+      if (raw % wrap === 0) rig.startMedia(project, raw / wrap, time, only ? { voice: only.has('voice'), tag: only.has('tag') } : {});
       const { section, step } = sectionAt(project.song, raw);
-      playStep(rig, project, step, time, { parts: section?.parts ?? null });
+      playStep(rig, project, step, time, { parts: section?.parts ?? null, only });
     }, '16n', 0);
     transport.start(0);
   }, songDuration(project, n) + TAIL, 2, 44100);

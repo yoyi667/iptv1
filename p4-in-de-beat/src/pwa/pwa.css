@@ -1,0 +1,11 @@
+.install-btn { white-space: nowrap; }
+.install-pop { width: min(400px, calc(100vw - 32px)); padding: var(--sp-5); border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); box-shadow: 0 24px 60px rgb(0 0 0 / .6); }
+.install-pop::backdrop { background: rgb(7 4 15 / .5); }
+.install-pop h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-md); }
+.install-pop ol { margin: 0 0 var(--sp-3); padding-left: 1.3em; display: grid; gap: var(--sp-2); line-height: 1.5; }
+.install-pop li svg { vertical-align: -2px; color: var(--accent-2); }
+.install-pop p { margin: 0 0 var(--sp-4); color: var(--text-muted); font-size: var(--fs-sm); text-wrap: pretty; }
+
+.pwa-toast { position: fixed; z-index: 60; left: 50%; bottom: max(var(--sp-4), env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; width: max-content; max-width: calc(100vw - 32px); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--accent-2); background: var(--surface-2); color: var(--text); box-shadow: 0 12px 32px rgb(0 0 0 / .5); }
+.pwa-toast svg { color: var(--accent-2); flex: none; }
+.pwa-toast p { margin: 0; font-size: var(--fs-sm); }

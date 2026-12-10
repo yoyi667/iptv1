@@ -234,9 +234,10 @@ function createStrip(dest, buses) {
  * `preview` : un 2e jeu de voix pour l'aperçu et le clavier. Un synthé mono (kick, basse…) exige des départs
  * toujours plus tardifs : partagé avec le séquenceur, un clic pendant la lecture le ferait planter.
  */
-export function createRig({ preview = true } = {}) {
+/** `bare` : sans le compresseur général (export des pistes séparées). */
+export function createRig({ preview = true, bare = false } = {}) {
   const limiter = new Tone.Limiter(-1).toDestination();
-  const master = new Tone.Compressor({ threshold: -16, ratio: 3, attack: 0.01, release: 0.2 }).connect(limiter);
+  const master = (bare ? new Tone.Gain(1) : new Tone.Compressor({ threshold: -16, ratio: 3, attack: 0.01, release: 0.2 })).connect(limiter);
   const masterMeter = new Tone.Meter({ normalRange: true, smoothing: 0.85 });
   master.connect(masterMeter);
   // Reverb et écho partagés, créés au premier envoi (sinon ils tourneraient pour rien).
@@ -298,13 +299,13 @@ export function createRig({ preview = true } = {}) {
       if (m.tag) tagPlayer.buffer = m.tag;
     },
     /** Au début de chaque passage de boucle (`pass`) : relance la prise de voix ; au tout début : le tag. */
-    startMedia(project, pass, time, { voice = true } = {}) {
+    startMedia(project, pass, time, { voice = true, tag = true } = {}) {
       const take = project.voice?.takes?.find((t) => t.id === project.voice.takeId);
       if (voice && take && media.voice && voicePlayer && voiceStartsAt(pass, take.passes)) {
         const { at, from } = takeStart(time, take.offset);
         if (from < media.voice.duration) voicePlayer.start(at, from);
       }
-      if (pass === 0 && project.tag?.on && media.tag) tagPlayer.start(time);
+      if (tag && pass === 0 && project.tag?.on && media.tag) tagPlayer.start(time);
     },
     stopMedia() { voicePlayer?.stop(); tagPlayer.stop(); },
     /** Volume, pan, muet/solo, effets. `bypass` : ids en mode « Avant ». */
@@ -341,21 +342,22 @@ function indexFor(project) {
   return idx;
 }
 
-/** Joue un pas (0-63) à l'instant `time`. `parts` : parties jouées par le bloc du morceau (null = tout). */
-export function playStep(rig, project, step, time, { metronome = false, parts = null } = {}) {
+/** Joue un pas (0-63) à l'instant `time`. `parts` : parties jouées par le bloc du morceau (null = tout).
+ * `only` : ids des seules pistes à jouer (export des pistes séparées) ; le kick déclenche quand même la « pompe ». */
+export function playStep(rig, project, step, time, { metronome = false, parts = null, only = null } = {}) {
   const sixteenth = 60 / project.bpm / 4;
   const idx = indexFor(project);
   if (!parts || parts.drums) {
     (idx.drums.get(step % 16) ?? []).forEach(({ trackId, hits }) => {
       const gap = sixteenth / hits;
       for (let h = 0; h < hits; h++) {
-        rig.drums[trackId].hit(time + h * gap, h ? 0.75 : 1);
+        if (!only || only.has(trackId)) rig.drums[trackId].hit(time + h * gap, h ? 0.75 : 1);
         if (trackId === 'kick') Object.values(rig.strips).forEach((st) => st.sidechain && st.duck(time + h * gap));
       }
     });
   }
   (idx.notes.get(step) ?? []).forEach(({ id, part, ev }) => {
-    if (parts && !parts[part]) return;
+    if ((parts && !parts[part]) || (only && !only.has(id))) return;
     rig.melodic[id]?.play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo);
   });
   if (metronome && step % 4 === 0) rig.click.triggerAttackRelease(step % 16 === 0 ? 'C6' : 'G5', 0.03, time);

@@ -243,3 +243,20 @@ input { caret-color: var(--accent-2); }
 .transport__nav { display: flex; gap: var(--sp-1); }
 .transport__nav a { display: inline-flex; align-items: center; gap: 6px; padding: 6px var(--sp-2); border-radius: var(--r-sm); color: var(--text-muted); text-decoration: none; font-size: var(--fs-xs); font-weight: 600; }
 .transport__nav a:hover { color: var(--text); background: var(--surface-2); }
+
+/* Bouton Exporter : action principale + menu des autres formats */
+.split-btn { display: inline-flex; }
+.split-btn .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.split-btn__more { padding-inline: var(--sp-2); border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid color-mix(in oklab, #12021a 35%, transparent); }
+.export-pop:popover-open { display: grid; gap: 2px; }
+.export-pop .menu-item { justify-content: flex-start; align-items: flex-start; gap: var(--sp-3); }
+.export-pop .menu-item svg { flex: none; margin-top: 2px; color: var(--accent); }
+.export-pop .menu-item span { display: grid; gap: 2px; font-weight: 600; }
+.export-pop .menu-item small { white-space: normal; font-weight: 400; font-size: var(--fs-xs); text-wrap: pretty; }
+
+/* V4 : finitions mobile */
+@media (max-width: 720px) {
+  .studio__aside { grid-template-columns: minmax(0, 1fr); }
+  .timeline { flex-wrap: wrap; row-gap: var(--sp-1); }
+  .timeline__hint { order: 3; flex-basis: 100%; }
+}

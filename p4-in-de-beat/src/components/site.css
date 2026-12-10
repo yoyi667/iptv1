@@ -2,13 +2,14 @@
 .site-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-3) var(--sp-5); background: var(--surface); border-bottom: 1px solid var(--border); }
 .site-head__logo { font: 400 var(--fs-xl)/1 var(--f-display); color: var(--accent); text-decoration: none; text-shadow: var(--text-glow); }
 .site-head__nav { display: flex; gap: var(--sp-1); }
+.site-head__install { margin-left: auto; }
 .site-head__nav a { display: inline-flex; align-items: center; gap: 6px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill); color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: var(--fs-sm); }
 .site-head__nav a:hover { color: var(--text); background: var(--surface-2); }
 .site-head__nav a.active { color: var(--text); background: var(--surface-3); }
 .page { min-height: 100vh; background: var(--bg); color: var(--text); }
 .page__main { width: min(1180px, 100% - 2 * var(--sp-5)); margin: 0 auto; padding: var(--sp-6) 0 var(--sp-8); }
 .page__title { margin: 0 0 var(--sp-2); font: 400 clamp(2rem, 4vw, 3.2rem)/1.05 var(--f-display); letter-spacing: -0.01em; text-wrap: balance; }
-.page__lead { margin: 0 0 var(--sp-6); max-width: 62ch; color: var(--text-muted); font-size: var(--fs-md); line-height: 1.55; }
+.page__lead { margin: 0 0 var(--sp-6); max-width: 54ch; color: var(--text-muted); font-size: var(--fs-md); line-height: 1.55; }
 .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--sp-4); color: var(--text-muted); text-decoration: none; font-size: var(--fs-sm); font-weight: 600; }
 .back:hover { color: var(--text); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
@@ -18,6 +19,8 @@
   .site-head__nav a { padding-inline: var(--sp-2); font-size: var(--fs-xs); }
   .site-head__nav { gap: 0; min-width: 0; }
   .site-head__nav a svg { display: none; }
+  .site-head__install { padding-inline: var(--sp-2); }
+  .site-head__install .install-btn__label { display: none; }
   .page__main { width: calc(100% - 2 * var(--sp-3)); }
 }
 .page p, .page dd, .page li { text-wrap: pretty; }

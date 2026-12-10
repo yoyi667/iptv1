@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { AudioLines, Piano, GraduationCap, Disc3 } from 'lucide-react';
+import InstallButton from '../pwa/InstallButton.jsx';
 import './site.css';
 
 /** En-tête des pages Instruments / Apprendre / Lexique. */
@@ -13,6 +14,7 @@ export default function SiteHeader() {
         <NavLink to="/apprendre"><GraduationCap size={16} aria-hidden="true" /> Apprendre</NavLink>
         <NavLink to="/dj"><Disc3 size={16} aria-hidden="true" /> DJ</NavLink>
       </nav>
+      <InstallButton className="btn btn--sm btn--ghost site-head__install" />
     </header>
   );
 }

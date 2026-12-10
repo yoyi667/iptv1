@@ -54,7 +54,7 @@
 .cue-btn { width: 64px; height: 48px; border-radius: var(--r-md); border: 1px solid var(--accent-3); background: transparent; color: var(--accent-3); font-weight: 800; letter-spacing: .1em; }
 .cue-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--accent-3) 14%, transparent); }
 .deck-play { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--deck); background: transparent; color: var(--deck); transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur); }
-.deck-play.is-playing { background: var(--deck); color: #12021a; box-shadow: 0 2px 18px color-mix(in oklab, var(--deck) 45%, transparent); }
+.deck-play.is-playing { background: var(--deck); color: #12021a; box-shadow: 0 4px 14px rgb(0 0 0 / .45); }
 
 .hotcues { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .hotcue { width: 34px; height: 30px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface-2); color: var(--text-faint); font-weight: 700; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
@@ -97,7 +97,7 @@
 /* Pads */
 .dj__pads, .dj__lib { display: grid; gap: var(--sp-3); }
 .dj__pads h2, .dj__lib h2 { margin: 0; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.pads { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-2); }
+.dj-pads { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-2); }
 .pad-dj { height: 56px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); font-weight: 700; font-size: var(--fs-sm); transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast); }
 .pad-dj:hover { color: var(--text); border-color: var(--accent-4); }
 .pad-dj:active { background: color-mix(in oklab, var(--accent-4) 35%, var(--surface-2)); color: var(--text); transition-duration: 0ms; }
@@ -123,7 +123,7 @@
   .dj { padding: var(--sp-3) var(--sp-3) var(--sp-6); }
   .deck__main { grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-3); }
   .jog { width: 112px; }
-  .pads { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dj-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .djmix__chans { gap: var(--sp-2); }
   .lib li { grid-template-columns: minmax(0, 1fr) auto auto; }
   .lib__style { display: none; }

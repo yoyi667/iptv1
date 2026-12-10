@@ -253,7 +253,7 @@ export default function DJPage() {
 
         <section className="dj__pads" aria-labelledby="pads-title">
           <h2 id="pads-title">Pads</h2>
-          <div className="pads">
+          <div className="dj-pads">
             {PADS.map((p) => <button key={p.id} type="button" className="pad-dj" data-midi={`pad.${p.id}`} onClick={async () => { await Tone.start(); playPad(p.id, dj().master); }}>{p.label}</button>)}
           </div>
         </section>

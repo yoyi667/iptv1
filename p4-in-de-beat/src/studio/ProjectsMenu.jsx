@@ -7,6 +7,7 @@ import { downloadBlob, safeFileName } from '../audio/exportWav.js';
 import { getStyle } from '../music/styles.js';
 import * as engine from '../audio/engine.js';
 import { useUI } from './uiStore.js';
+import InstallButton from '../pwa/InstallButton.jsx';
 
 const fmt = (t) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -77,6 +78,7 @@ export default function ProjectsMenu() {
           <button type="button" className="menu-item" onClick={exportFile}><FileDown size={16} aria-hidden="true" /> Exporter le projet (copie de sécurité)</button>
           <button type="button" className="menu-item" onClick={() => fileRef.current?.click()}><Upload size={16} aria-hidden="true" /> Importer un projet</button>
           <button type="button" className="menu-item" onClick={() => { useOnboarding.getState().reopen(); close(); }}><ListChecks size={16} aria-hidden="true" /> Revoir la liste de démarrage</button>
+          <InstallButton className="menu-item" label="Installer l’appli sur cet appareil" />
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={importFile} />
         </div>
         <h3 className="menu-pop__title">Mes projets</h3>

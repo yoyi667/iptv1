@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import PwaStatus from './pwa/PwaStatus.jsx';
 
 const Landing = lazy(() => import('./landing/Landing.jsx'));
 const Studio = lazy(() => import('./studio/Studio.jsx'));
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="*" element={<Landing />} />
         </Routes>
       </Suspense>
+      <PwaStatus />
     </BrowserRouter>
   );
 }

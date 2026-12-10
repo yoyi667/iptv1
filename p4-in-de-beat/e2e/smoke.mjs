@@ -68,6 +68,18 @@ try {
   check('Célébration + leçon proposée', await page.isVisible('text=Leçon 1'));
   await page.click('text=Plus tard').catch(() => {});
 
+  // V4 : exports avancés
+  await page.click('.split-btn__more');
+  const [mid] = await Promise.all([page.waitForEvent('download'), page.click('text=Notes en MIDI')]);
+  const { Midi } = require('@tonejs/midi');
+  const midi = new Midi(readFileSync(await mid.path()));
+  const drums = midi.tracks.find((t) => t.channel === 9);
+  check('Export MIDI : batterie + instruments', mid.suggestedFilename().endsWith('.mid') && drums?.notes.length > 0 && midi.tracks.length >= 3, midi.tracks.map((t) => `${t.name}:${t.notes.length}`).join(' '));
+  await page.click('.split-btn__more');
+  const [zip] = await Promise.all([page.waitForEvent('download', { timeout: 150000 }), page.click('text=Pistes séparées')]);
+  const files = Object.keys(require('fflate').unzipSync(readFileSync(await zip.path())));
+  check('Export pistes séparées (.zip)', files.includes('01-kick.wav') && files.includes('mix.wav') && files.includes('LISEZ-MOI.txt') && files.length >= 6, files.join(' '));
+
   await page.waitForTimeout(1200); // laisse la sauvegarde auto passer
   await page.reload();
   await page.waitForSelector('[data-track="kick"]');
@@ -165,6 +177,15 @@ try {
   check('DJ : MIDI learn (touche → lecture A)', (await page.getAttribute('.deck--A .deck-play', 'aria-pressed')) === 'false');
 
   check('Aucune erreur JS', errors.length === 0, errors.join(' | '));
+
+  // V4 : appli installable, utilisable hors ligne
+  check('PWA : manifeste', (await (await page.request.get(`${URL}/manifest.webmanifest`)).json()).name === 'P4 IN DE BEAT');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.goto(`${URL}/studio`);
+  await ctx.setOffline(true);
+  await page.reload();
+  check('PWA : studio hors ligne', !!(await page.waitForSelector('.play-btn', { timeout: 8000 }).catch(() => null)));
+  await ctx.setOffline(false);
   await browser.close();
 } finally {
   server.kill();

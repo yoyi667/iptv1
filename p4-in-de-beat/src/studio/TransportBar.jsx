@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer, Piano, GraduationCap, Mic, Disc3 } from 'lucide-react';
+import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Minus, Plus, Timer, Piano, GraduationCap, Mic, Disc3, ChevronDown, Layers, Music2 } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { useOnboarding } from '../onboarding/onboardingStore.js';
 import { setMeta } from '../store/persistence.js';
 import * as engine from '../audio/engine.js';
 import { renderProjectToWav, downloadBlob, safeFileName } from '../audio/exportWav.js';
+import { projectToMidiBlob } from '../audio/exportMidi.js';
 import { usePlaying, useAudioReady } from './hooks.js';
 import { useUI } from './uiStore.js';
 import Tip from '../onboarding/Tip.jsx';
@@ -25,6 +26,31 @@ export default function TransportBar() {
   const togglePlay = async () => {
     await engine.toggle();
     if (!playing) useOnboarding.getState().complete('play');
+  };
+
+  const closeExport = () => document.getElementById('export-pop')?.hidePopover?.();
+  const exportStems = async () => {
+    closeExport();
+    setExporting('Pistes…');
+    try {
+      const { exportStemsZip } = await import('../audio/exportStems.js');
+      const blob = await exportStemsZip(project, { onProgress: (n, total) => setExporting(`Piste ${n} / ${total}…`) });
+      downloadBlob(blob, `${safeFileName(project.name)}-pistes.zip`);
+      notify('Pistes séparées exportées : un fichier .zip avec un WAV par piste.', 'success');
+    } catch {
+      notify('L’export des pistes a échoué. Réessaie, ou recharge la page si ça continue.', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+  const exportMidi = () => {
+    closeExport();
+    try {
+      downloadBlob(projectToMidiBlob(project), `${safeFileName(project.name)}.mid`);
+      notify('Fichier MIDI exporté : ouvre-le dans un autre logiciel de musique.', 'success');
+    } catch {
+      notify('L’export MIDI a échoué. Réessaie.', 'error');
+    }
   };
 
   const exportWav = async () => {
@@ -109,10 +135,17 @@ export default function TransportBar() {
         </button>
         <ProjectsMenu />
         <div className="tip-anchor">
-          <button type="button" className="btn btn--primary" onClick={exportWav} disabled={exporting}>
-            {exporting ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
-            {exporting ? 'Export en cours…' : 'Exporter en WAV'}
-          </button>
+          <div className="split-btn">
+            <button type="button" className="btn btn--primary" onClick={exportWav} disabled={!!exporting}>
+              {exporting ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
+              {exporting ? (typeof exporting === 'string' ? exporting : 'Export en cours…') : 'Exporter en WAV'}
+            </button>
+            <button type="button" className="btn btn--primary split-btn__more" popoverTarget="export-pop" disabled={!!exporting} aria-label="Autres exports : pistes séparées, MIDI"><ChevronDown size={16} aria-hidden="true" /></button>
+          </div>
+          <div id="export-pop" popover="auto" className="menu-pop export-pop">
+            <button type="button" className="menu-item" onClick={exportStems}><Layers size={16} aria-hidden="true" /><span>Pistes séparées (.zip)<small>Un WAV par piste, pour finir le mix dans un autre logiciel.</small></span></button>
+            <button type="button" className="menu-item" onClick={exportMidi}><Music2 size={16} aria-hidden="true" /><span>Notes en MIDI (.mid)<small>La batterie et les mélodies, à rejouer avec d’autres sons.</small></span></button>
+          </div>
           <Tip step="export" placement="below-end" />
         </div>
         <div className="segmented" role="group" aria-label="Niveau d’affichage">

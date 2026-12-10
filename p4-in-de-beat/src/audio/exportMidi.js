@@ -1,0 +1,58 @@
+/** Export MIDI : les notes et la batterie du projet, à ouvrir dans n'importe quel logiciel de musique. */
+import { Midi } from '@tonejs/midi';
+import { drumEvents, noteEvents, audibleIds } from './schedule.js';
+import { songSteps, sectionAt, partOf } from '../music/song.js';
+
+const STEP = 120; // ticks par double-croche (480 par noire)
+/** Batterie General MIDI (canal 10). */
+export const GM_DRUMS = { kick: 36, snare: 38, clap: 39, hat: 42, openhat: 46, perc: 37 };
+/** Son General MIDI le plus proche de chaque instrument. */
+export const GM_PROGRAM = { piano: 0, synth: 81, bass: 38, guitar: 25, harp: 46, violin: 40, viola: 41, cello: 42, contrabass: 43, choirAah: 52, choirOoh: 53, brass: 61, woodwind: 73, timpani: 47 };
+
+/** Construit le fichier MIDI : boucle de 4 mesures, ou le morceau entier avec les parties de chaque bloc. */
+export function buildMidi(project) {
+  const midi = new Midi();
+  midi.header.setTempo(project.bpm);
+  midi.header.timeSignatures.push({ ticks: 0, timeSignature: [4, 4] });
+  midi.header.name = project.name;
+  const total = songSteps(project.song);
+  const parts = (raw) => sectionAt(project.song, raw).section?.parts ?? null;
+
+  const drumsByStep = new Map();
+  drumEvents(project).forEach((e) => drumsByStep.set(e.step, [...(drumsByStep.get(e.step) ?? []), e]));
+  if (drumsByStep.size) {
+    const drums = midi.addTrack();
+    drums.name = 'Batterie';
+    drums.channel = 9;
+    for (let raw = 0; raw < total; raw++) {
+      if (parts(raw) && !parts(raw).drums) continue;
+      (drumsByStep.get(raw % 16) ?? []).forEach(({ trackId, hits }) => {
+        for (let h = 0; h < hits; h++) {
+          drums.addNote({ midi: GM_DRUMS[trackId] ?? 37, ticks: raw * STEP + Math.round((h * STEP) / hits), durationTicks: Math.round(STEP / hits), velocity: h ? 0.75 : 1 });
+        }
+      });
+    }
+  }
+
+  const ok = audibleIds(project);
+  let channel = 0;
+  project.tracks.filter((t) => ok.has(t.id) && t.notes.length).forEach((t) => {
+    const track = midi.addTrack();
+    track.name = t.name;
+    track.channel = channel;
+    channel = channel === 8 ? 10 : (channel + 1) % 16; // le canal 10 (9) est réservé à la batterie
+    track.instrument.number = GM_PROGRAM[t.instrument] ?? 0;
+    const part = partOf(t, false);
+    const events = noteEvents(t);
+    for (let loop = 0; loop * 64 < total; loop++) {
+      events.forEach((ev) => {
+        const raw = loop * 64 + ev.startStep;
+        if (raw >= total || (parts(raw) && !parts(raw)[part])) return;
+        track.addNote({ midi: ev.pitch, ticks: raw * STEP, durationTicks: ev.lengthSteps * STEP, velocity: ev.velocity });
+      });
+    }
+  });
+  return midi;
+}
+
+export const projectToMidiBlob = (project) => new Blob([buildMidi(project).toArray()], { type: 'audio/midi' });

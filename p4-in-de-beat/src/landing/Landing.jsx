@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createScene } from './scene.js';
 import * as sound from './landingAudio.js';
+import InstallButton from '../pwa/InstallButton.jsx';
 import './landing.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -111,6 +112,7 @@ export default function Landing() {
       <header className="landing__top">
         <span className="landing__brand">P4 IN DE BEAT</span>
         <span className="landing__kicker">Studio de beatmaking pour débutants</span>
+        <InstallButton className="sound-btn landing__install" />
         <button type="button" className={`sound-btn ${soundOn ? 'is-on' : ''}`} onClick={toggleSound} aria-pressed={soundOn}>
           {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
           {soundOn ? 'Couper le son' : 'Activer le son'}

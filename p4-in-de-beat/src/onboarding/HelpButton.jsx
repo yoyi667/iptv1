@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { HelpCircle } from 'lucide-react';
+import './onboarding.css';
 
 /** Bouton « ? » : rouvre l'explication d'un outil. */
 export default function HelpButton({ title, children }) {

@@ -9,6 +9,9 @@ import '@fontsource/jetbrains-mono';
 import './styles/tokens.css';
 import './styles/base.css';
 import App from './App.jsx';
+import { startPwa } from './pwa/pwa.js';
+
+startPwa();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
