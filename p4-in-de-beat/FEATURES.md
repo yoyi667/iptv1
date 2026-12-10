@@ -38,21 +38,21 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Aimantation réglable (1 pas, 1/2 temps, temps, mesure) (S3)
 - ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris
 - ✓ Rack des instruments / séquenceur pas à pas
-- ✗ Playlist : motifs posés librement sur plusieurs pistes
+- ✓ Playlist : chaque piste s'allume ou s'éteint bloc par bloc (S3b) ; ✗ clips déplaçables n'importe où
 - ✗ Marqueurs nommés sur la règle (Début, Boucle…)
-- ✗ Courbes d'automation (volume, filtre, effets, tempo)
+- ✓ Courbes d'automation volume et filtre (S3b) ; ✗ effets, tempo
 - ✓ Piano roll avec clavier vertical et noms de notes
 - ✓ Outils du piano roll : pinceau, gomme, découper, sélection, muet, zoom (S3) ; ✗ outil lecture
 - ✓ Notes fantômes des autres pistes (S3)
 - ✓ Ligne de vélocité sous le piano roll (S3)
 - ✓ Effets : filtre, EQ, saturation, compresseur, reverb, écho
-- ✗ Effets en plus : vocoder, flanger, waveshaper, delay-reverb
+- ✓ Effets en plus : flanger, phaser (S3b), saturation, reverb, écho ; ✗ vocoder
 - ✓ Séparateur arrangement / éditeur redimensionnable (S3) ; ✗ fenêtres déplaçables
 
 ## Logic Pro
 - ✗ Boutons de vue : bibliothèque, inspecteur, aide rapide, éditeurs
 - ✓ Tempo et tonalité affichés
-- ✗ Signature rythmique (4/4 fixe)
+- ✗ Signature rythmique (4/4 fixe) → S3c
 - ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; ✗ boucle de région
 - ✓ Tranche de piste avec effets et envois
 - ✗ Pistes numérotées et colorées avec M / S / R et pan rond

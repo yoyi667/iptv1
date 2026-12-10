@@ -65,7 +65,7 @@ export async function play({ at = null, voice = true, loop = false } = {}) {
     const raw = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
     const { index, section, step } = sectionAt(project.song, raw);
     if (raw === 0) { rig.startMedia(project, pass, time, { voice: withVoice }); pass++; }
-    playStep(rig, project, step, time, { metronome: project.metronome, parts: section?.parts ?? null });
+    playStep(rig, project, step, time, { metronome: project.metronome, section });
     Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index)), time);
     if (!project.loop && !forceLoop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / project.bpm / 4);
   }, '16n', 0);

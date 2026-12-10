@@ -1,7 +1,7 @@
 /** Export MIDI : les notes et la batterie du projet, à ouvrir dans n'importe quel logiciel de musique. */
 import { Midi } from '@tonejs/midi';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
-import { songSteps, sectionAt, partOf } from '../music/song.js';
+import { songSteps, sectionAt, partOf, playsIn } from '../music/song.js';
 
 const STEP = 120; // ticks par double-croche (480 par noire)
 /** Batterie General MIDI (canal 10). */
@@ -16,7 +16,7 @@ export function buildMidi(project) {
   midi.header.timeSignatures.push({ ticks: 0, timeSignature: [4, 4] });
   midi.header.name = project.name;
   const total = songSteps(project.song);
-  const parts = (raw) => sectionAt(project.song, raw).section?.parts ?? null;
+  const sec = (raw) => sectionAt(project.song, raw).section;
 
   const drumsByStep = new Map();
   drumEvents(project).forEach((e) => drumsByStep.set(e.step, [...(drumsByStep.get(e.step) ?? []), e]));
@@ -25,8 +25,8 @@ export function buildMidi(project) {
     drums.name = 'Batterie';
     drums.channel = 9;
     for (let raw = 0; raw < total; raw++) {
-      if (parts(raw) && !parts(raw).drums) continue;
       (drumsByStep.get(raw % 16) ?? []).forEach(({ trackId, hits }) => {
+        if (!playsIn(sec(raw), trackId, 'drums')) return;
         for (let h = 0; h < hits; h++) {
           drums.addNote({ midi: GM_DRUMS[trackId] ?? 37, ticks: raw * STEP + Math.round((h * STEP) / hits), durationTicks: Math.round(STEP / hits), velocity: h ? 0.75 : 1 });
         }
@@ -47,7 +47,7 @@ export function buildMidi(project) {
     for (let loop = 0; loop * 64 < total; loop++) {
       events.forEach((ev) => {
         const raw = loop * 64 + ev.startStep;
-        if (raw >= total || (parts(raw) && !parts(raw)[part])) return;
+        if (raw >= total || !playsIn(sec(raw), t.id, part)) return;
         track.addNote({ midi: ev.pitch, ticks: raw * STEP, durationTicks: ev.lengthSteps * STEP, velocity: ev.velocity });
       });
     }

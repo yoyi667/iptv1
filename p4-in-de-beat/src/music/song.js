@@ -25,5 +25,8 @@ export function sectionAt(song, raw) {
   return { index, section: song.sections[index], step };
 }
 
+/** La piste `id` (partie `part`) joue-t-elle dans ce bloc ? Choix de la piste d'abord, sinon celui de sa partie. */
+export const playsIn = (section, id, part) => (section ? (section.tracks?.[id] ?? section.parts[part]) : true);
+
 /** Partie d'une piste : batterie, basse ou mélodie. */
 export const partOf = (track, isDrum) => (isDrum ? 'drums' : track.instrument === 'bass' ? 'bass' : 'melody');

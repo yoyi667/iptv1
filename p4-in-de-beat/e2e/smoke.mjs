@@ -96,6 +96,24 @@ try {
   const tapped = Number(await page.inputValue('.lcd__bpm input'));
   check('Tap tempo : suit le rythme tapé', Math.abs(tapped - expected) < 6, `${tapped} pour ~${expected.toFixed(1)}`);
 
+  // --- V5 S3b : automation ---
+  await page.click('.vel__pick button[aria-label="Automation du volume"]');
+  check('Automation : ligne vide expliquée', await page.isVisible('.auto__empty'));
+  const al = await page.locator('.auto').boundingBox();
+  await page.mouse.move(al.x + 4, al.y + al.height * 0.9);
+  await page.mouse.down();
+  await page.mouse.move(al.x + al.width * 0.5, al.y + al.height * 0.2, { steps: 8 });
+  await page.mouse.up();
+  check('Automation : courbe dessinée (16 points)', (await page.$$('.auto__dot')).length === 16);
+  check('Automation : repère sur Vol.', await page.isVisible('.vel__pick button.has-curve'));
+  await page.focus('.auto');
+  const v0 = Number(await page.getAttribute('.auto', 'aria-valuenow'));
+  await page.keyboard.press('ArrowUp');
+  check('Automation : flèche haut monte le point', Number(await page.getAttribute('.auto', 'aria-valuenow')) > v0);
+  await page.click('.vel__clear');
+  check('Automation : courbe effacée', await page.isVisible('.auto__empty'));
+  await page.click('.vel__pick button[aria-label="Force des notes"]');
+
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('text=Exporter en WAV')]);
   const wavPath = await download.path();
   const size = statSync(wavPath).size;
@@ -128,11 +146,19 @@ try {
   // --- V2 ---
   await page.click('.timeline >> text=Morceau');
   check('Morceau : 6 blocs', (await page.$$('.block:not(.block--add)')).length === 6);
+  const clip = page.locator('.arrange__lane button[aria-label^="Piano dans"]').nth(1);
+  const was = await clip.getAttribute('aria-pressed');
+  await clip.click();
+  check('Bloc par piste : un clic l’inverse', (await clip.getAttribute('aria-pressed')) !== was);
+  await clip.click();
+  check('Bloc par piste : un 2e clic le remet', (await clip.getAttribute('aria-pressed')) === was);
   await page.click('.dock__tab >> text=Mixage');
   check('Mixage vertical en dB', (await page.textContent('.strip__db')).includes('dB'));
   await page.click('[aria-label="Effets Synthé"]');
   await page.click('.fx button.toggle:has-text("Compresseur")');
   check('Effets : compresseur allumé', (await page.getAttribute('.fx button.toggle:has-text("Compresseur")', 'aria-pressed')) === 'true');
+  await page.locator('.fx__slider:has-text("Flanger") input').fill('0.5');
+  check('Effets : flanger à 50 %', (await page.textContent('.fx__slider:has-text("Flanger") output')).includes('50'));
   await page.click('.fx .segmented button:has-text("Avant")');
   check('Avant / Après', (await page.getAttribute('.fx .segmented button:has-text("Avant")', 'aria-pressed')) === 'true');
   await page.click('.idea-btn');

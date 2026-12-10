@@ -457,3 +457,29 @@ input { caret-color: var(--accent-2); }
 .splitter:hover::before, .splitter:focus-visible::before { background: var(--accent-2); }
 .splitter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 @media (max-width: 720px) { .splitter { display: none; } .studio__center { grid-template-rows: auto auto; } }
+
+/* ===== V5 S3b : blocs par piste, automation ===== */
+.region--clip, .slot { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.region--clip { transition: border-color .12s, background-color .12s; }
+.region--clip:hover { border-color: var(--track); background: color-mix(in oklab, var(--track) 30%, var(--surface)); }
+.slot { position: absolute; top: 3px; bottom: 3px; display: grid; place-items: center; border-radius: var(--r-sm); border: 1px dashed color-mix(in oklab, var(--track) 30%, transparent); background: transparent; color: transparent; transition: color .12s, border-color .12s, background-color .12s; }
+.slot:hover, .slot:focus-visible { color: var(--track); border-color: color-mix(in oklab, var(--track) 70%, transparent); background: color-mix(in oklab, var(--track) 8%, transparent); }
+.region--clip:focus-visible, .slot:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: none) { .slot { color: color-mix(in oklab, var(--track) 55%, transparent); } }
+.vel { position: relative; height: 72px; }
+.vel__pick { flex: none; width: 52px; display: grid; grid-template-rows: repeat(3, 1fr); gap: 2px; padding: 2px; border-right: 1px solid var(--border); background: var(--surface-2); }
+.vel__pick button { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--text-faint); font: inherit; font-size: .6875rem; font-weight: 600; cursor: pointer; }
+.vel__pick button:hover { color: var(--text); background: color-mix(in oklab, var(--text) 6%, transparent); }
+.vel__pick button[aria-pressed="true"] { color: var(--text); background: color-mix(in oklab, var(--track) 28%, transparent); }
+.vel__pick button.has-curve::after { content: ""; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--track); }
+.vel__pick button:focus-visible, .auto:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.vel__clear { position: absolute; top: 4px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font: inherit; font-size: .6875rem; cursor: pointer; }
+.vel__clear:hover { color: var(--text); border-color: var(--text-faint); }
+.auto { cursor: crosshair; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--border) 80%, transparent) 0 1px, transparent 1px 25%), repeating-linear-gradient(90deg, color-mix(in oklab, var(--border) 35%, transparent) 0 1px, transparent 1px 6.25%); }
+.auto__svg { position: absolute; inset: 6px 0 6px; width: 100%; height: calc(100% - 12px); overflow: visible; pointer-events: none; }
+.auto__area { fill: color-mix(in oklab, var(--track) 16%, transparent); }
+.auto__line { fill: none; stroke: var(--track); stroke-width: 2; stroke-linejoin: round; }
+.auto__dot { position: absolute; width: 9px; height: 9px; translate: -50% 50%; border-radius: 50%; background: var(--track); border: 2px solid var(--bg); pointer-events: none; }
+.auto:focus-visible .auto__dot.is-focus, .auto.is-drawing .auto__dot.is-focus { background: var(--text); }
+.auto__read { position: absolute; top: 4px; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-family: var(--f-mono); font-size: .6875rem; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+.auto__empty { margin: 0; height: 100%; display: grid; place-items: center; padding-inline: var(--sp-4); font-size: var(--fs-xs); color: var(--text-faint); text-align: center; pointer-events: none; }

@@ -42,10 +42,11 @@ export default function FxPanel({ track, isKick }) {
           <button type="button" aria-pressed={!before} onClick={() => compare(false)}>Après</button>
         </div>
         <HelpButton title="Les effets">
-          <p>Le son traverse les effets <b>dans cet ordre</b> : Filtre → EQ → Saturation → Compresseur, puis une partie part vers la Reverb et l’Écho.</p>
+          <p>Le son traverse les effets <b>dans cet ordre</b> : Filtre → EQ → Saturation → Flanger → Phaser → Compresseur, puis une partie part vers la Reverb et l’Écho.</p>
           <p><b>Filtre</b> : passe-bas garde les graves (son étouffé), passe-haut garde les aigus (son fin). Un piano en passe-haut laisse la place à la 808.</p>
           <p><b>EQ</b> : monte ou baisse les graves, les médiums, les aigus. Baisse plutôt que monter.</p>
           <p><b>Saturation</b> : salit le son, le rend chaud et présent. Parfaite sur la 808.</p>
+          <p><b>Flanger</b> : le son « avion qui passe », qui tourne lentement. <b>Phaser</b> : un balayage plus doux, comme un son qui respire. Parfaits sur un synthé ou une guitare.</p>
           <p><b>Compresseur</b> : rapproche les moments forts et faibles. Le son est plus régulier, plus « devant ».</p>
           <p><b>Reverb</b> : met le son dans une pièce. Un peu = de l’espace ; trop = son lointain.</p>
           <p><b>Écho</b> : répète le son en rythme, calé sur ton tempo.</p>
@@ -70,6 +71,10 @@ export default function FxPanel({ track, isKick }) {
       <div className="fx__row">
         <Slider label="Saturation" min={0} max={0.8} step={0.01} value={fx.drive} show={pct(fx.drive, 0.8)} onChange={(v) => live('drive', { drive: v })} reset={() => set({ drive: 0 })} />
         <Toggle on={fx.comp} onClick={() => set({ comp: !fx.comp })}>Compresseur</Toggle>
+      </div>
+      <div className="fx__row">
+        <Slider label="Flanger" min={0} max={1} step={0.01} value={fx.flanger ?? 0} show={pct(fx.flanger ?? 0, 1)} onChange={(v) => live('flanger', { flanger: v })} reset={() => set({ flanger: 0 })} />
+        <Slider label="Phaser" min={0} max={1} step={0.01} value={fx.phaser ?? 0} show={pct(fx.phaser ?? 0, 1)} onChange={(v) => live('phaser', { phaser: v })} reset={() => set({ phaser: 0 })} />
       </div>
       <div className="fx__row">
         <Slider label="Reverb" min={0} max={0.8} step={0.01} value={fx.reverb} show={pct(fx.reverb, 0.8)} onChange={(v) => live('reverb', { reverb: v })} reset={() => set({ reverb: 0 })} />

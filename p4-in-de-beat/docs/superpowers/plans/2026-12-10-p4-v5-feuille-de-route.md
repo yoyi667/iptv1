@@ -77,8 +77,12 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] T6 LCD : tap tempo, tempo à décimales.
 - [x] T7 Vérif : vitest, e2e (outils, inspecteur, tap tempo), captures 1440 / 1024.
 
-## Session 3b : morceau libre (à faire)
-- [ ] Clips libres sur la playlist (poser, déplacer, couper, boucler par piste).
-- [ ] Courbes d'automation (volume, filtre, effets, tempo).
-- [ ] Effets en plus : vocoder, flanger, waveshaper, delay-reverb.
-- [ ] Signature rythmique (3/4, 6/8…).
+## Session 3b : morceau libre
+- [x] Blocs par piste : en mode Morceau, chaque piste s'allume / s'éteint bloc par bloc (`section.tracks`, `playsIn`), lecture + exports.
+- [x] Automation : courbe Volume / Filtre de 16 points (1 par temps) par piste, dessinée sous la grille (`music/automation.js`, `AutoLane.jsx`).
+- [x] Effets en plus : Flanger, Phaser (la saturation = waveshaper, reverb + écho existent déjà).
+- [x] Vérif : vitest (125), e2e vert, `audio-check` 2 min vert, captures 1440 / 1024.
+
+## Session 3c : plus tard (gros changements)
+- [ ] Signature rythmique (3/4, 6/8…) : touche 17 fichiers (boucle de 64 pas en dur).
+- [ ] Clips déplaçables / coupables à n'importe quel endroit ; automation des effets et du tempo ; vocoder.

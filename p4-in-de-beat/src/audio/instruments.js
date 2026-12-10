@@ -4,6 +4,8 @@ import { outputFor } from './output.js';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { DEFAULT_FX } from '../store/migrate.js';
 import { takeStart, voiceStartsAt } from './mediaMath.js';
+import { playsIn } from '../music/song.js';
+import { autoValue, filterHz } from '../music/automation.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
 
@@ -181,6 +183,7 @@ function createStrip(dest, buses) {
   const meter = new Tone.Meter({ normalRange: true, smoothing: 0.8 });
   const sendR = new Tone.Gain(0);
   const sendD = new Tone.Gain(0);
+  const autoGain = new Tone.Gain(1); // automation du volume
   ch.connect(dest);
   ch.connect(meter);
   const fx = {};
@@ -188,6 +191,10 @@ function createStrip(dest, buses) {
     filter: () => new Tone.Filter({ type: 'lowpass', frequency: 20000, rolloff: -24 }),
     eq: () => new Tone.EQ3(0, 0, 0),
     drive: () => new Tone.Distortion(0.2),
+    // Flanger : un chorus très court et réinjecté (le son « avion qui passe »).
+    flanger: () => new Tone.Chorus({ frequency: 0.25, delayTime: 2.5, depth: 0.9, feedback: 0.6, spread: 0 }).start(),
+    phaser: () => new Tone.Phaser({ frequency: 0.5, octaves: 3, baseFrequency: 500 }),
+    autoFilter: () => new Tone.Filter({ type: 'lowpass', frequency: 20000, rolloff: -12 }),
     comp: () => new Tone.Compressor({ threshold: -22, ratio: 4, attack: 0.01, release: 0.15 }),
     makeup: () => new Tone.Gain(Tone.dbToGain(5)),
   };
@@ -195,29 +202,42 @@ function createStrip(dest, buses) {
   let chainKey = null;
   let rOn = false; let dOn = false;
   let duckLast = -Infinity;
+  let autoVol = false;
   input.connect(ch);
   return {
     input, ch, meter, sidechain: false,
-    get nodes() { return [input, duck, ch, meter, sendR, sendD, ...Object.values(fx)]; },
-    /** Applique les effets (bypass = « Avant » : tout neutre). */
-    setFx(fxv = DEFAULT_FX(), bypass = false) {
+    get nodes() { return [input, duck, autoGain, ch, meter, sendR, sendD, ...Object.values(fx)]; },
+    /** Applique les effets (bypass = « Avant » : tout neutre) et prépare l'automation de la piste. */
+    setFx(fxv = DEFAULT_FX(), bypass = false, auto = null) {
       const f = bypass ? DEFAULT_FX() : fxv;
       const active = [];
       if (f.filter.on) { const n = get('filter'); n.type = f.filter.type; n.frequency.value = f.filter.freq; active.push('filter'); }
       if (f.eq.low || f.eq.mid || f.eq.high) { const n = get('eq'); n.low.value = f.eq.low; n.mid.value = f.eq.mid; n.high.value = f.eq.high; active.push('eq'); }
       if (f.drive > 0) { get('drive').distortion = f.drive; active.push('drive'); }
+      if (f.flanger > 0) { get('flanger').wet.value = f.flanger; active.push('flanger'); }
+      if (f.phaser > 0) { get('phaser').wet.value = f.phaser; active.push('phaser'); }
       if (f.comp) active.push('comp', 'makeup');
       if (f.sidechain) active.push('duck');
+      if (auto?.filter) active.push('autoFilter');
+      if (autoVol && !auto?.volume) { autoGain.gain.cancelScheduledValues(0); autoGain.gain.value = 1; }
+      autoVol = !!auto?.volume;
       const key = active.join();
       if (key !== chainKey) {
-        [input, duck, ...Object.values(fx)].forEach((n) => n.disconnect());
-        input.chain(...active.map(get), ch);
+        [input, duck, autoGain, ...Object.values(fx)].forEach((n) => n.disconnect());
+        input.chain(...active.map(get), autoGain, ch);
         chainKey = key;
       }
       if (!rOn && f.reverb > 0) { ch.connect(sendR); sendR.connect(buses.reverb()); rOn = true; }
       if (!dOn && f.delay > 0) { ch.connect(sendD); sendD.connect(buses.delay()); dOn = true; }
       sendR.gain.value = f.reverb; sendD.gain.value = f.delay;
       this.sidechain = !!f.sidechain;
+    },
+    /** Automation : au début de chaque temps, glisse du point de ce temps vers celui du suivant. */
+    automate(auto, step, time, beat) {
+      const v = autoValue(auto?.volume, step);
+      if (v) { const g = autoGain.gain; g.cancelScheduledValues(time); g.setValueAtTime(v.now, time); g.linearRampToValueAtTime(v.next, time + beat); }
+      const f = autoValue(auto?.filter, step);
+      if (f && fx.autoFilter) { const q = fx.autoFilter.frequency; q.cancelScheduledValues(time); q.setValueAtTime(filterHz(f.now), time); q.exponentialRampToValueAtTime(filterHz(f.next), time + beat); }
     },
     /** La « pompe » : le son baisse à chaque kick puis remonte. */
     duck(t) {
@@ -332,7 +352,7 @@ export function createRig({ preview = true, bare = false } = {}) {
         st.ch.volume.value = t.volume <= 0 ? -Infinity : Tone.gainToDb(t.volume);
         st.ch.pan.value = t.pan;
         st.ch.mute = !ok.has(t.id);
-        st.setFx(t.fx, bypass.has(t.id));
+        st.setFx(t.fx, bypass.has(t.id), bypass.has(t.id) ? null : t.auto);
       });
       if (delayBus) delayBus.delayTime.value = (60 / project.bpm) * 0.75;
       tagGain.gain.value = project.tag?.volume ?? 0.9;
@@ -357,23 +377,23 @@ function indexFor(project) {
   return idx;
 }
 
-/** Joue un pas (0-63) à l'instant `time`. `parts` : parties jouées par le bloc du morceau (null = tout).
+/** Joue un pas (0-63) à l'instant `time`. `section` : bloc du morceau en cours (null = boucle, tout joue).
  * `only` : ids des seules pistes à jouer (export des pistes séparées) ; le kick déclenche quand même la « pompe ». */
-export function playStep(rig, project, step, time, { metronome = false, parts = null, only = null } = {}) {
+export function playStep(rig, project, step, time, { metronome = false, section = null, only = null } = {}) {
   const sixteenth = 60 / project.bpm / 4;
   const idx = indexFor(project);
-  if (!parts || parts.drums) {
-    (idx.drums.get(step % 16) ?? []).forEach(({ trackId, hits }) => {
-      const gap = sixteenth / hits;
-      for (let h = 0; h < hits; h++) {
-        if (!only || only.has(trackId)) rig.drums[trackId].hit(time + h * gap, h ? 0.75 : 1);
-        if (trackId === 'kick') Object.values(rig.strips).forEach((st) => st.sidechain && st.duck(time + h * gap));
-      }
-    });
-  }
+  (idx.drums.get(step % 16) ?? []).forEach(({ trackId, hits }) => {
+    if (!playsIn(section, trackId, 'drums')) return;
+    const gap = sixteenth / hits;
+    for (let h = 0; h < hits; h++) {
+      if (!only || only.has(trackId)) rig.drums[trackId].hit(time + h * gap, h ? 0.75 : 1);
+      if (trackId === 'kick') Object.values(rig.strips).forEach((st) => st.sidechain && st.duck(time + h * gap));
+    }
+  });
   (idx.notes.get(step) ?? []).forEach(({ id, part, ev }) => {
-    if ((parts && !parts[part]) || (only && !only.has(id))) return;
+    if (!playsIn(section, id, part) || (only && !only.has(id))) return;
     rig.melodic[id]?.play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo);
   });
+  if (step % 4 === 0) project.tracks.forEach((t) => t.auto && rig.strips[t.id]?.automate(t.auto, step, time, sixteenth * 4));
   if (metronome && step % 4 === 0) rig.click.triggerAttackRelease(step % 16 === 0 ? 'C6' : 'G5', 0.03, time);
 }

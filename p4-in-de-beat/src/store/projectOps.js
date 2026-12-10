@@ -3,6 +3,7 @@ import { uid } from './uid.js';
 import { DEFAULT_FX } from './migrate.js';
 import { getInstrument } from '../music/catalog.js';
 import { newSection } from '../music/song.js';
+import { AUTO_POINTS } from '../music/automation.js';
 
 const STEPS = 64;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -105,6 +106,32 @@ export function moveSection(p, id, dir) {
 }
 export const toggleSectionPart = (p, id, part) =>
   mapSong(p, (s) => ({ ...s, sections: s.sections.map((x) => (x.id === id ? { ...x, parts: { ...x.parts, [part]: !x.parts[part] } } : x)) }));
+
+/** Allume / éteint une piste dans un bloc du morceau (clip). */
+export const setSectionTrack = (p, sectionId, trackId, on) =>
+  mapSong(p, (s) => ({ ...s, sections: s.sections.map((x) => (x.id === sectionId ? { ...x, tracks: { ...x.tracks, [trackId]: !!on } } : x)) }));
+/** Règle toute une partie (ex. la batterie) dans un bloc et efface les choix de ses pistes. */
+export function setSectionGroup(p, sectionId, part, ids, on) {
+  return mapSong(p, (s) => ({ ...s, sections: s.sections.map((x) => {
+    if (x.id !== sectionId) return x;
+    const tracks = { ...x.tracks };
+    ids.forEach((id) => delete tracks[id]);
+    return { ...x, parts: { ...x.parts, [part]: !!on }, tracks };
+  }) }));
+}
+
+// --- Automation : une courbe de 16 points (1 par temps) par réglage, sur la boucle ---
+export const setAutoPoint = (p, trackId, param, i, v) => mapTrack(p, trackId, (t) => {
+  const cur = t.auto?.[param] ?? Array(AUTO_POINTS).fill(1);
+  const values = cur.map((x, k) => (k === clamp(Math.round(i), 0, AUTO_POINTS - 1) ? Math.round(clamp(v, 0, 1) * 100) / 100 : x));
+  return { ...t, auto: { ...t.auto, [param]: values } };
+});
+export const setAuto = (p, trackId, param, values) => mapTrack(p, trackId, (t) => ({ ...t, auto: { ...t.auto, [param]: values.map((v) => clamp(v, 0, 1)) } }));
+export const clearAuto = (p, trackId, param) => mapTrack(p, trackId, (t) => {
+  const auto = { ...t.auto };
+  delete auto[param];
+  return { ...t, auto };
+});
 
 // --- Mode cabine : prises de voix et tag producteur ---
 export const newVoice = () => ({ id: 'voice', name: 'Voix', volume: 0.9, pan: 0, mute: false, solo: false, fx: { ...DEFAULT_FX(), reverb: 0.15 }, takeId: null, takes: [] });

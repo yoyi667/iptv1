@@ -33,7 +33,7 @@ export async function renderProject(project, { loops = 2, media = null, only = n
       if (raw >= renderSteps(project, n)) return;
       if (raw % wrap === 0) rig.startMedia(project, raw / wrap, time, only ? { voice: only.has('voice'), tag: only.has('tag') } : {});
       const { section, step } = sectionAt(project.song, raw);
-      playStep(rig, project, step, time, { parts: section?.parts ?? null, only });
+      playStep(rig, project, step, time, { section, only });
     }, '16n', 0);
     transport.start(0);
   }, songDuration(project, n) + TAIL, 2, 44100);

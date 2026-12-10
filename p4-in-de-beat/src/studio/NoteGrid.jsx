@@ -8,6 +8,7 @@ import { CATALOG, getInstrument } from '../music/catalog.js';
 import { usePlaying, usePlayStep, useSelectedTrack } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
+import AutoLane from './AutoLane.jsx';
 
 const STEPS = 64;
 const BLACK = [1, 3, 6, 8, 10];
@@ -49,6 +50,7 @@ export default function NoteGrid() {
   const lastPreview = useRef(null);
   const [drag, setDrag] = useState(null);
   const [sel, setSel] = useState(() => new Set());
+  const [lane, setLane] = useState('vel');
 
   // À chaque changement de piste, on fait défiler vers ses notes et on vide la sélection.
   useEffect(() => {
@@ -381,8 +383,18 @@ export default function NoteGrid() {
         </div>
       </div>
       <div className="vel">
-        <span className="vel__label" aria-hidden="true">Force</span>
+        <div className="vel__pick" role="group" aria-label="Ligne sous la grille">
+          {[['vel', 'Force', 'Force des notes'], ['volume', 'Vol.', 'Automation du volume'], ['filter', 'Filtre', 'Automation du filtre']].map(([id, short, full]) => (
+            <button key={id} type="button" aria-pressed={lane === id} aria-label={full} title={full} className={track.auto?.[id] ? 'has-curve' : ''} onClick={() => setLane(id)}>{short}</button>
+          ))}
+        </div>
+        {lane !== 'vel' && track.auto?.[lane] && (
+          <button type="button" className="vel__clear" onClick={() => apply('clearAuto', track.id, lane)} title="Effacer la courbe : la piste revient à la normale">
+            <X size={12} aria-hidden="true" /> Effacer
+          </button>
+        )}
         <div className="vel__scroll">
+          {lane !== 'vel' ? <AutoLane ref={velRef} track={track} param={lane} width={BASE_W * zoomX} /> : (
           <div
             ref={velRef} className="vel__lane" style={{ minWidth: BASE_W * zoomX }}
             onPointerDown={onVelDown} onPointerMove={onVelMove} onPointerUp={onVelUp} onPointerCancel={() => setDrag(null)}
@@ -392,6 +404,7 @@ export default function NoteGrid() {
               <i key={n.id} className={`vel__bar ${sel.has(n.id) ? 'is-selected' : ''} ${n.mute ? 'is-muted' : ''}`} style={{ left: `${(n.start / STEPS) * 100}%`, height: `${(n.velocity ?? 0.8) * 100}%` }} />
             ))}
           </div>
+          )}
         </div>
       </div>
     </section>

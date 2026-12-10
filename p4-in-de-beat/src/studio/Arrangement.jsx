@@ -1,6 +1,6 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
-import { LOOP_STEPS, SECTION_TYPES, partOf } from '../music/song.js';
+import { LOOP_STEPS, SECTION_TYPES, partOf, playsIn } from '../music/song.js';
 import { usePlayStep, usePlaySection } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import Timeline from './Timeline.jsx';
@@ -48,7 +48,15 @@ export default function Arrangement() {
   const voice = project.voice?.takes.length ? project.voice : null;
 
   const pick = (row) => set(row.drum ? { editor: 'drums', dock: 'editor' } : row.id === 'voice' ? { cabin: true } : { editor: 'notes', selectedTrack: row.id, dock: 'editor' });
-  const playsIn = (sec, row) => !sec || sec.parts[partOf(row.track, row.drum)];
+  const plays = (sec, row) => (row.group ? row.drums.some((d) => playsIn(sec, d.id, 'drums')) : playsIn(sec, row.id, partOf(row.track, row.drum)));
+  /** Mode Morceau : un clic allume / éteint la piste dans ce bloc. */
+  const toggle = (e, sec, row) => {
+    e.stopPropagation();
+    const on = !plays(sec, row);
+    if (row.group) apply('setSectionGroup', sec.id, 'drums', project.drums.map((d) => d.id), on);
+    else apply('setSectionTrack', sec.id, row.id, on);
+  };
+  const blockName = (sec, i) => `${SECTION_TYPES[sec.type]?.label ?? sec.type} (bloc ${i + 1})`;
 
   const rows = [
     { id: 'drums', name: 'Batterie', group: true, drum: true, color: 'var(--accent)', drums: project.drums, track: project.drums[0] },
@@ -66,7 +74,7 @@ export default function Arrangement() {
         <HelpButton title="Arrangement">
           <p>Chaque <b>ligne</b> est une piste, le temps avance de gauche à droite. Les blocs colorés (les <b>régions</b>) montrent où la piste joue.</p>
           <p>Clique sur une ligne pour l’ouvrir dans l’<b>éditeur</b> en bas. <b>M</b> coupe la piste, <b>S</b> n’écoute qu’elle.</p>
-          <p>En mode <b>Morceau</b>, chaque bloc (intro, couplet, refrain…) dure 4 mesures.</p>
+          <p>En mode <b>Morceau</b>, chaque bloc (intro, couplet, refrain…) dure 4 mesures. Clique sur un bloc pour <b>éteindre</b> la piste à cet endroit, ou sur une case vide pour l’<b>allumer</b>.</p>
         </HelpButton>
       </header>
       <div className="arrange__scroll">
@@ -99,12 +107,26 @@ export default function Arrangement() {
                 )}
               </div>
               <div className="arrange__lane" onClick={() => pick(row)}>
-                {sections.map((sec, i) => (playsIn(sec, row) ? (
-                  <div key={sec?.id ?? 'loop'} className="region" style={{ left: `${(i / blocks) * 100}%`, width: `${100 / blocks}%` }}>
-                    <span className="region__name">{row.name}</span>
-                    {row.id === 'voice' ? <span className="region__voice">{voice.takes.length} prise{voice.takes.length > 1 ? 's' : ''}</span> : <Minis drums={row.drums} notes={row.notes ?? []} />}
-                  </div>
-                ) : null))}
+                {sections.map((sec, i) => {
+                  const pos = { left: `${(i / blocks) * 100}%`, width: `${100 / blocks}%` };
+                  const on = plays(sec, row);
+                  const body = (
+                    <>
+                      <span className="region__name">{row.name}</span>
+                      {row.id === 'voice' ? <span className="region__voice">{voice.takes.length} prise{voice.takes.length > 1 ? 's' : ''}</span> : <Minis drums={row.drums} notes={row.notes ?? []} />}
+                    </>
+                  );
+                  if (!song || row.id === 'voice') return on ? <div key={sec?.id ?? 'loop'} className="region" style={pos}>{body}</div> : null;
+                  return (
+                    <button
+                      key={sec.id} type="button" className={on ? 'region region--clip' : 'slot'} style={pos} aria-pressed={on}
+                      aria-label={`${row.name} dans ${blockName(sec, i)} : ${on ? 'joue. Clique pour l’éteindre' : 'silence. Clique pour l’allumer'}`}
+                      title={on ? 'Clique pour éteindre ce bloc' : 'Clique pour allumer ce bloc'} onClick={(e) => toggle(e, sec, row)}
+                    >
+                      {on ? body : <Plus size={14} aria-hidden="true" />}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}
