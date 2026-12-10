@@ -28,3 +28,10 @@ describe('planning', () => {
     expect(ev[1].slideTo).toBeUndefined();
   });
 });
+
+describe('notes muettes (S3)', () => {
+  it('une note muette ne se joue pas', () => {
+    const p = ops.addNotes(ops.clearTrack(createStarterProject('drill'), 'synth'), 'synth', [{ pitch: 60, start: 0, length: 2 }, { pitch: 62, start: 4, length: 2, mute: true }]);
+    expect(noteEvents(p.tracks.find((t) => t.id === 'synth')).map((e) => e.pitch)).toEqual([60]);
+  });
+});

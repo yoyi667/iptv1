@@ -30,6 +30,24 @@ export const updateNote = (p, trackId, noteId, patch) =>
   mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.map((n) => (n.id === noteId ? fitNote({ ...n, ...patch }) : n)) }));
 export const removeNote = (p, trackId, noteId) =>
   mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.filter((n) => n.id !== noteId) }));
+/* Édition de plusieurs notes à la fois (outils et inspecteur de la grille). */
+export const addNotes = (p, trackId, notes) => notes.reduce((acc, n) => addNote(acc, trackId, n), p);
+export const updateNotes = (p, trackId, ids, patch) => {
+  const set = new Set(ids);
+  return mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.map((n) => (set.has(n.id) ? fitNote({ ...n, ...(typeof patch === 'function' ? patch(n) : patch) }) : n)) }));
+};
+export const removeNotes = (p, trackId, ids) => {
+  const set = new Set(ids);
+  return mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.filter((n) => !set.has(n.id)) }));
+};
+/** Coupe une note en deux au pas `at` (rien si `at` est au bord de la note). */
+export const splitNote = (p, trackId, noteId, at) => mapTrack(p, trackId, (t) => {
+  const n = t.notes.find((x) => x.id === noteId);
+  if (!n || at <= n.start || at >= n.start + n.length) return t;
+  return { ...t, notes: [...t.notes.map((x) => (x.id === noteId ? { ...x, length: at - n.start } : x)), fitNote({ ...n, id: uid(), start: at, length: n.start + n.length - at })] };
+});
+export const quantizeNotes = (p, trackId, ids, grid) => updateNotes(p, trackId, ids, (n) => ({ start: Math.round(n.start / grid) * grid }));
+export const transposeNotes = (p, trackId, ids, semitones) => updateNotes(p, trackId, ids, (n) => ({ pitch: n.pitch + semitones }));
 export const clearTrack = (p, trackId) => mapTrack(p, trackId, (t) => ({ ...t, notes: [] }));
 export const addChord = (p, trackId, pitches, start, length) =>
   pitches.reduce((acc, pitch) => addNote(acc, trackId, { pitch, start, length, velocity: 0.7 }), p);
@@ -38,7 +56,7 @@ export function setMixer(p, trackId, patch) {
   return mapAny(p, trackId, (t) => ({ ...t, ...patch }));
 }
 
-export const setBpm = (p, bpm) => touch(p, { bpm: clamp(Math.round(bpm) || 90, 40, 200) });
+export const setBpm = (p, bpm) => touch(p, { bpm: clamp(Math.round(bpm * 10) / 10 || 90, 40, 200) });
 export const setSwing = (p, v) => touch(p, { swing: clamp(v, 0, 0.5) });
 export const setScale = (p, root, mode) => touch(p, { scale: { root, mode } });
 export const setName = (p, name) => touch(p, { name: String(name).slice(0, 60) || 'Sans titre' });

@@ -16,7 +16,7 @@ export function drumEvents(project) {
 
 /** Notes d'une piste triées, avec slideTo = hauteur de la note suivante si slide. */
 export function noteEvents(track) {
-  const sorted = [...track.notes].sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+  const sorted = track.notes.filter((n) => !n.mute).sort((a, b) => a.start - b.start || a.pitch - b.pitch);
   return sorted.map((n, i) => {
     const next = sorted.slice(i + 1).find((m) => m.start > n.start);
     const ev = { startStep: n.start, lengthSteps: n.length, pitch: n.pitch, velocity: n.velocity ?? 0.8 };

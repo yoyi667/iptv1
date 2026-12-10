@@ -13,7 +13,13 @@ export const useUI = create((set) => ({
   editor: 'drums', // éditeur affiché : drums | notes
   drumsOpen: false, // Arrangement : batterie dépliée en 6 lignes
   browserOpen: false, // navigateur en tiroir (petits écrans)
+  arrangeH: null, // hauteur de l'Arrangement en px (null = 34 % de l'écran)
   magnet: true,
+  tool: 'pencil', // grille de notes : pencil | brush | erase | cut | select | mute
+  gridSnap: 1, // aimantation du temps en pas : 1 pas, 2 (½ temps), 4 (temps), 16 (mesure)
+  zoomX: 1, // zoom horizontal de la grille (1 à 4)
+  rowH: 16, // hauteur d'une ligne de note en px (zoom vertical)
+  ghosts: true, // notes fantômes des autres pistes
   slideTool: false,
   chordBar: 0,
   chordExt: 'triad',

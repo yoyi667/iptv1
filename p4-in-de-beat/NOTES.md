@@ -3,7 +3,8 @@
 - Fait : analyse V5 → `FEATURES.md` (6 logiciels, ✓ / ✗). Plan : `docs/superpowers/plans/2026-12-10-p4-v5-feuille-de-route.md`.
 - Fait S1 (son) : sortie unique protégée `audio/output.js`, studio libéré hors page (`engine.release`), fuite Tone corrigée (`audio/toneFixes.js`). Contrôle : `npm run audio-check` (10 min vert).
 - Fait S2 (écran studio) : barre contrôle + `Lcd.jsx`, `Browser.jsx` (tiroir < 1100 px), `Arrangement.jsx` (régions, règle, tête de lecture), `Dock.jsx` (Éditeur / Mixage vertical dB / Info).
-- Reste : S3 studio édition (clips, outils, automation…) → S4 ressemblance DJ → S5 panneau Info au survol (onglet Info prêt).
+- Fait S3 (édition notes) : outils Crayon/Pinceau/Gomme/Découper/Sélection/Muet, aimantation, zoom, fantômes, ligne de vélocité, inspecteur, tap tempo, `Splitter.jsx`.
+- Reste : S3b (clips libres, automation, effets en plus, signature) → S4 ressemblance DJ → S5 Info au survol.
 - Reste : S6 instruments en grand + paysage téléphone → S7 leçons JSON + niveaux → S8 entraînement + score → S9-S12 leçons.
 - Repères : dossier `p4-in-de-beat/`, tokens `src/styles/tokens.css`, état zustand (`store/projectOps.js`, UI `studio/uiStore.js`), sauvegarde idb-keyval.
 - Repères audio : Tone.js, rig `audio/instruments.js`, moteur `audio/engine.js`, platines `dj/djEngine.js`.

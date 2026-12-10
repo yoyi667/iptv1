@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { ROOTS, FR_NAMES, MODES } from '../music/theory.js';
@@ -22,6 +22,20 @@ function useLoad() {
 
 const pad = (n, w) => String(n).padStart(w, '0');
 
+/** Tap tempo : tape en rythme, le tempo suit la moyenne des derniers écarts. */
+function useTap(onBpm) {
+  const taps = useRef([]);
+  return () => {
+    const now = performance.now();
+    const list = taps.current.filter((t) => now - t < 2000);
+    list.push(now);
+    taps.current = list.slice(-5);
+    if (taps.current.length < 2) return;
+    const gaps = taps.current.slice(1).map((t, i) => t - taps.current[i]);
+    onBpm(Math.round((60000 / (gaps.reduce((a, g) => a + g, 0) / gaps.length)) * 10) / 10);
+  };
+}
+
 /** Écran « LCD » de la barre de contrôle : position, tempo, mesure, tonalité, charge. */
 export default function Lcd() {
   const project = useProject((s) => s.project);
@@ -29,6 +43,7 @@ export default function Lcd() {
   const step = usePlayStep();
   const section = usePlaySection();
   const load = useLoad();
+  const tap = useTap((bpm) => applyLive('bpm', 'setBpm', bpm));
   const song = project.song?.mode === 'song';
   const s = Math.max(0, step);
   const bar = (song ? Math.max(0, section) * 4 : 0) + Math.floor(s / 16) + 1;
@@ -47,8 +62,9 @@ export default function Lcd() {
         <span className="lcd__label">Tempo</span>
         <div className="lcd__bpm">
           <button type="button" className="lcd__step" onClick={() => applyLive('bpm', 'setBpm', project.bpm - 1)} aria-label="Ralentir"><Minus size={12} aria-hidden="true" /></button>
-          <input className="lcd__value lcd__value--big" type="number" min={40} max={200} value={project.bpm} onChange={(e) => applyLive('bpm', 'setBpm', Number(e.target.value))} aria-label="BPM (vitesse)" />
+          <input className="lcd__value lcd__value--big" type="number" min={40} max={200} step={0.1} value={project.bpm} onChange={(e) => applyLive('bpm', 'setBpm', Number(e.target.value))} aria-label="BPM (vitesse)" />
           <button type="button" className="lcd__step" onClick={() => applyLive('bpm', 'setBpm', project.bpm + 1)} aria-label="Accélérer"><Plus size={12} aria-hidden="true" /></button>
+          <button type="button" className="lcd__tap" onClick={tap} title="Tap tempo : tape ce bouton en rythme (au moins 2 fois), le tempo suit">Tap</button>
         </div>
       </div>
       <div className="lcd__cell" title="Mesure : 4 temps par mesure">

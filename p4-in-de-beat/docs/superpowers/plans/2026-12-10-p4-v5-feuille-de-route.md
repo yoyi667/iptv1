@@ -66,3 +66,19 @@ But : tout le studio tient dans l'écran du PC (plus de page qui défile) : barr
 - [x] T5 `Browser.jsx` : Sons (écoute), Instruments (ajouter), Effets (ouvre les effets de la piste), Projets.
 - [x] T6 Écrans : ≥ 1100 px trois zones ; < 1100 px navigateur en tiroir ; < 720 px pile qui défile (S6 fera le paysage téléphone).
 - [x] T7 Vérif : e2e mis à jour et vert, captures 1440 / 1024 / 390, détecteur impeccable.
+
+## Session 3 : édition des notes façon logiciel pro (détail)
+But : la grille de notes devient un vrai éditeur. Clips libres, automation, effets en plus et signature passent en S3b (ils changent le modèle du morceau).
+- [x] T1 `projectOps` (tests d'abord) : `addNotes`, `updateNotes(ids, patch | fn)`, `removeNotes(ids)`, `splitNote(id, at)`, `quantizeNotes(ids, grid)`, `transposeNotes(ids, demi-tons)` ; note `mute` ; `setBpm` à 0,1 près.
+- [x] T2 `schedule` + export MIDI (tests d'abord) : notes muettes ignorées.
+- [x] T3 Outils : Crayon (actuel), Pinceau (peint en glissant), Gomme, Découper, Sélection (cadre, déplacer, Suppr), Muet.
+- [x] T4 Aimantation réglable (1 pas, ½ temps, temps, mesure), zoom horizontal et vertical, notes fantômes des autres pistes.
+- [x] T5 Ligne de vélocité sous la grille (glisser pour régler) + inspecteur de sélection : quantifier, transposer (±1, ±12), vélocité, muet.
+- [x] T6 LCD : tap tempo, tempo à décimales.
+- [x] T7 Vérif : vitest, e2e (outils, inspecteur, tap tempo), captures 1440 / 1024.
+
+## Session 3b : morceau libre (à faire)
+- [ ] Clips libres sur la playlist (poser, déplacer, couper, boucler par piste).
+- [ ] Courbes d'automation (volume, filtre, effets, tempo).
+- [ ] Effets en plus : vocoder, flanger, waveshaper, delay-reverb.
+- [ ] Signature rythmique (3/4, 6/8…).

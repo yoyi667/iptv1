@@ -29,49 +29,49 @@ Pas de capture BandLab ni rekordbox : non listés.
 ## FL Studio
 - ✗ Menus texte (Fichier, Édition, Ajouter, Vue, Options, Outils, Aide)
 - ✓ Mode PAT / SONG (Boucle / Morceau)
-- ✗ Tempo à décimales
-- ✗ Compteur de position (mesure:temps:pas) en grand
-- ✗ Moniteur CPU / mémoire
+- ✓ Tempo à décimales (S3)
+- ✓ Compteur de position (mesure:temps:pas) en grand (S2)
+- ✓ Moniteur de charge (S2) ; ✗ mémoire
 - ✗ Barre d'indice (texte d'aide de l'élément survolé)
 - ✗ Volume général et hauteur générale (boutons ronds)
 - ✓ Décompte avant enregistrement
-- ✗ Aimantation réglable (1 pas, 1/2 temps, temps, mesure)
+- ✓ Aimantation réglable (1 pas, 1/2 temps, temps, mesure) (S3)
 - ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris
 - ✓ Rack des instruments / séquenceur pas à pas
 - ✗ Playlist : motifs posés librement sur plusieurs pistes
 - ✗ Marqueurs nommés sur la règle (Début, Boucle…)
 - ✗ Courbes d'automation (volume, filtre, effets, tempo)
 - ✓ Piano roll avec clavier vertical et noms de notes
-- ✗ Outils du piano roll : pinceau, découper, sélection, muet, zoom, lecture
-- ✗ Notes fantômes des autres pistes
-- ✗ Ligne de vélocité sous le piano roll
+- ✓ Outils du piano roll : pinceau, gomme, découper, sélection, muet, zoom (S3) ; ✗ outil lecture
+- ✓ Notes fantômes des autres pistes (S3)
+- ✓ Ligne de vélocité sous le piano roll (S3)
 - ✓ Effets : filtre, EQ, saturation, compresseur, reverb, écho
 - ✗ Effets en plus : vocoder, flanger, waveshaper, delay-reverb
-- ✗ Fenêtres déplaçables / redimensionnables
+- ✓ Séparateur arrangement / éditeur redimensionnable (S3) ; ✗ fenêtres déplaçables
 
 ## Logic Pro
 - ✗ Boutons de vue : bibliothèque, inspecteur, aide rapide, éditeurs
 - ✓ Tempo et tonalité affichés
 - ✗ Signature rythmique (4/4 fixe)
-- ✗ Inspecteur de région : muet, boucle, quantifier, transposer, vélocité
+- ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; ✗ boucle de région
 - ✓ Tranche de piste avec effets et envois
 - ✗ Pistes numérotées et colorées avec M / S / R et pan rond
-- ✗ Menus Aimantation / Glisser, zoom horizontal et vertical
-- ✗ Outils pointeur / crayon
+- ✓ Menu Aimantation, zoom horizontal et vertical (S3)
+- ✓ Outils sélection / crayon (S3)
 
 ## Ableton Live 12
-- ✗ Tap tempo
+- ✓ Tap tempo (S3)
 - ✓ Tempo, métronome
 - ✓ Gamme et tonalité globales
 - ✗ Quantification de lancement (« 2 mesures »)
 - ✗ Début et longueur de boucle réglables sur la règle
 - ✗ Overdub, armer l'automation
 - ✓ MIDI learn (platines seulement)
-- ✗ Vue Arrangement avec clips par piste
-- ✗ Groupes de pistes repliables
+- ✓ Vue Arrangement avec régions par piste (S2) ; ✗ clips libres (S3b)
+- ✓ Groupes de pistes repliables (S2)
 - ✓ Pistes de retour Reverb / Délai partagées (envois)
-- ✗ Mixer en bas : VU vertical en dB, valeurs chiffrées
-- ✗ Vue Info en bas à gauche
+- ✓ Mixer en bas : VU vertical en dB, valeurs chiffrées (S2)
+- ✓ Vue Info en bas (S2)
 - ✗ Vue détail du clip / des effets en bas
 
 ## Serato DJ Pro

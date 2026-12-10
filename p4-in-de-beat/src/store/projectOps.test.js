@@ -62,3 +62,39 @@ describe('store annuler/refaire', () => {
     expect(useProject.getState().past).toHaveLength(0);
   });
 });
+
+describe('édition de notes (S3)', () => {
+  const base = ops.addNotes(ops.clearTrack(createStarterProject('drill'), 'synth'), 'synth', [
+    { pitch: 60, start: 1, length: 3 }, { pitch: 64, start: 6, length: 4 }, { pitch: 67, start: 9, length: 2 },
+  ]);
+  const notes = (q) => q.tracks.find((t) => t.id === 'synth').notes;
+  const ids = notes(base).map((n) => n.id);
+
+  it('addNotes ajoute plusieurs notes en une opération', () => {
+    expect(notes(base).map((n) => n.pitch)).toEqual([60, 64, 67]);
+    expect(new Set(ids).size).toBe(3);
+  });
+  it('updateNotes accepte un patch ou une fonction', () => {
+    expect(notes(ops.updateNotes(base, 'synth', ids.slice(0, 2), { velocity: 0.3 })).map((n) => n.velocity)).toEqual([0.3, 0.3, 0.8]);
+    expect(notes(ops.updateNotes(base, 'synth', [ids[2]], (n) => ({ start: n.start + 4 })))[2].start).toBe(13);
+  });
+  it('removeNotes retire la sélection', () => {
+    expect(notes(ops.removeNotes(base, 'synth', [ids[0], ids[2]])).map((n) => n.pitch)).toEqual([64]);
+  });
+  it('splitNote coupe une note en deux au pas donné', () => {
+    const cut = notes(ops.splitNote(base, 'synth', ids[1], 8)).filter((n) => n.pitch === 64).sort((a, b) => a.start - b.start);
+    expect(cut.map((n) => [n.start, n.length])).toEqual([[6, 2], [8, 2]]);
+    expect(notes(ops.splitNote(base, 'synth', ids[1], 6))).toHaveLength(3); // coupe au bord : rien
+  });
+  it('quantizeNotes cale le début sur la grille', () => {
+    expect(notes(ops.quantizeNotes(base, 'synth', ids, 4)).map((n) => n.start)).toEqual([0, 8, 8]); // 1→0, 6→8 (milieu), 9→8
+  });
+  it('transposeNotes décale la hauteur, bornée 24-96', () => {
+    expect(notes(ops.transposeNotes(base, 'synth', ids, 12)).map((n) => n.pitch)).toEqual([72, 76, 79]);
+    expect(notes(ops.transposeNotes(base, 'synth', [ids[0]], -60))[0].pitch).toBe(24);
+  });
+  it('setBpm garde une décimale', () => {
+    expect(ops.setBpm(base, 92.46).bpm).toBe(92.5);
+    expect(ops.setBpm(base, 300).bpm).toBe(200);
+  });
+});

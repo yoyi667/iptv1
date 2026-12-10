@@ -48,3 +48,12 @@ describe('export MIDI', () => {
     expect(names).not.toContain(t.name);
   });
 });
+
+describe('notes muettes (S3)', () => {
+  it('ne sont pas exportées en MIDI', () => {
+    let p = ops.clearTrack(createStarterProject('drill'), 'synth');
+    p = ops.addNotes(p, 'synth', [{ pitch: 60, start: 0, length: 2 }, { pitch: 62, start: 4, length: 2, mute: true }]);
+    const synth = reread(p).tracks.find((t) => t.name === 'Synthé');
+    expect(new Set(synth.notes.map((n) => n.midi))).toEqual(new Set([60]));
+  });
+});

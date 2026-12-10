@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldAlert, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
@@ -14,6 +14,7 @@ import TransportBar from './TransportBar.jsx';
 import Arrangement from './Arrangement.jsx';
 import Dock from './Dock.jsx';
 import Browser from './Browser.jsx';
+import Splitter from './Splitter.jsx';
 import ExerciseBanner from '../learn/ExerciseBanner.jsx';
 import StylePicker from '../onboarding/StylePicker.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
@@ -24,7 +25,8 @@ import '../onboarding/onboarding.css';
 
 export default function Studio() {
   const project = useProject((s) => s.project);
-  const { picker, toast, cabin, browserOpen, set, notify } = useUI();
+  const { picker, toast, cabin, browserOpen, arrangeH, set, notify } = useUI();
+  const centerRef = useRef(null);
   const [booting, setBooting] = useState(true);
   const [backupReminder, setBackupReminder] = useState(false);
   const allDone = useOnboarding((s) => s.loaded && s.isDone() && !s.celebrated);
@@ -127,8 +129,9 @@ export default function Studio() {
       <main className="studio__main">
         <Browser />
         {browserOpen && <button type="button" className="studio__scrim" onClick={() => set({ browserOpen: false })} aria-label="Fermer le navigateur" />}
-        <div className="studio__center">
+        <div className="studio__center" ref={centerRef} style={arrangeH ? { '--arrange-h': `${arrangeH}px` } : undefined}>
           <Arrangement />
+          <Splitter boxRef={centerRef} />
           <Dock />
         </div>
       </main>

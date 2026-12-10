@@ -58,6 +58,44 @@ try {
   const label = await page.getAttribute('.grid__lane', 'aria-label');
   check('Accord en 1 clic : 3 notes dans le Synthé', label.includes('3 notes'), label);
 
+  // V5 S3 : outils d'édition de la grille
+  const count = async () => Number((await page.getAttribute('.grid__lane', 'aria-label')).match(/(\d+) notes/)[1]);
+  const lane = await page.locator('.grid__lane').boundingBox();
+  const top = (await page.locator('.grid').boundingBox()).y + 8;
+  const n0 = await count();
+  const sweep = async (from, to) => { await page.mouse.move(lane.x + lane.width * from, top); await page.mouse.down(); for (let f = from; f <= to; f += 0.04) await page.mouse.move(lane.x + lane.width * f, top, { steps: 2 }); await page.mouse.up(); };
+  await page.click('.tool[title^="Pinceau"]');
+  await sweep(0.5, 0.97);
+  const n1 = await count();
+  check('Pinceau : une suite de notes peinte', n1 >= n0 + 3, `${n0} → ${n1}`);
+  await page.click('.tool[title^="Gomme"]');
+  await sweep(0.49, 0.99);
+  check('Gomme : notes effacées en glissant', (await count()) === n0, `${await count()}`);
+  await page.click('.tool[title^="Découper"]');
+  await page.locator('.grid__lane .note:not(.note--ghost)').first().scrollIntoViewIfNeeded();
+  const first = await page.locator('.grid__lane .note:not(.note--ghost)').first().boundingBox();
+  await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
+  check('Découper : la note est coupée en deux', (await count()) === n0 + 1);
+  await page.click('.tool[title^="Muet"]');
+  const half = page.locator('.grid__lane .note:not(.note--ghost)').first();
+  await half.scrollIntoViewIfNeeded();
+  const hb = await half.boundingBox();
+  await page.mouse.click(hb.x + 4, hb.y + hb.height / 2);
+  check('Muet : note rendue muette', (await page.$$('.note.is-muted')).length === 1);
+  await page.click('.tool[title^="Sélection"]');
+  await page.focus('.grid__lane');
+  await page.keyboard.press('Control+a');
+  check('Sélection : tout sélectionner', (await page.textContent('.inspector__what')).includes(`${n0 + 1} notes`));
+  await page.locator('.inspector__vel input').fill('0.3');
+  check('Inspecteur : vélocité réglée', (await page.textContent('.inspector__vel output')) === '30');
+  await page.keyboard.press('Escape');
+  await page.click('.tool[title^="Crayon"]');
+  const taps = [];
+  for (let i = 0; i < 4; i++) { await page.click('.lcd__tap'); taps.push(Date.now()); await page.waitForTimeout(500); }
+  const expected = 60000 / ((taps[3] - taps[0]) / 3);
+  const tapped = Number(await page.inputValue('.lcd__bpm input'));
+  check('Tap tempo : suit le rythme tapé', Math.abs(tapped - expected) < 6, `${tapped} pour ~${expected.toFixed(1)}`);
+
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('text=Exporter en WAV')]);
   const wavPath = await download.path();
   const size = statSync(wavPath).size;
