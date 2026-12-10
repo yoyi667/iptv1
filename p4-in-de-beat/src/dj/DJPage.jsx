@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import * as Tone from 'tone';
 import toWav from 'audiobuffer-to-wav';
 import { guess } from 'web-audio-beat-detector';
@@ -18,6 +17,11 @@ import { loadMidiMap, saveMidiMap, clearMidiMap, connectMidi } from './midi.js';
 import Deck from './Deck.jsx';
 import Waveform from './Waveform.jsx';
 import { Knob } from './controls.jsx';
+import Library from './Library.jsx';
+import { keyName, pushHistory } from './library.js';
+
+const HISTORY_KEY = 'p4:dj-history';
+const readHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) ?? []; } catch { return []; } };
 import '../studio/studio.css';
 import './dj.css';
 
@@ -48,6 +52,7 @@ function Channel({ id }) {
   return (
     <div className={`chan chan--${id}`} aria-label={`Voie ${id}`} role="group">
       <span className="chan__name">{id}</span>
+      <Knob label="Gain" value={d.gain} min={-12} max={12} center={0} midi={`${id}.gain`} format={db2} onChange={(v) => run((k) => k.setGain(v))} />
       <Knob label="Aigus" value={d.eq.high} min={-24} max={6} center={0} midi={`${id}.high`} format={db2} onChange={(v) => run((k) => k.setEq('high', v))} />
       <Knob label="Médiums" value={d.eq.mid} min={-24} max={6} center={0} midi={`${id}.mid`} format={db2} onChange={(v) => run((k) => k.setEq('mid', v))} />
       <Knob label="Basses" value={d.eq.low} min={-24} max={6} center={0} midi={`${id}.low`} format={db2} onChange={(v) => run((k) => k.setEq('low', v))} />
@@ -63,6 +68,9 @@ function Channel({ id }) {
 export default function DJPage() {
   const xfade = useDJ((s) => s.xfade);
   const [beats, setBeats] = useState(null);
+  const [history, setHistory] = useState(readHistory);
+  const remember = (item) => setHistory((h) => { const next = pushHistory(h, { ...item, at: Date.now() }); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* stockage plein : l'historique reste en mémoire */ } return next; });
+  const clearHistory = () => { setHistory([]); try { localStorage.removeItem(HISTORY_KEY); } catch { /* rien */ } };
   const [msg, setMsg] = useState(null);
   const [recAt, setRecAt] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -114,10 +122,11 @@ export default function DJPage() {
       if (!item) {
         const p = await db.loadProject(entry.id);
         if (!p) throw new Error('missing');
-        item = { buffer: await renderForDJ(p, 4), bpm: p.bpm, title: p.name };
+        item = { buffer: await renderForDJ(p, 4), bpm: p.bpm, title: p.name, key: keyName(p.scale), style: getStyle(p.styleId)?.name ?? '' };
         rendered.set(key, item);
       }
-      act(deck, (k) => k.load(item.buffer, { title: item.title, bpm: item.bpm, firstBeat: 0, source: 'beat' }));
+      act(deck, (k) => k.load(item.buffer, { title: item.title, bpm: item.bpm, firstBeat: 0, source: 'beat', key: item.key, style: item.style }));
+      remember({ title: item.title, style: item.style, bpm: item.bpm, key: item.key, deck, beatId: entry.id });
     } catch {
       say('Cette instru n’a pas pu être préparée. Ouvre-la dans le studio, puis réessaie.', 'error');
     } finally { setLoading(deck, null); }
@@ -132,7 +141,9 @@ export default function DJPage() {
       let bpm = 120;
       let firstBeat = 0;
       try { const g = await guess(audio); bpm = g.tempo ?? g.bpm; firstBeat = g.offset ?? 0; } catch { say('Tempo introuvable : 120 BPM par défaut. Corrige avec ÷ 2 / × 2 si besoin.'); }
-      act(deck, (k) => k.load(new Tone.ToneAudioBuffer(audio), { title: file.name.replace(/\.[^.]+$/, ''), bpm, firstBeat, source: 'file' }));
+      const title = file.name.replace(/\.[^.]+$/, '');
+      act(deck, (k) => k.load(new Tone.ToneAudioBuffer(audio), { title, bpm, firstBeat, source: 'file', style: 'Fichier' }));
+      remember({ title, style: 'Fichier', bpm, key: '', deck });
     } catch {
       say('Ce fichier ne peut pas être lu. Essaie un MP3, un WAV ou un M4A.', 'error');
     } finally { setLoading(deck, null); }
@@ -237,6 +248,10 @@ export default function DJPage() {
         <div className="dj__waves">
           {DECKS.map((id) => <div key={id} className={`dj__wave deck--${id}`}><span>{id}</span><Waveform id={id} mode="zoom" label={`Onde zoomée de la platine ${id}, avec la grille des temps`} /></div>)}
         </div>
+        <p className="dj__legend">
+          <span className="dj__legend-low">Graves</span><span className="dj__legend-mid">Médiums</span><span className="dj__legend-high">Aigus</span>
+          <span className="dj__legend-tip">La couleur de l’onde montre ce qui sonne : rose = kick et basse, orange = voix et mélodie, turquoise = charleys.</span>
+        </p>
 
         <div className="dj__desk">
           <Deck id="A" onFile={loadFile} />
@@ -259,19 +274,7 @@ export default function DJPage() {
         </section>
 
         <section className="dj__lib" aria-labelledby="lib-title">
-          <h2 id="lib-title">Mes instrus</h2>
-          {beats?.length === 0 && <p className="dj__empty">Pas encore d’instru. <Link to="/studio">Crée ton premier beat dans le studio</Link>, puis reviens la mixer.</p>}
-          {beats?.length > 0 && (
-            <ul className="lib">
-              {beats.map((b) => (
-                <li key={b.id}>
-                  <span className="lib__name">{b.name}</span>
-                  <span className="lib__style">{getStyle(b.styleId).name}</span>
-                  {DECKS.map((id) => <button key={id} type="button" className="chip" onClick={() => loadBeat(id, b)} aria-label={`Charger « ${b.name} » sur la platine ${id}`}>→ {id}</button>)}
-                </li>
-              ))}
-            </ul>
-          )}
+          <Library beats={beats} history={history} onLoad={loadBeat} onClearHistory={clearHistory} />
           <div className="dj__files">
             {DECKS.map((id) => (
               <label key={id} className="btn btn--sm btn--ghost">

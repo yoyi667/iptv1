@@ -28,7 +28,7 @@ export default function Deck({ id, onFile }) {
         <span className="deck__letter" aria-hidden="true">{id}</span>
         <div className="deck__title">
           <b>{loading || d.title || 'Platine vide'}</b>
-          <small>{d.loaded ? <>Original {d.bpm.toFixed(1).replace('.', ',')} BPM · <span data-clock={id}>0:00</span></> : 'Charge une instru ci-dessous, ou glisse un fichier ici.'}</small>
+          <small>{d.loaded ? <>{d.style && <>{d.style} · </>}Original {d.bpm.toFixed(1).replace('.', ',')} BPM{d.key && <> · <span className="deck__key" title="Tonalité du morceau">{d.key}</span></>} · <span data-clock={id}>0:00</span></> : 'Charge une instru ci-dessous, ou glisse un fichier ici.'}</small>
         </div>
         <div className="deck__bpm" aria-label="Tempo joué">
           {loading ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <>{d.loaded ? (d.bpm * d.rate).toFixed(1).replace('.', ',') : '—'}<small>BPM</small></>}

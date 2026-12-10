@@ -76,23 +76,23 @@ Pas de capture BandLab ni rekordbox : non listés.
 
 ## Serato DJ Pro
 - ✓ 2 platines : titre, BPM
-- ✗ Artiste, temps écoulé / restant
+- ✓ Style, temps écoulé / restant (S4) ; ✗ artiste des fichiers
 - ✓ Jog virtuel
 - ✓ Vue d'ensemble du morceau par platine
-- ✗ Formes d'onde des 2 platines côte à côte au centre, colorées par fréquence
+- ✓ Formes d'onde des 2 platines au centre, colorées par fréquence (S4)
 - ✓ Repères (hot cues) colorés, boucles auto, SYNC, tempo
-- ✗ Tonalité du morceau affichée
+- ✓ Tonalité affichée pour les instrus P4 (S4) ; ✗ fichiers (S4b)
 - ✓ Effets (1 effet par platine)
 - ✗ 3 effets en chaîne par platine
 - ✓ Sampler
-- ✗ Bibliothèque : dossiers / playlists, colonnes (titre, artiste, BPM, tonalité, durée), recherche, tri
-- ✗ Historique des morceaux joués
+- ✓ Bibliothèque : colonnes (titre, style, BPM, tonalité, durée), recherche, tri (S4) ; ✗ playlists
+- ✓ Historique des morceaux joués (S4)
 - ✓ Enregistrer le mix
 
 ## djay + contrôleur Hercules
 - ✓ Jog, tempo fader, volume par platine, crossfader
 - ✓ EQ 3 bandes, filtre, niveau général
-- ✗ Gain par platine
+- ✓ Gain par platine (S4)
 - ✗ Pré-écoute au casque (cue 1 / 2)
 - ✓ SYNC, CUE, lecture / pause
 - ✓ Pads : repères, sampler

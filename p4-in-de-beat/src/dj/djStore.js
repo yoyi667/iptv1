@@ -2,10 +2,10 @@
 import { create } from 'zustand';
 import { dj } from './djEngine.js';
 
-const EMPTY = { bpm: 120, rate: 1, range: 0.08, keyLock: false, playing: false, cue: 0, hot: Array(8).fill(null), loop: null, fx: { kind: null, amount: 0.5 }, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, duration: 0 };
+const EMPTY = { bpm: 120, rate: 1, range: 0.08, keyLock: false, playing: false, cue: 0, hot: Array(8).fill(null), loop: null, fx: { kind: null, amount: 0.5 }, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', duration: 0 };
 const snap = ({ st: raw }) => { const st = { ...EMPTY, ...raw }; return {
   loaded: !!st.buffer, title: st.title, source: st.source, bpm: st.bpm, rate: st.rate, range: st.range, keyLock: st.keyLock,
-  playing: st.playing, cue: st.cue, hot: [...st.hot], loop: st.loop, fx: { ...st.fx }, eq: { ...st.eq }, filter: st.filter, volume: st.volume, duration: st.duration,
+  playing: st.playing, cue: st.cue, hot: [...st.hot], loop: st.loop, fx: { ...st.fx }, eq: { ...st.eq }, filter: st.filter, volume: st.volume, gain: st.gain, key: st.key, style: st.style, duration: st.duration,
 }; };
 
 export const useDJ = create((set) => ({

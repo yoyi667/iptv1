@@ -1,7 +1,7 @@
 /** Moteur DJ : 2 platines (lecteur normal + lecteur « key lock »), EQ 3 bandes, filtre, effets, crossfader, VU, enregistrement. */
 import * as Tone from 'tone';
 import { outputFor } from '../audio/output.js';
-import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, peaks } from './math.js';
+import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, bandPeaks, poolBands } from './math.js';
 
 export const FX = [
   { id: 'echo', label: 'Écho' },
@@ -35,7 +35,7 @@ function createDeck(out) {
   const st = {
     buffer: null, title: '', source: null, bpm: 120, firstBeat: 0, duration: 0, overview: null, detail: null,
     rate: 1, range: 0.08, keyLock: false, playing: false, cue: 0, hot: Array(8).fill(null), loop: null, bend: 0,
-    fx: { kind: null, amount: 0.5 }, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, anchor: { pos: 0, time: 0, rate: 1 },
+    fx: { kind: null, amount: 0.5 }, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', anchor: { pos: 0, time: 0, rate: 1 },
   };
   const src = () => (st.keyLock ? grain : player);
   const eff = () => st.rate * (1 + st.bend);
@@ -58,13 +58,14 @@ function createDeck(out) {
     st, meter,
     pos,
     effBpm: () => st.bpm * eff(),
-    load(buffer, { title, bpm, firstBeat = 0, source }) {
+    load(buffer, { title, bpm, firstBeat = 0, source, key = '', style = '' }) {
       deck.pause();
       player.buffer = buffer; grain.buffer = buffer;
-      const data = buffer.getChannelData(0);
+      // Onde en 3 bandes (graves / médiums / aigus) : 120 cases par seconde, et 900 pour la vue d'ensemble.
+      const detail = bandPeaks(buffer.getChannelData(0), buffer.sampleRate, Math.ceil(buffer.duration * 120));
       Object.assign(st, {
-        buffer, title, source, bpm, firstBeat, duration: buffer.duration, cue: firstBeat, hot: Array(8).fill(null), loop: null,
-        overview: peaks(data, 900), detail: peaks(data, Math.ceil(buffer.duration * 120)), anchor: { pos: firstBeat, time: now(), rate: eff() },
+        buffer, title, source, key, style, bpm, firstBeat, duration: buffer.duration, cue: firstBeat, hot: Array(8).fill(null), loop: null,
+        overview: poolBands(detail, 900), detail, anchor: { pos: firstBeat, time: now(), rate: eff() },
       });
       setLoopNodes();
     },
@@ -147,6 +148,8 @@ function createDeck(out) {
       filter.frequency.rampTo(v < 0 ? 20000 * 2 ** (v * 9.5) : 20 * 2 ** (v * 9.5), 0.05);
     },
     setVolume(v) { st.volume = v; fader.gain.rampTo(v, 0.03); },
+    /** Gain d'entrée (trim) en dB : égalise un morceau trop fort ou trop faible avant l'EQ. */
+    setGain(db) { st.gain = Math.max(-12, Math.min(12, db)); input.gain.rampTo(Tone.dbToGain(st.gain), 0.03); },
     setFx(kind, amount = st.fx.amount) {
       if (kind !== st.fx.kind) {
         filter.disconnect();

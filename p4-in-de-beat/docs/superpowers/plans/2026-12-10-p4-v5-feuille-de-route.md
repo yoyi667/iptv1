@@ -86,3 +86,13 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 ## Session 3c : plus tard (gros changements)
 - [ ] Signature rythmique (3/4, 6/8…) : touche 17 fichiers (boucle de 64 pas en dur).
 - [ ] Clips déplaçables / coupables à n'importe quel endroit ; automation des effets et du tempo ; vocoder.
+
+## Session 4 : page DJ façon logiciel pro (l'écran)
+- [x] Ondes en 3 bandes (graves rose, médiums orange, aigus turquoise) : `bandPeaks` / `poolBands` (`dj/math.js`) + légende.
+- [x] Infos platine : style, tonalité (instrus P4), temps écoulé / restant ; gain d'entrée par voie (±12 dB).
+- [x] Bibliothèque en tableau (`dj/Library.jsx`, `dj/library.js`) : colonnes Titre / Style / BPM / Tonalité / Durée, recherche, tri, onglet Historique (50 derniers, gardé sur l'appareil).
+- [x] Vérif : vitest (132), e2e vert, `audio-check` 2 min, captures 1440 / 390.
+
+## Session 4b : jeu DJ (à faire)
+- [ ] 3 effets en chaîne par platine ; modes de pads (repères, boucles, slicer, pitch play, sampler) ; scratch au jog.
+- [ ] Pré-écoute casque (2e sortie si le navigateur le permet) ; isolement par bandes d'EQ (coupure graves / médiums / aigus) ; tonalité des fichiers.

@@ -12,9 +12,15 @@ export default function Waveform({ id, mode, label }) {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d');
     const css = getComputedStyle(canvas);
-    const color = css.getPropertyValue('--deck').trim() || '#ff2e88';
     const ink = css.getPropertyValue('--text').trim() || '#fff';
-    const cueColor = css.getPropertyValue('--accent-3').trim() || 'orange';
+    const cueColor = css.getPropertyValue('--accent-5').trim() || 'yellow';
+    // 3 bandes superposées : graves (rose) derrière, médiums (orange), aigus (turquoise) devant.
+    const layers = [['low', '--accent', 1], ['mid', '--accent-3', 0.85], ['high', '--accent-2', 0.7]].map(([k, v, s]) => [k, css.getPropertyValue(v).trim() || '#fff', s]);
+    const bar = (b, i, x, half, mid) => layers.forEach(([k, col, s]) => {
+      const p = (b[k][i] ?? 0) * half * s;
+      ctx.fillStyle = col;
+      ctx.fillRect(x, mid - p, 1.4 * devicePixelRatio, p * 2 || 1);
+    });
     let raf;
     const fit = () => {
       const r = canvas.getBoundingClientRect();
@@ -35,13 +41,11 @@ export default function Waveform({ id, mode, label }) {
       const pos = deck.pos();
       const mid = h / 2;
       if (mode === 'overview') {
-        const n = st.overview.length;
+        const n = st.overview.low.length;
         const played = (pos / st.duration) * w;
         for (let x = 0; x < w; x += 2 * devicePixelRatio) {
-          const p = st.overview[Math.floor((x / w) * n)] * mid * 0.92;
           ctx.globalAlpha = x < played ? 0.95 : 0.4;
-          ctx.fillStyle = color;
-          ctx.fillRect(x, mid - p, 1.4 * devicePixelRatio, p * 2 || 1);
+          bar(st.overview, Math.floor((x / w) * n), x, mid * 0.92, mid);
         }
         ctx.globalAlpha = 1;
         const at = (t) => (t / st.duration) * w;
@@ -65,13 +69,11 @@ export default function Waveform({ id, mode, label }) {
       }
       if (st.loop) { ctx.globalAlpha = 0.12; ctx.fillRect((st.loop.start - t0) * pps, 0, (st.loop.end - st.loop.start) * pps, h); }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = color;
       for (let x = 0; x < w; x += 2 * devicePixelRatio) {
         const t = t0 + x / pps;
         if (t < 0 || t >= st.duration) continue;
-        const p = st.detail[Math.floor(t * RES)] * mid * 0.95;
         ctx.globalAlpha = t < pos ? 0.55 : 1;
-        ctx.fillRect(x, mid - p, 1.4 * devicePixelRatio, p * 2 || 1);
+        bar(st.detail, Math.floor(t * RES), x, mid * 0.95, mid);
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = cueColor;

@@ -47,6 +47,44 @@ export function peaks(data, buckets) {
   return out;
 }
 
+/** Crêtes par bande de fréquences (graves < 250 Hz, médiums, aigus > 2,6 kHz), `buckets` cases, 0-1 ensemble.
+ * Deux filtres passe-bas simples : graves = lp250, médiums = lp2600 − lp250, aigus = son − lp2600. */
+export function bandPeaks(data, sampleRate, buckets) {
+  const aL = 1 - Math.exp((-2 * Math.PI * 250) / sampleRate);
+  const aH = 1 - Math.exp((-2 * Math.PI * 2600) / sampleRate);
+  const low = new Float32Array(buckets); const mid = new Float32Array(buckets); const high = new Float32Array(buckets);
+  const size = data.length / buckets;
+  let l1 = 0; let l2 = 0; let max = 0;
+  for (let i = 0; i < data.length; i++) {
+    const x = data[i];
+    l1 += aL * (x - l1);
+    l2 += aH * (x - l2);
+    const b = Math.min(buckets - 1, Math.floor(i / size));
+    const lo = Math.abs(l1); const mi = Math.abs(l2 - l1); const hi = Math.abs(x - l2);
+    if (lo > low[b]) low[b] = lo;
+    if (mi > mid[b]) mid[b] = mi;
+    if (hi > high[b]) high[b] = hi;
+  }
+  for (let b = 0; b < buckets; b++) max = Math.max(max, low[b], mid[b], high[b]);
+  if (max > 0) [low, mid, high].forEach((a) => { for (let b = 0; b < buckets; b++) a[b] /= max; });
+  return { low, mid, high };
+}
+
+/** Réduit des bandes à `buckets` cases en gardant la crête de chaque groupe. */
+export function poolBands(bands, buckets) {
+  const pool = (a) => {
+    const out = new Float32Array(buckets);
+    const size = a.length / buckets;
+    for (let b = 0; b < buckets; b++) {
+      let m = 0;
+      for (let i = Math.floor(b * size); i < Math.min(a.length, Math.floor((b + 1) * size)); i++) if (a[i] > m) m = a[i];
+      out[b] = m;
+    }
+    return out;
+  };
+  return { low: pool(bands.low), mid: pool(bands.mid), high: pool(bands.high) };
+}
+
 /** Message MIDI → { key, value 0-1 } ; null si ce n'est ni une note ni un bouton rotatif. */
 export function parseMidi([status, d1, d2 = 0]) {
   const cmd = status & 0xf0;
