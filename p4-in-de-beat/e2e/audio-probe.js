@@ -1,15 +1,15 @@
 /* Sonde audio injectée avant la page (tests seulement) : pics à la sortie, nœuds créés / vivants,
    sources actives, images lentes, rendus React. Lue avec window.__snap(). */
 (() => {
-  const m = window.__m = { created: 0, live: 0, kinds: {}, started: 0, ended: 0, maxVoices: 0, peak: 0, overs: 0, frames: 0, slow: 0, worst: 0, longtasks: 0, commits: 0, ctxs: [], limiters: 0 };
-  const reg = new FinalizationRegistry(() => { m.live--; });
+  const m = window.__m = { created: 0, live: 0, kinds: {}, liveKinds: {}, started: 0, ended: 0, maxVoices: 0, peak: 0, overs: 0, frames: 0, slow: 0, worst: 0, longtasks: 0, commits: 0, ctxs: [], limiters: 0 };
+  const reg = new FinalizationRegistry((k) => { m.live--; m.liveKinds[k]--; });
   const NativeAC = window.AudioContext;
   window.AudioContext = class extends NativeAC { constructor(o) { super(o); m.ctxs.push(this); m.ctxOpts = JSON.stringify(o || {}); } };
   const P = BaseAudioContext.prototype;
   for (const k of Object.getOwnPropertyNames(P)) {
     if (!k.startsWith('create') || ['createBuffer', 'createPeriodicWave'].includes(k)) continue;
     const orig = P[k];
-    P[k] = function (...a) { const n = orig.apply(this, a); if (!(this instanceof OfflineAudioContext) && !this.__tapping) { m.created++; m.live++; m.kinds[k] = (m.kinds[k] || 0) + 1; reg.register(n, 0); if (k === 'createDynamicsCompressor') m.limiters++; } return n; };
+    P[k] = function (...a) { const n = orig.apply(this, a); if (!(this instanceof OfflineAudioContext) && !this.__tapping) { m.created++; m.live++; m.kinds[k] = (m.kinds[k] || 0) + 1; m.liveKinds[k] = (m.liveKinds[k] || 0) + 1; reg.register(n, k); if (k === 'createDynamicsCompressor') m.limiters++; } return n; };
   }
   const S = AudioScheduledSourceNode.prototype; const st = S.start;
   S.start = function (...a) { if (!(this.context instanceof OfflineAudioContext)) { m.started++; const v = m.started - m.ended; if (v > m.maxVoices) m.maxVoices = v; this.addEventListener('ended', () => { m.ended++; }); } return st.apply(this, a); };

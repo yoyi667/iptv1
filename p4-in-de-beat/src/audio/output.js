@@ -4,6 +4,7 @@
  * (Le Tone.Limiter d'avant était un compresseur à genou doux 30 dB : il laissait passer jusqu'à +8 dB.)
  */
 import * as Tone from 'tone';
+import './toneFixes.js';
 import { softClipCurve } from './softClip.js';
 
 // Tampon audio « équilibré » (≈ 20-40 ms) au lieu du plus petit : moins de coupures quand l'appareil peine,
