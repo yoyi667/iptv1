@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "node e2e/smoke.mjs",
-    "audio-check": "node e2e/audio-health.mjs"
+    "audio-check": "node e2e/tone-fixes.mjs && node e2e/audio-health.mjs"
   },
   "dependencies": {
     "@fontsource/audiowide": "^5.3.1",
