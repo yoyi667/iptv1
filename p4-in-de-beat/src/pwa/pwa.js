@@ -8,6 +8,7 @@ export const usePwa = create(() => ({ prompt: null, installed: false, ios: false
 
 /** À appeler une fois, au tout début : l'invitation à installer peut arriver avant l'affichage. */
 export function startPwa() {
+  if (import.meta.env.MODE === 'site') return; // version « site web » : ni installation ni hors ligne
   usePwa.setState({ installed: isStandalone(), ios: isIos() && !isStandalone() });
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); usePwa.setState({ prompt: e }); });
   window.addEventListener('appinstalled', () => usePwa.setState({ prompt: null, installed: true }));

@@ -4,11 +4,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const NIGHT = '#07040f';
 
-export default defineConfig({
+// `vite build --mode site` : simple site web (pas d'appli installable ni de mode hors ligne), dans dist-site/.
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     // Appli installable et hors ligne : tout est mis en cache (les sons sont synthétisés, rien à télécharger).
     VitePWA({
+      disable: mode === 'site',
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
@@ -38,5 +40,6 @@ export default defineConfig({
       },
     }),
   ],
+  build: mode === 'site' ? { outDir: 'dist-site' } : undefined,
   test: { environment: 'node' },
-});
+}));
