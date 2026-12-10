@@ -82,8 +82,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Formes d'onde des 2 platines au centre, colorées par fréquence (S4)
 - ✓ Repères (hot cues) colorés, boucles auto, SYNC, tempo
 - ✓ Tonalité affichée pour les instrus P4 (S4) ; ✗ fichiers (S4b)
-- ✓ Effets (1 effet par platine)
-- ✗ 3 effets en chaîne par platine
+- ✓ 3 effets en chaîne par platine (S4b)
 - ✓ Sampler
 - ✓ Bibliothèque : colonnes (titre, style, BPM, tonalité, durée), recherche, tri (S4) ; ✗ playlists
 - ✓ Historique des morceaux joués (S4)
@@ -93,9 +92,9 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Jog, tempo fader, volume par platine, crossfader
 - ✓ EQ 3 bandes, filtre, niveau général
 - ✓ Gain par platine (S4)
-- ✗ Pré-écoute au casque (cue 1 / 2)
+- ✗ Pré-écoute au casque (cue 1 / 2) → S4c
 - ✓ SYNC, CUE, lecture / pause
 - ✓ Pads : repères, sampler
-- ✗ Pads : boucles (bounce loop), slicer, pitch play
+- ✓ Pads : boucles, slicer, pitch play (S4b)
 - ✗ Séparation voix / batterie / basse (type « Neural Mix »)
-- ✗ Scratch au jog (son vinyle qui suit la main)
+- ✗ Scratch au jog (son vinyle qui suit la main) → S4c

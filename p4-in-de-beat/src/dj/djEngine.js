@@ -2,12 +2,14 @@
 import * as Tone from 'tone';
 import { outputFor } from '../audio/output.js';
 import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, bandPeaks, poolBands } from './math.js';
+import { FX_SLOTS, activeFx } from './padModes.js';
 
 export const FX = [
   { id: 'echo', label: 'Écho' },
   { id: 'reverb', label: 'Reverb' },
   { id: 'filter', label: 'Filtre' },
   { id: 'flanger', label: 'Flanger' },
+  { id: 'phaser', label: 'Phaser' },
 ];
 const SPIN = 1.8; // secondes de son pour un tour de jog (comme un vinyle 33 tours)
 const now = () => Tone.immediate();
@@ -16,6 +18,7 @@ function makeFx(kind, bpm) {
   if (kind === 'echo') return new Tone.FeedbackDelay({ delayTime: (60 / bpm) * 0.75, feedback: 0.45 });
   if (kind === 'reverb') return new Tone.Freeverb({ roomSize: 0.86, dampening: 3000 });
   if (kind === 'filter') return new Tone.AutoFilter({ frequency: bpm / 60 / 4, baseFrequency: 180, octaves: 5.5 }).start();
+  if (kind === 'phaser') return new Tone.Phaser({ frequency: bpm / 60 / 2, octaves: 3, baseFrequency: 400 });
   return new Tone.Chorus({ frequency: 0.22, delayTime: 2.2, depth: 0.95, feedback: 0.72, spread: 0 }).start();
 }
 
@@ -29,13 +32,13 @@ function createDeck(out) {
   fader.connect(meter);
   const player = new Tone.Player().connect(input);
   const grain = new Tone.GrainPlayer({ grainSize: 0.12, overlap: 0.06 }).connect(input);
-  let fxNode = null;
+  const fxNodes = Array(FX_SLOTS).fill(null); // 3 effets en chaîne : filtre → FX1 → FX2 → FX3 → volume
   let lastStart = 0;
   let bendTimer = null;
   const st = {
     buffer: null, title: '', source: null, bpm: 120, firstBeat: 0, duration: 0, overview: null, detail: null,
     rate: 1, range: 0.08, keyLock: false, playing: false, cue: 0, hot: Array(8).fill(null), loop: null, bend: 0,
-    fx: { kind: null, amount: 0.5 }, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', anchor: { pos: 0, time: 0, rate: 1 },
+    fx: Array.from({ length: FX_SLOTS }, () => ({ kind: null, amount: 0.5 })), slicer: false, pitch: 0, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', anchor: { pos: 0, time: 0, rate: 1 },
   };
   const src = () => (st.keyLock ? grain : player);
   const eff = () => st.rate * (1 + st.bend);
@@ -60,11 +63,11 @@ function createDeck(out) {
     effBpm: () => st.bpm * eff(),
     load(buffer, { title, bpm, firstBeat = 0, source, key = '', style = '' }) {
       deck.pause();
-      player.buffer = buffer; grain.buffer = buffer;
+      player.buffer = buffer; grain.buffer = buffer; grain.detune = 0;
       // Onde en 3 bandes (graves / médiums / aigus) : 120 cases par seconde, et 900 pour la vue d'ensemble.
       const detail = bandPeaks(buffer.getChannelData(0), buffer.sampleRate, Math.ceil(buffer.duration * 120));
       Object.assign(st, {
-        buffer, title, source, key, style, bpm, firstBeat, duration: buffer.duration, cue: firstBeat, hot: Array(8).fill(null), loop: null,
+        buffer, title, source, key, style, bpm, firstBeat, duration: buffer.duration, cue: firstBeat, hot: Array(8).fill(null), loop: null, slicer: false, pitch: 0,
         overview: poolBands(detail, 900), detail, anchor: { pos: firstBeat, time: now(), rate: eff() },
       });
       setLoopNodes();
@@ -102,7 +105,7 @@ function createDeck(out) {
       reanchor();
       st.rate = Math.max(1 - st.range, Math.min(1 + st.range, r));
       src().playbackRate = eff();
-      if (st.fx.kind === 'echo' && fxNode) fxNode.delayTime.rampTo(60 / deck.effBpm() * 0.75, 0.1);
+      st.fx.forEach((f, i) => { if (f.kind === 'echo' && fxNodes[i]) fxNodes[i].delayTime.rampTo(60 / deck.effBpm() * 0.75, 0.1); });
     },
     setRange(range) { st.range = range; deck.setRate(st.rate); },
     /** Jog : à l'arrêt on déplace la lecture, en lecture on pousse/freine un instant. */
@@ -150,16 +153,40 @@ function createDeck(out) {
     setVolume(v) { st.volume = v; fader.gain.rampTo(v, 0.03); },
     /** Gain d'entrée (trim) en dB : égalise un morceau trop fort ou trop faible avant l'EQ. */
     setGain(db) { st.gain = Math.max(-12, Math.min(12, db)); input.gain.rampTo(Tone.dbToGain(st.gain), 0.03); },
-    setFx(kind, amount = st.fx.amount) {
-      if (kind !== st.fx.kind) {
+    /** Emplacement `slot` (0-2) : choisit l'effet (null = aucun) et son dosage. */
+    setFx(slot, kind, amount = st.fx[slot].amount) {
+      if (kind !== st.fx[slot].kind) {
         filter.disconnect();
-        fxNode?.dispose();
-        fxNode = kind ? makeFx(kind, deck.effBpm()) : null;
-        if (fxNode) filter.chain(fxNode, fader); else filter.connect(fader);
+        fxNodes.forEach((n) => n?.disconnect());
+        fxNodes[slot]?.dispose();
+        fxNodes[slot] = kind ? makeFx(kind, deck.effBpm()) : null;
+        st.fx = st.fx.map((f, i) => (i === slot ? { ...f, kind } : f));
+        filter.chain(...activeFx(st.fx).map((i) => fxNodes[i]), fader);
       }
-      st.fx = { kind, amount };
-      if (fxNode) fxNode.wet.value = amount;
+      st.fx = st.fx.map((f, i) => (i === slot ? { kind, amount } : f));
+      if (fxNodes[slot]) fxNodes[slot].wet.value = amount;
     },
+    /** Slicer : boucle les 8 temps à partir d'ici ; les pads sautent à une tranche. */
+    setSlicer(on) {
+      if (!st.buffer || on === st.slicer) return;
+      st.slicer = on;
+      deck.setLoop(on ? 8 : null);
+    },
+    slice(k) {
+      if (!st.slicer || !st.loop) return;
+      deck.seek(st.loop.start + (k * (st.loop.end - st.loop.start)) / 8);
+      if (!st.playing) deck.play();
+    },
+    /** Pitch play : rejoue le repère 1 (ou le CUE) transposé de `semi` demi-tons, tempo inchangé (passe en key lock). */
+    pitchPlay(semi) {
+      if (!st.buffer) return;
+      if (!st.keyLock) deck.setKeyLock(true);
+      st.pitch = semi;
+      grain.detune = semi * 100;
+      deck.seek(st.hot[0] ?? st.cue);
+      if (!st.playing) deck.play();
+    },
+    resetPitch() { st.pitch = 0; grain.detune = 0; },
     /** Fin du morceau sans boucle : on s'arrête proprement. */
     tick() { if (st.playing && !st.loop && pos() >= st.duration - 0.02) { deck.pause(); st.anchor.pos = st.duration; } },
   };

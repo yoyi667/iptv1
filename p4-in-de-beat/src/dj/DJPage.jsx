@@ -12,7 +12,7 @@ import { getStyle } from '../music/styles.js';
 import { dj, level } from './djEngine.js';
 import { useDJ, act } from './djStore.js';
 import { PADS, playPad } from './pads.js';
-import { parseMidi, fmtTime } from './math.js';
+import { parseMidi, fmtTime, sliceAt } from './math.js';
 import { loadMidiMap, saveMidiMap, clearMidiMap, connectMidi } from './midi.js';
 import Deck from './Deck.jsx';
 import Waveform from './Waveform.jsx';
@@ -38,7 +38,9 @@ function continuous(target, value, raw) {
     vol: (k) => k.setVolume(value),
     low: (k) => k.setEq('low', -24 + value * 30), mid: (k) => k.setEq('mid', -24 + value * 30), high: (k) => k.setEq('high', -24 + value * 30),
     filter: (k) => k.setFilter(value * 2 - 1),
-    fxamt: (k) => k.setFx(k.st.fx.kind, value),
+    fxamt: (k) => k.setFx(0, k.st.fx[0].kind, value),
+    fxamt2: (k) => k.setFx(1, k.st.fx[1].kind, value),
+    fxamt3: (k) => k.setFx(2, k.st.fx[2].kind, value),
     jog: (k) => k.jog((raw >= 64 ? raw - 128 : raw) * 3),
   };
   if (!map[ctl]) return false;
@@ -95,6 +97,8 @@ export default function DJPage() {
         const was = k.st.playing;
         k.tick();
         if (was !== k.st.playing) useDJ.getState().refresh(id);
+        const pads = document.querySelector(`[data-pads="${id}"]`);
+        if (pads) pads.dataset.now = k.st.slicer ? sliceAt(k.pos(), k.st.loop) : -1; // tranche jouée, allumée en mode Slicer
         const el = document.querySelector(`[data-clock="${id}"]`);
         if (el && k.st.buffer) el.textContent = `${fmtTime(k.pos())} / −${fmtTime(Math.max(0, k.st.duration - k.pos()))}`;
       });

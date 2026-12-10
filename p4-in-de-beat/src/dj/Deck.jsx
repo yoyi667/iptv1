@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Play, Pause, Loader2, Eraser } from 'lucide-react';
 import { useDJ, act } from './djStore.js';
 import { FX } from './djEngine.js';
+import { PAD_MODES, PAD_LOOPS, PITCH_STEPS, loopLabel, pitchLabel } from './padModes.js';
 import Waveform from './Waveform.jsx';
 import { Jog, Knob } from './controls.jsx';
 
@@ -12,6 +13,35 @@ export default function Deck({ id, onFile }) {
   const d = useDJ((s) => s[id]);
   const loading = useDJ((s) => s.loading[id]);
   const [erase, setErase] = useState(false);
+  const [mode, setMode] = useState('cues');
+  /** Change le mode des pads : on quitte proprement le slicer (boucle) et le pitch play (hauteur). */
+  const pickMode = (m) => {
+    if (m === mode) return;
+    run((k) => { if (mode === 'slicer') k.setSlicer(false); if (mode === 'pitch') k.resetPitch(); if (m === 'slicer') k.setSlicer(true); });
+    setMode(m);
+    setErase(false);
+  };
+  const pad = (i) => {
+    const base = { key: i, type: 'button', 'data-midi': `${id}.hot${i + 1}`, disabled: !d.loaded };
+    if (mode === 'loops') {
+      const b = PAD_LOOPS[i];
+      return <button {...base} className="hotcue" aria-pressed={d.loop?.beats === b} aria-label={`Boucle de ${loopLabel(b)} temps`} onClick={() => run((k) => k.setLoop(d.loop?.beats === b ? null : b))}>{loopLabel(b)}</button>;
+    }
+    if (mode === 'slicer') return <button {...base} className="hotcue" aria-label={`Jouer la tranche ${i + 1}`} onClick={() => run((k) => { if (!k.st.slicer) k.setSlicer(true); k.slice(i); })}>{i + 1}</button>;
+    if (mode === 'pitch') {
+      const s = PITCH_STEPS[i];
+      return <button {...base} className="hotcue" aria-pressed={d.pitch === s && d.playing} aria-label={`Repère 1 à ${pitchLabel(s)} demi-tons`} onClick={() => run((k) => k.pitchPlay(s))}>{pitchLabel(s)}</button>;
+    }
+    const t = d.hot[i];
+    return (
+      <button
+        {...base} className={`hotcue ${t != null ? 'is-set' : ''}`}
+        aria-label={t == null ? `Poser le repère ${i + 1}` : erase ? `Effacer le repère ${i + 1}` : `Aller au repère ${i + 1}`}
+        onClick={(e) => run((k) => (erase || e.shiftKey ? k.clearHotCue(i) : k.hotCue(i)))}
+        onContextMenu={(e) => { e.preventDefault(); run((k) => k.clearHotCue(i)); }}
+      >{i + 1}</button>
+    );
+  };
   const [syncFail, setSyncFail] = useState(false);
   const run = (fn) => act(id, fn);
   const sync = () => act(id, (deck, other) => {
@@ -73,36 +103,33 @@ export default function Deck({ id, onFile }) {
         </button>
       </div>
 
-      <div className="deck__section">
-        <span className="deck__label">Repères</span>
-        <div className="hotcues">
-          {d.hot.map((t, i) => (
-            <button
-              key={i} type="button" className={`hotcue ${t != null ? 'is-set' : ''}`} data-midi={`${id}.hot${i + 1}`} disabled={!d.loaded}
-              aria-label={t == null ? `Poser le repère ${i + 1}` : erase ? `Effacer le repère ${i + 1}` : `Aller au repère ${i + 1}`}
-              onClick={(e) => run((k) => (erase || e.shiftKey ? k.clearHotCue(i) : k.hotCue(i)))}
-              onContextMenu={(e) => { e.preventDefault(); run((k) => k.clearHotCue(i)); }}
-            >{i + 1}</button>
-          ))}
-          <button type="button" className={`icon-btn ${erase ? 'is-on' : ''}`} aria-pressed={erase} onClick={() => setErase(!erase)} aria-label="Mode effacer les repères" title="Effacer un repère (ou clic droit / Maj + clic)"><Eraser size={15} aria-hidden="true" /></button>
+      <div className="deck__section deck__pads">
+        <div className="deck__padbar">
+          <div className="segmented segmented--sm" role="group" aria-label={`Mode des pads, platine ${id}`}>
+            {PAD_MODES.map((m) => <button key={m.id} type="button" aria-pressed={mode === m.id} title={m.hint} onClick={() => pickMode(m.id)}>{m.label}</button>)}
+          </div>
+          {mode === 'cues' && <button type="button" className={`icon-btn ${erase ? 'is-on' : ''}`} aria-pressed={erase} onClick={() => setErase(!erase)} aria-label="Mode effacer les repères" title="Effacer un repère (ou clic droit / Maj + clic)"><Eraser size={15} aria-hidden="true" /></button>}
         </div>
+        <div className={`pads8 pads8--${mode}`} data-pads={id}>{Array.from({ length: 8 }, (_, i) => pad(i))}</div>
+        <p className="deck__padhint">{PAD_MODES.find((m) => m.id === mode).hint}</p>
       </div>
 
-      <div className="deck__section">
-        <span className="deck__label">Boucle</span>
-        <div className="segmented segmented--sm" role="group" aria-label="Boucle en temps">
-          {[1, 2, 4, 8].map((b) => (
-            <button key={b} type="button" data-midi={`${id}.loop${b}`} aria-pressed={d.loop?.beats === b} disabled={!d.loaded} onClick={() => run((k) => k.setLoop(d.loop?.beats === b ? null : b))}>{b} temps</button>
+      <div className="deck__section deck__fx">
+        <span className="deck__label">Effets</span>
+        <div className="fxslots">
+          {d.fx.map((f, i) => (
+            <div key={i} className={`fxslot ${f.kind ? 'is-on' : ''}`}>
+              <label className="select select--sm">
+                <span className="sr-only">Effet {i + 1}, platine {id}</span>
+                <select value={f.kind ?? ''} onChange={(e) => run((k) => k.setFx(i, e.target.value || null))}>
+                  <option value="">Aucun</option>
+                  {FX.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                </select>
+              </label>
+              <Knob label={`FX ${i + 1}`} value={f.amount} min={0} max={1} def={0.5} midi={i ? `${id}.fxamt${i + 1}` : `${id}.fxamt`} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => run((k) => k.setFx(i, f.kind, v))} />
+            </div>
           ))}
         </div>
-      </div>
-
-      <div className="deck__section">
-        <span className="deck__label">Effet</span>
-        <div className="segmented segmented--sm" role="group" aria-label="Effet">
-          {FX.map((f) => <button key={f.id} type="button" aria-pressed={d.fx.kind === f.id} data-midi={`${id}.fx-${f.id}`} onClick={() => run((k) => k.setFx(d.fx.kind === f.id ? null : f.id))}>{f.label}</button>)}
-        </div>
-        <Knob label="Dosage" value={d.fx.amount} min={0} max={1} def={0.5} midi={`${id}.fxamt`} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => run((k) => k.setFx(d.fx.kind, v))} />
       </div>
     </section>
   );

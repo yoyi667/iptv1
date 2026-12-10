@@ -169,3 +169,33 @@
   .lib td.lib__c-load .chip + .chip { margin: 4px 0 0 auto; }
   .dj__legend-tip { display: none; }
 }
+
+/* ===== V5 S4b : pads à 4 modes, 3 effets en chaîne ===== */
+.deck__pads { flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+.deck__padbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
+.deck__padhint { margin: 0; font-size: var(--fs-xs); color: var(--text-faint); }
+.pads8 { --pad: var(--deck); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.pads8--loops { --pad: var(--accent-3); }
+.pads8--slicer { --pad: var(--accent-4); }
+.pads8--pitch { --pad: var(--accent-6); }
+.pads8 .hotcue { width: auto; height: 38px; transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+.pads8:not(.pads8--cues) .hotcue:not(:disabled) { color: var(--text-muted); border-color: color-mix(in oklab, var(--pad) 35%, var(--border)); }
+.pads8 .hotcue:hover:not(:disabled) { border-color: var(--pad); color: var(--text); }
+.pads8 .hotcue[aria-pressed="true"],
+.pads8--slicer[data-now="0"] > :nth-child(1), .pads8--slicer[data-now="1"] > :nth-child(2),
+.pads8--slicer[data-now="2"] > :nth-child(3), .pads8--slicer[data-now="3"] > :nth-child(4),
+.pads8--slicer[data-now="4"] > :nth-child(5), .pads8--slicer[data-now="5"] > :nth-child(6),
+.pads8--slicer[data-now="6"] > :nth-child(7), .pads8--slicer[data-now="7"] > :nth-child(8) {
+  background: color-mix(in oklab, var(--pad) 32%, var(--surface-2)); border-color: var(--pad); color: var(--text);
+}
+.pads8 .hotcue:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.deck__fx { align-items: flex-start; }
+.fxslots { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.fxslot { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; padding: var(--sp-1) var(--sp-2); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.fxslot.is-on { border-color: color-mix(in oklab, var(--deck) 55%, var(--border)); background: color-mix(in oklab, var(--deck) 6%, transparent); }
+.fxslot .select { flex: 1; min-width: 0; }
+.fxslot select { width: 100%; min-width: 0; }
+@media (max-width: 560px) {
+  .pads8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fxslots { grid-template-columns: 1fr; }
+}

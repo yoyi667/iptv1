@@ -30,8 +30,16 @@ export function alignPhase(pos, firstBeat, beatLen, targetPhase) {
 /** Boucle de `beats` temps qui démarre sur le temps juste avant `pos`. */
 export function makeLoop(pos, beats, bpm, firstBeat = 0) {
   const beatLen = 60 / bpm;
-  const start = firstBeat + Math.floor((pos - firstBeat) / beatLen + 1e-6) * beatLen;
+  const unit = Math.min(1, beats) * beatLen; // une boucle plus courte qu'un temps se cale sur sa propre grille
+  const start = firstBeat + Math.floor((pos - firstBeat) / unit + 1e-6) * unit;
   return { start: Math.max(0, start), end: Math.max(0, start) + beats * beatLen, beats };
+}
+
+/** Slicer : numéro (0-7) de la tranche jouée dans la boucle, -1 sans boucle. */
+export function sliceAt(pos, loop, slices = 8) {
+  if (!loop) return -1;
+  const k = Math.floor(((pos - loop.start) / (loop.end - loop.start)) * slices);
+  return Math.max(0, Math.min(slices - 1, k));
 }
 
 /** Crêtes de l'onde : `buckets` valeurs 0-1 (max absolu par tranche). */

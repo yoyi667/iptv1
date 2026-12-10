@@ -93,6 +93,10 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Bibliothèque en tableau (`dj/Library.jsx`, `dj/library.js`) : colonnes Titre / Style / BPM / Tonalité / Durée, recherche, tri, onglet Historique (50 derniers, gardé sur l'appareil).
 - [x] Vérif : vitest (132), e2e vert, `audio-check` 2 min, captures 1440 / 390.
 
-## Session 4b : jeu DJ (à faire)
-- [ ] 3 effets en chaîne par platine ; modes de pads (repères, boucles, slicer, pitch play, sampler) ; scratch au jog.
-- [ ] Pré-écoute casque (2e sortie si le navigateur le permet) ; isolement par bandes d'EQ (coupure graves / médiums / aigus) ; tonalité des fichiers.
+## Session 4b : jeu DJ
+- [x] Pads à 4 modes par platine (`dj/padModes.js`) : Repères, Boucles (¼ à 32 temps), Slicer (8 tranches, tranche jouée allumée), Pitch play (−3 à +4 demi-tons via key lock).
+- [x] 3 effets en chaîne par platine (Écho, Reverb, Filtre, Flanger, Phaser) avec dosage chacun.
+- [x] Vérif : vitest (137), e2e vert, `audio-check` 2 min, captures 1440 / 390.
+
+## Session 4c : plus tard
+- [ ] Scratch au jog ; pré-écoute casque (2e sortie si le navigateur le permet) ; coupure des bandes d'EQ ; tonalité des fichiers.

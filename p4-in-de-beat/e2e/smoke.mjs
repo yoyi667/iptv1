@@ -248,8 +248,25 @@ try {
   await page.click('.deck--B .sync-btn');
   const [ta, tb] = [await page.textContent('.deck--A .deck__bpm'), await page.textContent('.deck--B .deck__bpm')];
   check('DJ : SYNC', ta === tb, `${ta} / ${tb}`);
-  await page.click('.deck--A .segmented button:has-text("4 temps")');
-  check('DJ : boucle 4 temps', (await page.getAttribute('.deck--A .segmented button:has-text("4 temps")', 'aria-pressed')) === 'true');
+  await page.click('.deck--A [aria-label^="Mode des pads"] button:has-text("Boucles")');
+  await page.click('.deck--A .pads8 button[aria-label="Boucle de 4 temps"]');
+  check('DJ : boucle 4 temps (pads Boucles)', (await page.getAttribute('.deck--A .pads8 button[aria-label="Boucle de 4 temps"]', 'aria-pressed')) === 'true');
+  // --- V5 S4b ---
+  await page.click('.deck--A [aria-label^="Mode des pads"] button:has-text("Slicer")');
+  await page.click('.deck--A .pads8 button[aria-label="Jouer la tranche 3"]');
+  await page.waitForTimeout(200);
+  check('DJ S4b : slicer allume la tranche jouée', Number(await page.getAttribute('.deck--A .pads8', 'data-now')) >= 2);
+  await page.click('.deck--A [aria-label^="Mode des pads"] button:has-text("Pitch")');
+  await page.click('.deck--A .pads8 button[aria-label="Repère 1 à +2 demi-tons"]');
+  check('DJ S4b : pitch play +2', (await page.getAttribute('.deck--A .pads8 button[aria-label="Repère 1 à +2 demi-tons"]', 'aria-pressed')) === 'true');
+  check('DJ S4b : pitch play passe en key lock', (await page.getAttribute('.deck--A button:has-text("Key lock")', 'aria-pressed')) === 'true');
+  await page.click('.deck--A [aria-label^="Mode des pads"] button:has-text("Repères")');
+  await page.selectOption('.deck--A .fxslot:nth-child(1) select', 'echo');
+  await page.selectOption('.deck--A .fxslot:nth-child(2) select', 'phaser');
+  await page.selectOption('.deck--A .fxslot:nth-child(3) select', 'reverb');
+  check('DJ S4b : 3 effets en chaîne', (await page.$$('.deck--A .fxslot.is-on')).length === 3);
+  await page.selectOption('.deck--A .fxslot:nth-child(2) select', '');
+  check('DJ S4b : retirer l’effet du milieu', (await page.$$('.deck--A .fxslot.is-on')).length === 2);
   await page.click('.rec-mix');
   await page.waitForTimeout(1500);
   const [mix] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('.rec-mix')]);
