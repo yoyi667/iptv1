@@ -19,7 +19,7 @@ export default function BreakdownPage() {
     return LAYERS.map((l) => (l.keep ? only(p, l.keep) : p));
   }, [s]);
   useEffect(() => { engine.stop(); setActive(-1); }, [style]);
-  useEffect(() => () => engine.stop(), []);
+  useEffect(() => () => engine.release(), []);
   useEffect(() => engine.onState((playing) => { if (!playing) setActive(-1); }), []);
   if (!s) return <Navigate to="/decortiquer/drill" replace />;
 

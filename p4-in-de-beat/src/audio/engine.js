@@ -88,6 +88,14 @@ export function stop() {
   emitState();
 }
 
+/** Libère tout le son du studio en quittant la page (sinon ses centaines de sources tournent pour rien). */
+export function release() {
+  stop();
+  rig?.dispose();
+  rig = null;
+  mediaKey = '';
+}
+
 export const toggle = () => (isPlaying() ? stop() : play());
 export const onStep = (cb) => { stepListeners.add(cb); return () => stepListeners.delete(cb); };
 export const onState = (cb) => { stateListeners.add(cb); return () => stateListeners.delete(cb); };
@@ -104,12 +112,13 @@ export function meter(id) {
 export async function preview(trackId, pitch, dur = 0.35) {
   await startAudio();
   const t = Tone.now() + 0.01;
-  if (rig.previewDrums[trackId]) rig.previewDrums[trackId].hit(t, 1);
-  else rig.previewMelodic[trackId]?.play(pitch, dur, t, 0.8);
+  const v = rig.previewVoice(trackId);
+  if (rig.isDrum(trackId)) v?.hit(t, 1);
+  else v?.play(pitch, dur, t, 0.8);
 }
 
 /** Clavier : note tenue. */
-export async function noteOn(trackId, pitch, vel = 0.8) { await startAudio(); rig.previewMelodic[trackId]?.on(pitch, vel); }
+export async function noteOn(trackId, pitch, vel = 0.8) { await startAudio(); if (!rig.isDrum(trackId)) rig.previewVoice(trackId)?.on(pitch, vel); }
 export function noteOff(trackId, pitch) { rig?.previewMelodic[trackId]?.off(pitch); }
 
 /** « Avant / Après » : coupe (true) ou remet les effets d'une piste. */

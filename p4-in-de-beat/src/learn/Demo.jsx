@@ -6,7 +6,7 @@ import * as engine from '../audio/engine.js';
 export default function Demo({ demo }) {
   const projects = useMemo(() => demo.variants.map((v) => v.make()), [demo]);
   const [active, setActive] = useState(-1);
-  useEffect(() => () => engine.stop(), []);
+  useEffect(() => () => engine.release(), []);
   useEffect(() => engine.onState((playing) => { if (!playing) setActive(-1); }), []);
 
   const choose = async (i) => {

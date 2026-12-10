@@ -1,5 +1,6 @@
 /** Son de l'accueil : un beat qui se construit couche par couche au fil du scroll. */
 import * as Tone from 'tone';
+import { outputFor } from '../audio/output.js';
 
 const KICK = [0, 7, 10];
 const SNARE = [4, 12];
@@ -12,7 +13,7 @@ let layer = 0;
 let stepCb = () => {};
 
 function build() {
-  const out = new Tone.Limiter(-2).toDestination();
+  const out = new Tone.Gain(0.8).connect(outputFor().input); // sortie protégée (output.js)
   const verb = new Tone.Reverb({ decay: 3, wet: 0.35 }).connect(out);
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.045, octaves: 6, envelope: { decay: 0.42, sustain: 0 } }).connect(out);
   const snareF = new Tone.Filter(1800, 'highpass').connect(out);

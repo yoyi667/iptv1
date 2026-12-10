@@ -50,7 +50,7 @@ export default function Studio() {
       setBooting(false);
     })();
     const stopAutosave = startAutosave({ onSaved: (p) => set({ savedAt: p.updatedAt }) });
-    return () => { alive = false; stopAutosave(); engine.stop(); };
+    return () => { alive = false; stopAutosave(); engine.release(); };
   }, [set]);
 
   useEffect(() => { engine.sync(project); }, [project]);

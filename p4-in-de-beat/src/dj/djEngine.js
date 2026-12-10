@@ -1,5 +1,6 @@
 /** Moteur DJ : 2 platines (lecteur normal + lecteur « key lock »), EQ 3 bandes, filtre, effets, crossfader, VU, enregistrement. */
 import * as Tone from 'tone';
+import { outputFor } from '../audio/output.js';
 import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, peaks } from './math.js';
 
 export const FX = [
@@ -165,8 +166,7 @@ function createDeck(out) {
 let graph = null;
 export function dj() {
   if (graph) return graph;
-  const limiter = new Tone.Limiter(-1).toDestination();
-  const master = new Tone.Gain(0.9).connect(limiter);
+  const master = new Tone.Gain(0.9).connect(outputFor().input); // sortie protégée (output.js)
   const meter = new Tone.Meter({ normalRange: true, smoothing: 0.85 });
   master.connect(meter);
   const xfade = new Tone.CrossFade(0.5).connect(master);

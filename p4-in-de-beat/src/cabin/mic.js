@@ -1,5 +1,6 @@
 /** Micro partagé (prises de voix et tag) : ouverture, niveau, retour casque, enregistrement. */
 import * as Tone from 'tone';
+import { outputFor } from '../audio/output.js';
 
 let mic = null;
 let meter = null;
@@ -20,7 +21,7 @@ export async function openMic() {
   if (isMicOpen()) return mic;
   mic ??= new Tone.UserMedia();
   meter ??= new Tone.Meter({ normalRange: true, smoothing: 0.8 });
-  monitor ??= new Tone.Gain(0).toDestination();
+  monitor ??= new Tone.Gain(0).connect(outputFor().input);
   await mic.open();
   mic.connect(meter);
   mic.connect(monitor);

@@ -75,7 +75,7 @@ export default function DJPage() {
   const say = (text, kind = 'info') => setMsg({ text, kind, at: Date.now() });
 
   useEffect(() => {
-    studio.stop();
+    studio.release();
     db.listProjects().then(setBeats);
     loadMidiMap().then((m) => { midiMap.current = m; });
     const g = dj();

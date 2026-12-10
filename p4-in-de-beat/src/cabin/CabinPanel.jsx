@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Tone from 'tone';
+import { outputFor } from '../audio/output.js';
 import { Mic, MicOff, Circle, Square, Trash2, Upload, Play, Headphones, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { uid } from '../store/uid.js';
@@ -134,7 +135,7 @@ export default function CabinPanel() {
     await Tone.start();
     const buf = await tagBuffer();
     if (!buf) return;
-    const player = new Tone.Player(buf).toDestination();
+    const player = new Tone.Player(buf).connect(outputFor().input);
     player.volume.value = Tone.gainToDb(project.tag?.volume ?? 0.9);
     player.onstop = () => player.dispose();
     player.start();

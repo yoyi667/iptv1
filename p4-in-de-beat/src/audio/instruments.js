@@ -1,5 +1,6 @@
 /** Instruments 100 % synthèse + « rig » (pistes, mixage, VU) réutilisé en live et à l'export. */
 import * as Tone from 'tone';
+import { outputFor } from './output.js';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { DEFAULT_FX } from '../store/migrate.js';
 import { takeStart, voiceStartsAt } from './mediaMath.js';
@@ -149,7 +150,7 @@ export function createInstrument(kind) {
 
 /** Joueur autonome pour la page d'un instrument (sans projet). */
 export function createPlayer(kind) {
-  const limiter = new Tone.Limiter(-1).toDestination();
+  const limiter = new Tone.Gain(1).connect(outputFor().input); // vers la sortie protégée (output.js)
   const verb = new Tone.Freeverb({ roomSize: 0.7, dampening: 3500, wet: 0.18 }).connect(limiter);
   const clickSynth = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.01 }, volume: -14 }).connect(limiter);
   const click = monotonic(clickSynth, (t, high) => clickSynth.triggerAttackRelease(high ? 'C6' : 'G5', 0.03, t));
@@ -236,7 +237,8 @@ function createStrip(dest, buses) {
  */
 /** `bare` : sans le compresseur général (export des pistes séparées). */
 export function createRig({ preview = true, bare = false } = {}) {
-  const limiter = new Tone.Limiter(-1).toDestination();
+  const out = outputFor(); // sortie protégée : partagée en direct, à part pour un export
+  const limiter = new Tone.Gain(1).connect(out.input);
   const master = (bare ? new Tone.Gain(1) : new Tone.Compressor({ threshold: -16, ratio: 3, attack: 0.01, release: 0.2 })).connect(limiter);
   const masterMeter = new Tone.Meter({ normalRange: true, smoothing: 0.85 });
   master.connect(masterMeter);
@@ -247,19 +249,31 @@ export function createRig({ preview = true, bare = false } = {}) {
     delay: () => (delayBus ??= new Tone.FeedbackDelay({ delayTime: 0.3, feedback: 0.38, wet: 1 }).connect(master)),
   };
   const click = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.01 }, volume: -12 }).connect(master);
-  const base = [limiter, master, masterMeter, click];
+  const base = [limiter, master, masterMeter, click, { dispose: out.dispose }];
   const strips = {};
 
   const kit = drumKit(); base.push(...kit.nodes);
-  const pkit = preview ? drumKit() : null; if (pkit) base.push(...pkit.nodes);
   const drums = {}; const previewDrums = {};
   DRUM_IDS.forEach((id) => {
     strips[id] = createStrip(master, buses);
     drums[id] = kit[id];
-    [kit[id].out, pkit?.[id].out].flat().filter(Boolean).forEach((o) => o.connect(strips[id].input));
-    if (pkit) previewDrums[id] = pkit[id];
+    [kit[id].out].flat().forEach((o) => o.connect(strips[id].input));
   });
   const melodic = {}; const previewMelodic = {}; const kinds = {};
+  /** Voix d'aperçu (clic, clavier) créées au premier usage : sinon elles doublent le calcul pour rien. */
+  const previewVoice = (id) => {
+    if (!preview) return null;
+    if (DRUM_IDS.includes(id)) {
+      if (!previewDrums[id]) {
+        const pkit = drumKit(); base.push(...pkit.nodes);
+        DRUM_IDS.forEach((d) => { previewDrums[d] = pkit[d]; [pkit[d].out].flat().forEach((o) => o.connect(strips[d].input)); });
+      }
+      return previewDrums[id];
+    }
+    if (!kinds[id]) return null;
+    if (!previewMelodic[id]) { previewMelodic[id] = createInstrument(kinds[id]); previewMelodic[id].out.connect(strips[id].input); }
+    return previewMelodic[id];
+  };
   // Voix (mode cabine) : un lecteur sur sa propre tranche. Tag : joué une fois au début, sans effets.
   let voicePlayer = null;
   const tagGain = new Tone.Gain(0.9).connect(master);
@@ -268,7 +282,8 @@ export function createRig({ preview = true, bare = false } = {}) {
   let media = { voice: null, tag: null };
 
   const rig = {
-    drums, melodic, previewDrums, previewMelodic, strips, masterMeter, click,
+    drums, melodic, previewDrums, previewMelodic, previewVoice, strips, masterMeter, click,
+    isDrum: (id) => DRUM_IDS.includes(id),
     /** Crée / remplace / retire les pistes mélodiques pour suivre le projet. */
     ensure(project) {
       const ids = new Set(project.tracks.map((t) => t.id));
@@ -283,7 +298,7 @@ export function createRig({ preview = true, bare = false } = {}) {
         strips[t.id] ??= createStrip(master, buses);
         melodic[t.id] = createInstrument(t.instrument);
         melodic[t.id].out.connect(strips[t.id].input);
-        if (preview) { previewMelodic[t.id] = createInstrument(t.instrument); previewMelodic[t.id].out.connect(strips[t.id].input); }
+        delete previewMelodic[t.id];
         kinds[t.id] = t.instrument;
       });
       if (project.voice && !strips.voice) {
