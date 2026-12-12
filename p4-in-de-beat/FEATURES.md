@@ -5,9 +5,9 @@ Pas de capture BandLab ni rekordbox : non listés.
 ## Organisation d'écran commune (studio)
 - ✓ Barre du haut : transport + écran « LCD » (position, tempo, mesure, tonalité, charge)
 - ✓ Vue Arrangement : pistes en lignes, temps de gauche à droite, règle des mesures + tête de lecture
-- ✓ En-têtes de pistes à gauche (nom, couleur, M, S, volume) ; ✗ armer REC
+- ✓ En-têtes de pistes à gauche (nom, couleur, M, S, volume), armer R (S5a)
 - ✓ Régions colorées par piste sur la ligne de temps (mini-notes dedans)
-- ✓ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, numéro de piste) ; ✗ pan rond
+- ✓ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, numéro de piste), pan rond (S5a)
 - ✓ Panneau gauche : navigateur (sons, instruments, effets, projets) ; ✗ favoris
 - ✓ Panneau Info / aide rapide en bas qui explique l'élément survolé (S5)
 - ✓ Leçons guidées : outil concerné allumé, étapes cochées, 4 niveaux avec test (quiz + exercice, 80 %) ; leçons en fichiers JSON (S7)
@@ -29,8 +29,8 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Aide « ? »
 - ✓ Ajouter une piste (+)
 - ✓ Muet / solo / volume par piste
-- ✗ Armer l'enregistrement et écoute directe par piste
-- ✗ Icône d'instrument par piste
+- ✓ Armer l'enregistrement (R) et écoute directe (retour casque de la cabine) (S5a)
+- ✓ Icône d'instrument par piste (S5a)
 - ✓ Sections nommées (Intro, Couplet, Refrain) — en blocs globaux, pas par piste
 
 ## FL Studio
@@ -62,7 +62,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Signature rythmique : 4/4, 3/4, 6/8 au choix sur l'écran (S3c)
 - ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; boucle de région = allonger un bloc, la boucle reprend (S3f)
 - ✓ Tranche de piste avec effets et envois
-- ✗ Pistes numérotées et colorées avec M / S / R et pan rond
+- ✓ Pistes numérotées et colorées avec M / S / R et pan rond (S5a)
 - ✓ Menu Aimantation, zoom horizontal et vertical (S3)
 - ✓ Outils sélection / crayon (S3)
 

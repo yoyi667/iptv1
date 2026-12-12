@@ -4,6 +4,8 @@ import { useProject } from '../store/projectStore.js';
 import * as engine from '../audio/engine.js';
 import { useUI, trackColor } from './uiStore.js';
 import FxPanel from './FxPanel.jsx';
+import TrackIcon from './TrackIcon.jsx';
+import { Knob, panText } from '../ui/Knob.jsx';
 
 /** Un effet est-il allumé sur la piste ? */
 const hasFx = (fx) => !!fx && (fx.filter.on || fx.eq.low || fx.eq.mid || fx.eq.high || fx.drive > 0 || fx.comp || fx.reverb > 0 || fx.delay > 0 || fx.sidechain);
@@ -23,7 +25,7 @@ const Scale = () => (
 export default function MixerPanel() {
   const project = useProject((s) => s.project);
   const { applyLive, apply } = useProject();
-  const { advanced, fxTrack, set } = useUI();
+  const { fxTrack, armed, set } = useUI();
   const vuRefs = useRef({});
   const rows = [...project.drums, ...project.tracks, ...(project.voice?.takes.length ? [project.voice] : [])];
 
@@ -45,7 +47,7 @@ export default function MixerPanel() {
         <HelpButton title="Table de mixage">
           <p>Chaque ligne règle le <b>volume</b> d’un son. Le VU-mètre montre son niveau en direct.</p>
           <p><b>M</b> (muet) coupe la piste. <b>S</b> (solo) n’écoute qu’elle : pratique pour entendre un détail.</p>
-          {advanced && <p><b>Pan</b> place le son à gauche ou à droite du casque.</p>}
+          <p>Le bouton rond <b>Pan</b> place le son à gauche ou à droite du casque (double-clic = centre). <b>R</b> arme la piste pour enregistrer au clavier.</p>
           <p><b>FX</b> ouvre les effets de la piste (filtre, reverb, écho…), avec « Avant / Après » pour comparer.</p>
           <p>Les chiffres sont en <b>dB</b> (décibels) : 0 dB = volume plein, −6 dB = moitié moins fort.</p>
           <p>Le VU « Total » ne doit pas rester tout en haut (rose) : baisse un peu les pistes trop fortes.</p>
@@ -55,14 +57,13 @@ export default function MixerPanel() {
         <div className="mixer__strips">
           {rows.map((t, i) => (
             <div key={t.id} className={`strip ${t.mute ? 'is-muted' : ''} ${fxTrack === t.id ? 'is-fx' : ''}`} style={{ '--track': trackColor(t) }}>
-              <span className="strip__num" aria-hidden="true">{i + 1}</span>
+              <span className="strip__num" aria-hidden="true"><TrackIcon track={t} drum={!t.instrument && t.id !== 'voice'} size={12} />{i + 1}</span>
               <button type="button" className={`ms ms--fx ${hasFx(t.fx) ? 'has-fx' : ''}`} aria-expanded={fxTrack === t.id} aria-controls={`fx-${t.id}`} aria-label={`Effets ${t.name}`} title="Effets" onClick={() => set({ fxTrack: fxTrack === t.id ? null : t.id })}><SlidersHorizontal size={13} aria-hidden="true" /></button>
-              {advanced && (
-                <input type="range" className="strip__pan" min={-1} max={1} step={0.05} value={t.pan} aria-label={`Panoramique ${t.name}`} title="Gauche ← → Droite" onChange={(e) => applyLive(`pan-${t.id}`, 'setMixer', t.id, { pan: Number(e.target.value) })} />
-              )}
+              <Knob small hideLabel label={`Panoramique ${t.name}`} value={t.pan ?? 0} min={-1} max={1} def={0} center={0} format={panText} onChange={(v) => applyLive(`pan-${t.id}`, 'setMixer', t.id, { pan: Math.round(v * 20) / 20 })} />
               <div className="strip__ms">
                 <button type="button" className="ms ms--mute" aria-pressed={t.mute} aria-label={`Muet ${t.name}`} onClick={() => apply('setMixer', t.id, { mute: !t.mute })}>M</button>
                 <button type="button" className="ms ms--solo" aria-pressed={t.solo} aria-label={`Solo ${t.name}`} onClick={() => apply('setMixer', t.id, { solo: !t.solo })}>S</button>
+                {t.instrument && <button type="button" className="ms ms--rec" aria-pressed={armed === t.id} aria-label={`Armer ${t.name} pour enregistrer`} title="R : enregistre le clavier dans cette piste pendant la lecture" onClick={() => set(armed === t.id ? { armed: null } : { armed: t.id, editor: 'notes', selectedTrack: t.id })}>R</button>}
               </div>
               <div className="strip__fader">
                 <Scale />

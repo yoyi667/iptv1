@@ -192,6 +192,23 @@ try {
   check('Effets : flanger à 50 %', (await page.textContent('.fx__slider:has-text("Flanger") output')).includes('50'));
   await page.click('.fx .segmented button:has-text("Avant")');
   check('Avant / Après', (await page.getAttribute('.fx .segmented button:has-text("Avant")', 'aria-pressed')) === 'true');
+  // V5 S5a : pan rond, bouton R et enregistrement en jouant
+  const panK = page.locator('.strip .knob__dial[aria-label="Panoramique Synthé"]');
+  await panK.focus();
+  for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowLeft');
+  const panTxt = await panK.getAttribute('aria-valuetext');
+  check('S5a : pan rond vers la gauche', panTxt.startsWith('G'), panTxt);
+  await panK.dblclick();
+  check('S5a : double-clic = pan au centre', (await panK.getAttribute('aria-valuetext')) === 'Centre');
+  await page.click('.arrange__head [aria-label="Armer Synthé pour enregistrer"]');
+  check('S5a : piste armée (REC)', await page.isVisible('.keys__rec'));
+  const r0 = await count();
+  await page.click('.play-btn');
+  await page.waitForTimeout(500);
+  for (const key of ['KeyG', 'KeyH', 'KeyJ']) { await page.keyboard.down(key); await page.waitForTimeout(260); await page.keyboard.up(key); await page.waitForTimeout(120); }
+  await page.click('.play-btn');
+  check('S5a : notes jouées enregistrées dans la piste', (await count()) >= r0 + 3, `${r0} → ${await count()}`);
+  await page.click('.arrange__head [aria-label="Armer Synthé pour enregistrer"]');
   await page.click('.idea-btn');
   await page.click('#idea-pop >> text=Des accords');
   check('Idée : accords proposés', /→/.test(await page.textContent('.idea-pop__result')));

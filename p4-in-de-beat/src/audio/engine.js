@@ -103,6 +103,18 @@ export function release() {
 }
 
 export const toggle = () => (isPlaying() ? stop() : play());
+
+/** Position entendue à cet instant, en pas (avec décimales) dans la boucle : sert à enregistrer en jouant. */
+export function loopPos() {
+  if (!isPlaying() || !project) return null;
+  const tr = Tone.getTransport();
+  const loop = loopSteps(project);
+  const at = tr.getTicksAtTime(Tone.immediate()) / (tr.PPQ / 4);
+  if (at < 0) return null;
+  const raw = at % songSteps(project.song, loop);
+  const whole = Math.floor(raw);
+  return { step: sectionAt(project.song, whole, loop).step + (raw - whole), loop };
+}
 export const onStep = (cb) => { stepListeners.add(cb); return () => stepListeners.delete(cb); };
 export const onState = (cb) => { stateListeners.add(cb); return () => stateListeners.delete(cb); };
 

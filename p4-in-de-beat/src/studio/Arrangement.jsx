@@ -6,6 +6,8 @@ import { barSteps } from '../music/meter.js';
 import { usePlayPos } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import Timeline from './Timeline.jsx';
+import TrackIcon from './TrackIcon.jsx';
+import { Knob, panText } from '../ui/Knob.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
 
 const BARS_PER_BLOCK = 4;
@@ -60,13 +62,14 @@ function Playhead({ total }) {
 export default function Arrangement() {
   const project = useProject((s) => s.project);
   const { apply, applyLive } = useProject();
-  const { editor, selectedTrack, drumsOpen, selSection, set } = useUI();
+  const { editor, selectedTrack, drumsOpen, selSection, armed, set } = useUI();
   const rulerRef = useRef(null);
   const song = project.song?.mode === 'song';
   const sections = song ? project.song.sections : [null];
   const bars = song ? songBars(project.song) : BARS_PER_BLOCK;
   const voice = project.voice?.takes.length ? project.voice : null;
 
+  const arm = (row) => set(armed === row.id ? { armed: null } : { armed: row.id, editor: 'notes', selectedTrack: row.id, dock: 'editor' });
   const pick = (row) => set(row.drum ? { editor: 'drums', dock: 'editor' } : row.id === 'voice' ? { cabin: true } : { editor: 'notes', selectedTrack: row.id, dock: 'editor' });
   const plays = (sec, row) => (row.group ? row.drums.some((d) => playsIn(sec, d.id, 'drums')) : playsIn(sec, row.id, partOf(row.track, row.drum)));
   /** Mode Morceau : un clic allume / éteint la piste dans ce bloc. */
@@ -91,10 +94,10 @@ export default function Arrangement() {
   };
 
   const rows = [
-    { id: 'drums', name: 'Batterie', group: true, drum: true, color: 'var(--accent)', drums: project.drums, track: project.drums[0] },
-    ...(drumsOpen ? project.drums.map((d) => ({ id: d.id, name: d.name, drum: true, track: d, color: trackColor(d), drums: [d] })) : []),
-    ...project.tracks.map((t) => ({ id: t.id, name: t.name, track: t, color: trackColor(t), notes: t.notes })),
-    ...(voice ? [{ id: 'voice', name: 'Voix', track: voice, color: trackColor(voice), notes: [] }] : []),
+    { id: 'drums', name: 'Batterie', group: true, drum: true, color: 'var(--accent)', drums: project.drums, track: project.drums[0], num: `1-${project.drums.length}` },
+    ...(drumsOpen ? project.drums.map((d, i) => ({ id: d.id, name: d.name, drum: true, track: d, color: trackColor(d), drums: [d], num: i + 1 })) : []),
+    ...project.tracks.map((t, i) => ({ id: t.id, name: t.name, track: t, color: trackColor(t), notes: t.notes, num: project.drums.length + i + 1, armable: true })),
+    ...(voice ? [{ id: 'voice', name: 'Voix', track: voice, color: trackColor(voice), notes: [], num: project.drums.length + project.tracks.length + 1 }] : []),
   ];
   const isSelected = (row) => (row.drum ? editor === 'drums' : editor === 'notes' && row.id === selectedTrack);
 
@@ -143,7 +146,8 @@ export default function Arrangement() {
                   <button type="button" className="arrange__fold" aria-expanded={drumsOpen} aria-label={drumsOpen ? 'Replier la batterie' : 'Déplier la batterie en 6 sons'} onClick={() => set({ drumsOpen: !drumsOpen })}>
                     <ChevronRight size={14} aria-hidden="true" />
                   </button>
-                ) : <span className="arrange__dot" aria-hidden="true" />}
+                ) : <TrackIcon track={row.track} drum={row.drum} />}
+                <span className="arrange__num" aria-hidden="true">{row.num}</span>
                 <button type="button" className="arrange__name" aria-pressed={isSelected(row)} onClick={() => pick(row)} title={row.group ? 'Ouvrir la boîte à rythmes' : `Ouvrir ${row.name} dans l’éditeur`}>
                   {row.name}{row.group && <small> · {project.drums.length} sons</small>}
                 </button>
@@ -151,6 +155,8 @@ export default function Arrangement() {
                   <>
                     <button type="button" className="ms ms--mute" aria-pressed={row.track.mute} aria-label={`Muet ${row.name}`} onClick={() => apply('setMixer', row.id, { mute: !row.track.mute })}>M</button>
                     <button type="button" className="ms ms--solo" aria-pressed={row.track.solo} aria-label={`Solo ${row.name}`} onClick={() => apply('setMixer', row.id, { solo: !row.track.solo })}>S</button>
+                    {row.armable && <button type="button" className="ms ms--rec" aria-pressed={armed === row.id} aria-label={`Armer ${row.name} pour enregistrer`} title="R : enregistre le clavier dans cette piste pendant la lecture" onClick={() => arm(row)}>R</button>}
+                    <Knob small hideLabel label={`Panoramique ${row.name}`} value={row.track.pan ?? 0} min={-1} max={1} def={0} center={0} format={panText} onChange={(v) => applyLive(`pan-${row.id}`, 'setMixer', row.id, { pan: Math.round(v * 20) / 20 })} />
                     <input type="range" className="arrange__vol" min={0} max={1} step={0.01} value={row.track.volume} aria-label={`Volume ${row.name}`} title="Volume" onChange={(e) => applyLive(`vol-${row.id}`, 'setMixer', row.id, { volume: Number(e.target.value) })} />
                   </>
                 )}
