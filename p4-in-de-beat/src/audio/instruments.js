@@ -1,4 +1,5 @@
 /** Instruments 100 % synthèse + « rig » (pistes, mixage, VU) réutilisé en live et à l'export. */
+import { masterVolOf, shiftPitch } from '../music/master.js';
 import * as Tone from 'tone';
 import { outputFor } from './output.js';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
@@ -389,6 +390,7 @@ export function createRig({ preview = true, bare = false } = {}) {
     /** Volume, pan, muet/solo, effets. `bypass` : ids en mode « Avant ». */
     applyMix(project, bypass = new Set()) {
       rig.ensure(project);
+      limiter.gain.rampTo(masterVolOf(project), 0.05);
       const ok = audibleIds(project);
       [...project.drums, ...project.tracks, ...(project.voice ? [project.voice] : [])].forEach((t) => {
         const st = strips[t.id]; if (!st) return;
@@ -440,9 +442,9 @@ export function playStep(rig, project, step, time, { metronome = false, section 
   });
   (idx.notes.get(step) ?? []).forEach(({ id, part, ev }) => {
     if (!playsIn(section, id, part) || (only && !only.has(id))) return;
-    rig.melodic[id]?.play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo);
+    rig.melodic[id]?.play(shiftPitch(ev.pitch, project), ev.lengthSteps * sixteenth, time, ev.velocity, shiftPitch(ev.slideTo, project));
   });
-  if (!only || only.has('voice')) (idx.voc.get(step) ?? []).forEach((ev) => rig.strips.voice?.vocode(ev.pitch, ev.lengthSteps * sixteenth, time));
+  if (!only || only.has('voice')) (idx.voc.get(step) ?? []).forEach((ev) => rig.strips.voice?.vocode(shiftPitch(ev.pitch, project), ev.lengthSteps * sixteenth, time));
   const per = meter.bar / 4; // pas entre deux points d'automation (16 points sur 4 mesures)
   if (step % per === 0) project.tracks.forEach((t) => t.auto && rig.strips[t.id]?.automate(t.auto, step, time, sixteenth * per, meter.bar * 4));
   const click = metronome && clickAt(step, meter);

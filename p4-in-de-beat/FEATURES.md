@@ -38,9 +38,9 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Mode PAT / SONG (Boucle / Morceau)
 - ✓ Tempo à décimales (S3)
 - ✓ Compteur de position (mesure:temps:pas) en grand (S2)
-- ✓ Moniteur de charge (S2) ; ✗ mémoire
+- ✓ Moniteur de charge (S2) et mémoire (S5c, Chrome / Edge)
 - ✓ Barre d'indice (texte d'aide de l'élément survolé) (S5)
-- ✗ Volume général et hauteur générale (boutons ronds)
+- ✓ Volume général et hauteur générale (boutons ronds) (S5c)
 - ✓ Décompte avant enregistrement
 - ✓ Aimantation réglable (1 pas, 1/2 temps, temps, mesure) (S3)
 - ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris

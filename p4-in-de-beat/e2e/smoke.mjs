@@ -203,6 +203,19 @@ try {
   check('Effets : flanger à 50 %', (await page.textContent('.fx__slider:has-text("Flanger") output')).includes('50'));
   await page.click('.fx .segmented button:has-text("Avant")');
   check('Avant / Après', (await page.getAttribute('.fx .segmented button:has-text("Avant")', 'aria-pressed')) === 'true');
+  // V5 S5c : volume général et hauteur générale
+  const hK = page.locator('.master .knob__dial[aria-label="Hauteur"]');
+  await hK.focus();
+  for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowUp');
+  const hTxt = await hK.getAttribute('aria-valuetext');
+  check('S5c : hauteur générale montée', hTxt.startsWith('+'), hTxt);
+  await hK.dblclick();
+  check('S5c : double-clic = hauteur d’origine', (await hK.getAttribute('aria-valuetext')) === '0 demi-ton');
+  const vK = page.locator('.master .knob__dial[aria-label="Volume"]');
+  await vK.focus();
+  await page.keyboard.press('ArrowDown');
+  check('S5c : volume général baissé', (await vK.getAttribute('aria-valuetext')).startsWith('−'), await vK.getAttribute('aria-valuetext'));
+  await vK.dblclick();
   // V5 S5a : pan rond, bouton R et enregistrement en jouant
   const panK = page.locator('.strip .knob__dial[aria-label="Panoramique Synthé"]');
   await panK.focus();

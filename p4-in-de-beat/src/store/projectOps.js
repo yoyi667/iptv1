@@ -4,6 +4,7 @@ import { DEFAULT_FX } from './migrate.js';
 import { getInstrument } from '../music/catalog.js';
 import { newSection, MAX_SECTIONS, lenOf, fromOf } from '../music/song.js';
 import { AUTO_POINTS, autoStart } from '../music/automation.js';
+import { masterVolOf, transposeOf } from '../music/master.js';
 import { METERS, barSteps, loopSteps, remapStart } from '../music/meter.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -204,3 +205,9 @@ export function removeTake(p, id) {
 }
 export const setTakeOffset = (p, id, ms) => (p.voice ? touch(p, { voice: { ...p.voice, takes: p.voice.takes.map((t) => (t.id === id ? { ...t, offset: clamp(Math.round(ms), -300, 300) } : t)) } }) : p);
 export const setTag = (p, patch) => touch(p, { tag: { on: false, volume: 0.9, ...p.tag, ...patch } });
+
+/** Volume général et hauteur générale (voir music/master.js). */
+export const setMaster = (p, patch) => touch(p, {
+  ...('masterVol' in patch ? { masterVol: Math.round(masterVolOf({ masterVol: patch.masterVol }) * 100) / 100 } : {}),
+  ...('transpose' in patch ? { transpose: transposeOf({ transpose: patch.transpose }) } : {}),
+});

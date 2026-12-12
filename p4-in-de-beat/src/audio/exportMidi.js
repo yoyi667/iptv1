@@ -1,4 +1,5 @@
 /** Export MIDI : les notes et la batterie du projet, à ouvrir dans n'importe quel logiciel de musique. */
+import { shiftPitch } from '../music/master.js';
 import { Midi } from '@tonejs/midi';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { songSteps, sectionAt, partOf, playsIn } from '../music/song.js';
@@ -58,7 +59,7 @@ export function buildMidi(project) {
       const at = sectionAt(project.song, raw, loop);
       (byStep.get(at.step) ?? []).forEach((ev) => {
         if (!playsIn(at.section, t.id, part)) return;
-        track.addNote({ midi: ev.pitch, ticks: raw * STEP, durationTicks: ev.lengthSteps * STEP, velocity: ev.velocity });
+        track.addNote({ midi: shiftPitch(ev.pitch, project), ticks: raw * STEP, durationTicks: ev.lengthSteps * STEP, velocity: ev.velocity });
       });
     }
   });

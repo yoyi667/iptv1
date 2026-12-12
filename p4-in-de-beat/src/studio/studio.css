@@ -273,6 +273,8 @@ input { caret-color: var(--accent-2); }
 .lcd__select option { background: var(--bg); color: var(--text); }
 .lcd__cell--load { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 6px; max-width: 120px; }
 .lcd__cell--load .lcd__label { flex-basis: 100%; }
+.lcd__mem { flex-basis: 100%; font: 500 10px var(--f-mono); color: var(--text-faint); }
+.master { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-1); }
 .lcd__meter { width: 44px; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
 .lcd__meter i { display: block; height: 100%; width: var(--load); background: var(--success); transition: width var(--dur) var(--ease-out); }
 .lcd__cell--load.is-mid .lcd__meter i { background: var(--warning); }

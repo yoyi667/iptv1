@@ -14,6 +14,8 @@ import HelpButton from '../onboarding/HelpButton.jsx';
 import ProjectsMenu from './ProjectsMenu.jsx';
 import IdeaButton from './IdeaButton.jsx';
 import Lcd from './Lcd.jsx';
+import { Knob } from '../ui/Knob.jsx';
+import { masterVolOf, transposeOf, masterVolText, transposeText, MASTER_MAX } from '../music/master.js';
 
 export default function TransportBar() {
   const project = useProject((s) => s.project);
@@ -144,10 +146,15 @@ export default function TransportBar() {
             <Repeat size={16} aria-hidden="true" /> <span className="toggle__label">Boucle</span>
           </button>
           <Lcd />
+          <div className="master" role="group" aria-label="Réglages généraux">
+            <Knob small label="Volume" value={masterVolOf(project)} min={0} max={MASTER_MAX} def={1} center={1} format={masterVolText} onChange={(v) => applyLive('master-vol', 'setMaster', { masterVol: v })} />
+            <Knob small label="Hauteur" value={transposeOf(project)} min={-12} max={12} def={0} center={0} step={1} format={transposeText} onChange={(v) => applyLive('master-tr', 'setMaster', { transpose: v })} />
+          </div>
           <IdeaButton />
           <HelpButton title="Lecture et tempo">
             <p><b>Lecture</b> (ou la barre Espace) lance ton beat. Il tourne en boucle sur 4 mesures.</p>
             <p><b>BPM</b> = la vitesse : le nombre de temps par minute. Drill ≈ 142, RnB ≈ 75.</p>
+            <p>Les boutons ronds <b>Volume</b> et <b>Hauteur</b> règlent tout le morceau : le volume général, et la hauteur de toutes les notes (en demi-tons, sauf la batterie). Double-clic = remise à zéro.</p>
             <p><b>Métronome</b> : un clic sur chaque temps pour sentir la pulsation.</p>
             {advanced && <p><b>Swing</b> : décale une double-croche sur deux pour un groove plus « balancé ».</p>}
           </HelpButton>

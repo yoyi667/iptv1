@@ -6,19 +6,23 @@ import { METERS, meterOf, position } from '../music/meter.js';
 import { usePlayStep, usePlayPos } from './hooks.js';
 
 /** Charge estimée : part des images en retard (> 25 ms) sur la dernière seconde. */
+/** Mémoire utilisée par la page en Mo (Chrome et Edge seulement, sinon null). */
+const memMB = () => (performance.memory?.usedJSHeapSize ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null);
+
 function useLoad() {
   const [load, setLoad] = useState(0);
+  const [mem, setMem] = useState(memMB);
   useEffect(() => {
     let raf; let last = performance.now(); let frames = 0; let slow = 0; let since = last;
     const tick = (now) => {
       frames++; if (now - last > 25) slow++; last = now;
-      if (now - since >= 1000) { setLoad(Math.round((slow / Math.max(1, frames)) * 100)); frames = 0; slow = 0; since = now; }
+      if (now - since >= 1000) { setLoad(Math.round((slow / Math.max(1, frames)) * 100)); setMem(memMB()); frames = 0; slow = 0; since = now; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
-  return load;
+  return { load, mem };
 }
 
 const pad = (n, w) => String(n).padStart(w, '0');
@@ -43,7 +47,7 @@ export default function Lcd() {
   const { applyLive, apply } = useProject();
   const step = usePlayStep();
   const raw = usePlayPos();
-  const load = useLoad();
+  const { load, mem } = useLoad();
   const tap = useTap((bpm) => applyLive('bpm', 'setBpm', bpm));
   const song = project.song?.mode === 'song';
   const s = Math.max(0, step);
@@ -79,10 +83,11 @@ export default function Lcd() {
         <span className="lcd__label">Tonalité</span>
         <span className="lcd__value">{key}</span>
       </div>
-      <div className={`lcd__cell lcd__cell--load is-${loadLevel}`} title="Charge estimée de l’ordinateur. Si elle reste haute, le son peut grésiller : ferme d’autres onglets.">
+      <div className={`lcd__cell lcd__cell--load is-${loadLevel}`} title="Charge estimée de l’ordinateur (et mémoire utilisée). Si elle reste haute, le son peut grésiller : ferme d’autres onglets.">
         <span className="lcd__label">Charge</span>
         <span className="lcd__meter" aria-hidden="true"><i style={{ '--load': `${Math.min(100, load)}%` }} /></span>
         <span className="lcd__value lcd__value--small">{load} %</span>
+        {mem != null && <span className="lcd__mem" title="Mémoire utilisée par P4">Mém. {mem} Mo</span>}
       </div>
     </div>
   );
