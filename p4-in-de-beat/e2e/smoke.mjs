@@ -282,6 +282,35 @@ try {
   await page.click('[aria-label="Solo Piano"]');
   await page.waitForTimeout(600);
   check('Muet / solo : exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
+
+  // --- V5 S10 : leçons du niveau Intermédiaire ---
+  await page.goto(`${URL}/apprendre/pont-entrees`);
+  await page.click('text=Faire l’exercice dans le studio');
+  await page.waitForSelector('.lesson-steps');
+  await page.waitForTimeout(900);
+  check('Pont : le menu « + Bloc » est allumé', (await page.locator('[aria-label="Ajouter un bloc"].is-guide').count()) === 1);
+  await page.selectOption('[aria-label="Ajouter un bloc"]', 'pont');
+  await page.waitForTimeout(900);
+  check('Pont : étape 1 cochée, puis les parties d’un bloc allumées', (await page.locator('.lesson-steps li.is-ok').count()) === 1 && (await page.locator('.block__parts.is-guide').count()) === 1);
+  await page.click('.block__parts >> nth=0 >> button >> nth=0');
+  await page.waitForTimeout(600);
+  check('Pont : exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
+  await page.goto(`${URL}/apprendre/automation`);
+  await page.click('text=Faire l’exercice dans le studio');
+  await page.waitForSelector('.lesson-banner'); // une seule étape : pas de liste
+  await page.waitForTimeout(900);
+  check('Automation : le bouton Mélodie est allumé (outil caché)', (await page.locator('[data-tool="notes"].is-guide').count()) === 1);
+  await page.click('[data-tool="notes"]');
+  await page.waitForTimeout(900);
+  check('Automation : puis le bouton Filtre', (await page.locator('[aria-label="Automation du filtre"].is-guide').count()) === 1);
+  await page.click('[aria-label="Automation du filtre"]');
+  await page.focus('[role="slider"][aria-label^="Automation Filtre"]');
+  for (let i = 0; i < 8; i += 1) await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(700);
+  check('Automation : courbe dessinée au clavier, exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
+  await page.goto(`${URL}/apprendre/tonalite`);
+  await page.waitForSelector('.lesson__body');
+  check('Leçon tonalité : lien vers Frère Jacques', (await page.locator('a[href="/apprendre/entrainement/frere-jacques"]').count()) === 1);
   await page.goto(`${URL}/decortiquer/drill`);
   await page.click('.layer__play >> nth=0');
   await page.waitForTimeout(600);

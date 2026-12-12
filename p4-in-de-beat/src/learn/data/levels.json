@@ -119,6 +119,7 @@
        "text": "Kick sur les cases 1 et 9 seulement.",
        "tool": [
         ".drum__steps",
+        "[data-tool=\"drums\"]",
         "[data-tool=\"editor\"]"
        ],
        "check": [
@@ -136,6 +137,7 @@
        "text": "Snare sur les cases 5 et 13 seulement.",
        "tool": [
         ".drum__steps",
+        "[data-tool=\"drums\"]",
         "[data-tool=\"editor\"]"
        ],
        "check": [
@@ -156,13 +158,21 @@
   {
    "id": "intermediaire",
    "title": "Intermédiaire",
-   "text": "Les rythmes drill et reggaeton, les progressions, la mélodie et la 808 qui glisse.",
+   "text": "Drill, reggaeton et groove, la tonalité, les progressions, la basse sur les accords, la mélodie et la 808 qui glisse, puis le pont, l’automation, un master fort et propre, l’EQ et les transitions DJ.",
    "lessons": [
     "batterie-drill",
     "batterie-reggaeton",
+    "groove",
+    "tonalite",
     "progressions",
+    "basse-accords",
     "melodie",
-    "808-slide"
+    "808-slide",
+    "pont-entrees",
+    "automation",
+    "mastering-fort",
+    "dj-eq",
+    "dj-transitions"
    ],
    "test": {
     "questions": [
@@ -205,6 +215,36 @@
       ],
       "answer": 0,
       "why": "La note glisse vers la suivante, le son typique de la drill."
+     },
+     {
+      "question": "Le charley sur les contretemps, ce sont les cases…",
+      "options": [
+       "1, 5, 9 et 13",
+       "3, 7, 11 et 15",
+       "Toutes les cases"
+      ],
+      "answer": 1,
+      "why": "Le contretemps, c’est le « et » entre deux temps : cases 3, 7, 11 et 15."
+     },
+     {
+      "question": "Sous un accord de La mineur, la basse joue plutôt…",
+      "options": [
+       "La",
+       "Si",
+       "Fa#"
+      ],
+      "answer": 0,
+      "why": "La basse joue la fondamentale, la note qui donne son nom à l’accord."
+     },
+     {
+      "question": "En DJ, tu fais entrer le morceau B. Tu coupes d’abord…",
+      "options": [
+       "Ses aigus",
+       "Ses graves",
+       "Son tempo"
+      ],
+      "answer": 1,
+      "why": "Deux basses ensemble = boue : on coupe les graves de B, puis on les échange avec A."
      }
     ],
     "exercise": {
@@ -225,6 +265,7 @@
        "text": "Dans le Synthé, écris au moins 4 notes dans la gamme.",
        "tool": [
         ".grid__lane",
+        "[data-tool=\"notes\"]",
         "[data-tool=\"editor\"]"
        ],
        "check": [
@@ -240,6 +281,7 @@
        "text": "Dans la Basse 808, fais glisser au moins une note (Slide 808).",
        "tool": [
         "[data-tool=\"slide\"]",
+        "[data-tool=\"notes\"]",
         "[data-tool=\"editor\"]"
        ],
        "check": [
@@ -320,6 +362,7 @@
        "text": "Choisis « 7e » ou « 9e » et pose un accord dans le Piano.",
        "tool": [
         ".chord",
+        "[data-tool=\"notes\"]",
         "[data-tool=\"editor\"]"
        ],
        "check": [

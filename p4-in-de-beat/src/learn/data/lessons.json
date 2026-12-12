@@ -156,6 +156,7 @@
         "text": "Pose le kick sur les 4 temps : cases 1, 5, 9 et 13. Rien d’autre sur la ligne Kick.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -217,6 +218,90 @@
           "t": "song",
           "sections": 5,
           "refrains": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "pont-entrees",
+     "title": "Le pont et les entrées",
+     "minutes": 4,
+     "body": [
+      "Tu connais intro, couplet et refrain. Le [[pont|pont]] arrive tard, souvent avant le dernier refrain : plus calme ou différent, il rend le refrain final plus fort.",
+      "Les pros font **entrer** les instruments petit à petit : l’intro sans batterie, le couplet sans mélodie, puis tout dans le refrain.",
+      "Dans le studio, mode **Morceau** : « + Bloc » ajoute un bloc. Sur chaque bloc, les boutons Batterie, Basse et Mélodie allument ou éteignent ces parties."
+     ],
+     "demo": {
+      "text": "Le morceau sans pont, puis avec un pont avant le dernier refrain.",
+      "variants": [
+       {
+        "label": "Sans pont",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "songMode"
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Avec pont",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "songMode"
+          ],
+          [
+           "section",
+           "pont",
+           5
+          ],
+          [
+           "section",
+           "refrain",
+           6
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rnb",
+      "prepare": [
+       [
+        "songMode"
+       ]
+      ],
+      "text": "Ajoute un pont, puis fais entrer une partie au bon moment.",
+      "steps": [
+       {
+        "text": "En mode Morceau, ajoute un bloc Pont avec « + Bloc ».",
+        "tool": [
+         "[aria-label=\"Ajouter un bloc\"]"
+        ],
+        "check": [
+         {
+          "t": "song",
+          "has": [
+           "pont"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Sur un bloc, allume ou éteins une partie (Batterie, Basse ou Mélodie).",
+        "tool": [
+         ".block__parts"
+        ],
+        "check": [
+         {
+          "t": "song",
+          "edited": true
          }
         ]
        }
@@ -300,6 +385,7 @@
         "text": "Pose un kick sur la case 1.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -316,6 +402,7 @@
         "text": "Mets la snare sur les temps 2 et 4 (cases 5 et 13 seulement).",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -409,6 +496,7 @@
         "text": "Mets la snare sur la case 9 seulement.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -425,6 +513,7 @@
         "text": "Pose au moins 4 coups de charley.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -439,6 +528,7 @@
         "text": "Fais une rafale : clic droit sur une case du charley.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -523,6 +613,7 @@
         "text": "Kick sur les cases 1, 5, 9 et 13.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -542,6 +633,7 @@
         "text": "Snare sur les cases 4, 7, 12 et 15.",
         "tool": [
          ".drum__steps",
+         "[data-tool=\"drums\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -554,6 +646,150 @@
            11,
            14
           ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "groove",
+     "title": "Le groove : contretemps et notes fantômes",
+     "minutes": 4,
+     "body": [
+      "Un rythme qui « groove » ne tape pas tout sur les temps. Le [[charley|charley]] peut jouer sur les [[contretemps|contretemps]] : entre les temps, sur le « et » (1 **et** 2 **et**…).",
+      "Dans la boîte à rythmes, ce sont les cases **3, 7, 11 et 15**. Le kick et la snare gardent les temps, le charley leur répond.",
+      "Ajoute une [[fantome|note fantôme]] : une snare en plus, juste avant ou après la grosse (case 8 ou 15 par exemple). Le beat se met à rebondir."
+     ],
+     "demo": {
+      "text": "Le même beat avec un charley droit, puis en contretemps avec une note fantôme.",
+      "variants": [
+       {
+        "label": "Charley droit",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "kick",
+            "snare",
+            "hat",
+            "bass"
+           ]
+          ],
+          [
+           "setDrum",
+           "hat",
+           [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+           ]
+          ],
+          [
+           "setDrum",
+           "snare",
+           [
+            4,
+            12
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Groove",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "kick",
+            "snare",
+            "hat",
+            "bass"
+           ]
+          ],
+          [
+           "setDrum",
+           "hat",
+           [
+            2,
+            6,
+            10,
+            14
+           ]
+          ],
+          [
+           "setDrum",
+           "snare",
+           [
+            4,
+            7,
+            12
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearDrums",
+        [
+         "hat",
+         "snare"
+        ]
+       ]
+      ],
+      "text": "Mets le charley sur les contretemps, puis ajoute une note fantôme de snare.",
+      "steps": [
+       {
+        "text": "Charley (Hat) sur les contretemps : cases 3, 7, 11 et 15.",
+        "tool": [
+         ".drum__steps",
+         "[data-tool=\"drums\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "drum",
+          "id": "hat",
+          "has": [
+           2,
+           6,
+           10,
+           14
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Snare sur les cases 5 et 13, plus une note fantôme : une case de plus (8 ou 15 par exemple).",
+        "tool": [
+         ".drum__steps",
+         "[data-tool=\"drums\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "drum",
+          "id": "snare",
+          "has": [
+           4,
+           12
+          ],
+          "min": 3
          }
         ]
        }
@@ -797,6 +1033,7 @@
         "text": "Dans le Piano, pose 5 notes différentes.",
         "tool": [
          ".grid__lane",
+         "[data-tool=\"notes\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -811,7 +1048,9 @@
        {
         "text": "Range-les pour qu’elles montent : chacune plus aiguë que la précédente, une après l’autre.",
         "tool": [
-         ".grid__lane"
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
         ],
         "check": [
          {
@@ -880,6 +1119,7 @@
         "text": "Dans le Synthé, dessine au moins 4 notes, toutes sur des lignes éclairées (garde l’aimant allumé).",
         "tool": [
          ".grid__lane",
+         "[data-tool=\"notes\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -933,7 +1173,11 @@
       "steps": [
        {
         "text": "Change la couleur de la gamme (menu « Gamme » au-dessus de la grille de notes).",
-        "tool": "[aria-label=\"Couleur de la gamme\"]",
+        "tool": [
+         "[aria-label=\"Couleur de la gamme\"]",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
         "check": [
          {
           "t": "scaleChanged"
@@ -941,6 +1185,82 @@
         ]
        }
       ]
+     }
+    },
+    {
+     "id": "tonalite",
+     "title": "Changer de tonalité",
+     "minutes": 3,
+     "body": [
+      "La [[tonalite|tonalité]], c’est ta [[gamme|gamme]] **et** sa note de départ : La mineur, Do mineur, Sol majeur… Les notes changent, mais l’ambiance (majeur ou mineur) reste.",
+      "Pourquoi changer ? Pour que la voix soit à l’aise : trop haut, elle force ; trop bas, elle s’éteint.",
+      "Dans le studio : grille de notes, menu **Note de départ de la gamme**. Les notes déjà posées ne bougent pas : écris les suivantes dans la nouvelle gamme."
+     ],
+     "demo": {
+      "text": "Le même beat en La mineur, puis en Do mineur : même ambiance, un peu plus haut.",
+      "variants": [
+       {
+        "label": "La mineur",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Do mineur",
+        "recipe": {
+         "style": "rapfr",
+         "scale": {
+          "root": "C",
+          "mode": "minor"
+         }
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ]
+      ],
+      "text": "Change la note de départ de la gamme, puis écris dans la nouvelle gamme.",
+      "steps": [
+       {
+        "text": "Dans la grille de notes, change la note de départ de la gamme (Do au lieu de La, par exemple).",
+        "tool": [
+         "[aria-label=\"Note de départ de la gamme\"]",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "scaleChanged",
+          "part": "root"
+         }
+        ]
+       },
+       {
+        "text": "Dans le Synthé, écris au moins 4 notes dans la nouvelle gamme.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 4,
+          "inScale": true
+         }
+        ]
+       }
+      ]
+     },
+     "practice": {
+      "piece": "frere-jacques"
      }
     }
    ]
@@ -1006,7 +1326,11 @@
       "steps": [
        {
         "text": "Dans le Piano, place au moins 3 accords (Accord en 1 clic, sur 3 mesures différentes).",
-        "tool": ".chord",
+        "tool": [
+         ".chord",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
         "check": [
          {
           "t": "chords",
@@ -1103,7 +1427,11 @@
       "steps": [
        {
         "text": "Choisis « 7e » ou « 9e » et pose au moins un accord dans le Piano.",
-        "tool": ".chord",
+        "tool": [
+         ".chord",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
         "check": [
          {
           "t": "chords",
@@ -1195,7 +1523,11 @@
       "steps": [
        {
         "text": "Dans le Piano, pose 4 accords : un au début de chaque mesure (Mesure 1, 2, 3, 4).",
-        "tool": ".bars",
+        "tool": [
+         ".bars",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
         "check": [
          {
           "t": "chords",
@@ -1269,6 +1601,7 @@
         "text": "Dans la Basse 808, pose au moins 4 notes.",
         "tool": [
          ".grid__lane",
+         "[data-tool=\"notes\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -1282,7 +1615,9 @@
        {
         "text": "Mets-en une sur la case 1, avec le premier kick.",
         "tool": [
-         ".grid__lane"
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
         ],
         "check": [
          {
@@ -1298,7 +1633,9 @@
        {
         "text": "Toutes sur des lignes éclairées (dans la gamme).",
         "tool": [
-         ".grid__lane"
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
         ],
         "check": [
          {
@@ -1454,6 +1791,7 @@
         "text": "Dans le Synthé, pose de 4 à 8 notes sur des lignes éclairées.",
         "tool": [
          ".grid__lane",
+         "[data-tool=\"notes\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -1469,7 +1807,9 @@
        {
         "text": "Fais finir ta mélodie sur la tonique : un La, la ligne la plus éclairée.",
         "tool": [
-         ".grid__lane"
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
         ],
         "check": [
          {
@@ -1532,6 +1872,7 @@
         "text": "Dans le Synthé, écris au moins 6 notes une par une (pas deux en même temps), dans la gamme, sur au moins 2 mesures.",
         "tool": [
          ".grid__lane",
+         "[data-tool=\"notes\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -1621,6 +1962,7 @@
         "text": "Dans la Basse 808, active « Slide 808 » et fais glisser au moins une note.",
         "tool": [
          "[data-tool=\"slide\"]",
+         "[data-tool=\"notes\"]",
          "[data-tool=\"editor\"]"
         ],
         "check": [
@@ -1633,6 +1975,119 @@
      },
      "practice": {
       "piece": "basse-drill"
+     }
+    },
+    {
+     "id": "basse-accords",
+     "title": "La basse suit les accords",
+     "minutes": 4,
+     "body": [
+      "Chaque [[accord|accord]] a une [[fondamentale|fondamentale]] : la note qui lui donne son nom, souvent la plus grave. Sous un accord de La mineur, la basse joue **La**.",
+      "Quand la basse change de note **en même temps** que l’accord, le beat paraît solide. Sinon, ça sonne flou.",
+      "Dans le studio : piste **Basse 808**. Avec les **notes fantômes** de la grille, tu vois en transparence les accords du Piano : pose ta basse sur leur note la plus grave, au même moment."
+     ],
+     "demo": {
+      "text": "Une basse bloquée sur La, puis une basse qui suit les accords du piano.",
+      "variants": [
+       {
+        "label": "Basse bloquée",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "pianoChords"
+          ],
+          [
+           "only",
+           [
+            "piano",
+            "bass",
+            "kick",
+            "snare"
+           ]
+          ],
+          [
+           "notes",
+           "bass",
+           [
+            [
+             33,
+             0,
+             16
+            ],
+            [
+             33,
+             16,
+             16
+            ],
+            [
+             33,
+             32,
+             16
+            ],
+            [
+             33,
+             48,
+             16
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Basse qui suit",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "pianoChords"
+          ],
+          [
+           "only",
+           [
+            "piano",
+            "bass",
+            "kick",
+            "snare"
+           ]
+          ],
+          [
+           "bassFromChords"
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "pianoChords"
+       ],
+       [
+        "clearTrack",
+        "bass"
+       ]
+      ],
+      "text": "Pose ta basse sur la note grave des accords du Piano.",
+      "steps": [
+       {
+        "text": "Dans la Basse 808, sous au moins 2 accords du Piano, pose leur note la plus grave, au même moment.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "bassFollows",
+          "min": 2
+         }
+        ]
+       }
+      ]
      }
     }
    ]
@@ -2090,6 +2545,80 @@
        }
       ]
      }
+    },
+    {
+     "id": "automation",
+     "title": "L’automation : faire bouger le son",
+     "minutes": 4,
+     "body": [
+      "Un son qui ne bouge jamais fatigue l’oreille. L’[[automation|automation]], c’est une courbe que tu dessines : le volume ou le [[filtre|filtre]] change tout seul pendant la lecture.",
+      "Le classique : un filtre fermé qui **s’ouvre** petit à petit. Le son part étouffé puis devient clair : parfait pour une intro ou une montée avant le refrain.",
+      "Dans le studio : sous la grille de notes, choisis **Filtre** (ou **Vol.**), puis glisse pour dessiner. Bas = étouffé, haut = clair."
+     ],
+     "demo": {
+      "text": "Le piano sans automation, puis avec un filtre qui s’ouvre sur 4 mesures.",
+      "variants": [
+       {
+        "label": "Sans automation",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "only",
+           [
+            "piano",
+            "kick",
+            "snare"
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Filtre qui s’ouvre",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "only",
+           [
+            "piano",
+            "kick",
+            "snare"
+           ]
+          ],
+          [
+           "ramp",
+           "piano",
+           "filter",
+           0,
+           1
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rnb",
+      "text": "Dessine une courbe de filtre qui monte.",
+      "steps": [
+       {
+        "text": "Sous la grille de notes, choisis « Filtre » et dessine une courbe qui monte.",
+        "tool": [
+         "[aria-label=\"Automation du filtre\"]",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "auto",
+          "param": "filter"
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -2260,6 +2789,87 @@
       ],
       "answer": 1,
       "why": "Le rouge, c’est trop fort : on baisse ce qui dépasse, le mix respire et l’export sonne propre."
+     }
+    },
+    {
+     "id": "mastering-fort",
+     "title": "Le mastering : fort mais propre",
+     "minutes": 3,
+     "body": [
+      "Au [[mastering|mastering]], on veut un son **fort**, comme les sons que tu écoutes, mais **propre**. Le secret : garder de la marge avant le [[master|master]].",
+      "Règle simple : ton mix ne touche pas le rouge. Le [[limiteur|limiteur]] garde le plafond ; s’il travaille trop, les coups (kick, snare) s’écrasent et le beat perd sa force.",
+      "Compare toujours : écoute un son que tu aimes, puis le tien, au même volume. Teste aussi au téléphone et au casque."
+     ],
+     "demo": {
+      "text": "Un mix avec de la marge, puis le même poussé à fond : les coups s’écrasent.",
+      "variants": [
+       {
+        "label": "Avec marge",
+        "recipe": {
+         "style": "drill"
+        }
+       },
+       {
+        "label": "Poussé à fond",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "mix",
+           "piano",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "synth",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "bass",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "kick",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "snare",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "hat",
+           {
+            "volume": 1
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "quiz": {
+      "question": "Avant le mastering, ton mix doit…",
+      "options": [
+       "Toucher le rouge le plus souvent possible",
+       "Garder un peu de marge, sans rouge",
+       "Être le plus bas possible"
+      ],
+      "answer": 1,
+      "why": "Avec de la marge, le limiteur monte le son proprement. Dans le rouge, tout s’écrase."
      }
     },
     {
@@ -2491,6 +3101,180 @@
       ],
       "answer": 1,
       "why": "À gauche = platine A, à droite = platine B, au centre = les deux."
+     }
+    },
+    {
+     "id": "dj-eq",
+     "title": "L’EQ en DJ : échanger les graves",
+     "minutes": 3,
+     "body": [
+      "Sur chaque platine, l’[[eq|EQ]] a 3 boutons : **Graves**, **Médiums**, **Aigus**. En DJ, c’est l’outil le plus utilisé.",
+      "Deux kicks et deux basses en même temps, c’est de la boue. Alors on fait entrer le morceau B **sans ses graves**, puis on échange : on coupe les graves de A et on remet ceux de B.",
+      "Dans les platines : tourne Graves de B tout à gauche, monte B, puis échange les graves au début d’une [[phrase|phrase]]."
+     ],
+     "demo": {
+      "text": "Le beat complet, puis sans ses graves : c’est ainsi qu’on fait entrer un morceau.",
+      "variants": [
+       {
+        "label": "Complet",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Graves coupés",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "fx",
+           "bass",
+           {
+            "eq": {
+             "low": -24,
+             "mid": 0,
+             "high": 0
+            }
+           }
+          ],
+          [
+           "fx",
+           "kick",
+           {
+            "eq": {
+             "low": -24,
+             "mid": 0,
+             "high": 0
+            }
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "to": "/dj",
+      "label": "Ouvrir les platines"
+     },
+     "quiz": {
+      "question": "Tu fais entrer le morceau B. Que fais-tu d’abord avec ses graves ?",
+      "options": [
+       "Je les monte à fond",
+       "Je les coupe, puis je les échange avec A",
+       "Je n’y touche pas"
+      ],
+      "answer": 1,
+      "why": "Deux basses ensemble = boue. On coupe les graves de B, puis on échange avec A au bon moment."
+     }
+    },
+    {
+     "id": "dj-transitions",
+     "title": "Les transitions : fondu, coupe, filtre",
+     "minutes": 3,
+     "body": [
+      "Une [[transition|transition]], c’est le passage d’un morceau à l’autre. Trois façons simples.",
+      "**Le fondu** : le [[crossfader|crossfader]] glisse doucement de A vers B sur 8 ou 16 temps. **La coupe** : au début d’une phrase, tu passes d’un coup à B ; parfait en rap.",
+      "**Le filtre** : tu tournes le Filtre de A, le son s’étouffe, puis B arrive clair. Toujours au début d’une [[phrase|phrase]] : ça tombe juste."
+     ],
+     "demo": {
+      "text": "Le son ouvert, puis filtré : c’est ce qu’on entend quand on ferme le filtre pour quitter un morceau.",
+      "variants": [
+       {
+        "label": "Ouvert",
+        "recipe": {
+         "style": "reggaeton"
+        }
+       },
+       {
+        "label": "Filtre fermé",
+        "recipe": {
+         "style": "reggaeton",
+         "ops": [
+          [
+           "fx",
+           "piano",
+           {
+            "filter": {
+             "on": true,
+             "type": "lowpass",
+             "freq": 400
+            }
+           }
+          ],
+          [
+           "fx",
+           "synth",
+           {
+            "filter": {
+             "on": true,
+             "type": "lowpass",
+             "freq": 400
+            }
+           }
+          ],
+          [
+           "fx",
+           "bass",
+           {
+            "filter": {
+             "on": true,
+             "type": "lowpass",
+             "freq": 400
+            }
+           }
+          ],
+          [
+           "fx",
+           "kick",
+           {
+            "filter": {
+             "on": true,
+             "type": "lowpass",
+             "freq": 400
+            }
+           }
+          ],
+          [
+           "fx",
+           "snare",
+           {
+            "filter": {
+             "on": true,
+             "type": "lowpass",
+             "freq": 400
+            }
+           }
+          ],
+          [
+           "fx",
+           "hat",
+           {
+            "filter": {
+             "on": true,
+             "type": "lowpass",
+             "freq": 400
+            }
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "to": "/dj",
+      "label": "Ouvrir les platines"
+     },
+     "quiz": {
+      "question": "Pour une coupe nette, quand passes-tu sur B ?",
+      "options": [
+       "N’importe quand",
+       "Au début d’une phrase",
+       "Au milieu d’une mesure"
+      ],
+      "answer": 1,
+      "why": "Au début d’une phrase (8 ou 16 temps), le changement tombe juste et sonne voulu."
      }
     },
     {

@@ -57,7 +57,8 @@ describe('leçons', () => {
 
 // --- V5 S7 : leçons en données + 4 niveaux avec test ---
 import { LEVELS, getExerciseSource } from './lessons.js';
-import { RULES, OPS, testScore, levelOpen, stepStates, PASS } from './engine.js';
+import { RULES, OPS, testScore, levelOpen, stepStates, PASS, chordStarts } from './engine.js';
+import { setDrum } from './demos.js';
 import lessonsData from './data/lessons.json';
 import levelsData from './data/levels.json';
 import { scaleNotes } from '../music/theory.js';
@@ -105,7 +106,7 @@ describe('S7 : moteur de leçons en données', () => {
     });
   });
   it('note du test : 80 % pour passer, niveaux ouverts un par un', () => {
-    const qs = LEVELS[1].test.questions; // 4 questions + l'exercice
+    const qs = LEVELS[0].test.questions.slice(0, 4); // 4 questions + l'exercice
     const right = qs.map((q) => q.answer);
     expect(testScore(qs, right, true)).toEqual({ good: 5, total: 5, pct: 100, passed: true });
     const deb = LEVELS[0].test.questions; // Débutant : 7 questions + l'exercice
@@ -165,5 +166,67 @@ describe('S9 : leçons du niveau Débutant', () => {
     const withPractice = LESSONS.filter((l) => l.practice);
     expect(withPractice.length).toBeGreaterThanOrEqual(8);
     withPractice.forEach((l) => (l.practice.piece ? expect(getPiece(l.practice.piece), l.id).toBeTruthy() : expect(l.practice.to).toBe('/dj')));
+  });
+});
+
+describe('S10 : leçons du niveau Intermédiaire', () => {
+  const withNotes = (p, track, list) => ({ ...p, tracks: p.tracks.map((t) => (t.id === track ? { ...t, notes: list.map(([pitch, start, length = 2], i) => ({ id: `n${i}`, pitch, start, length, velocity: 0.8, slide: false })) } : t)) });
+  const ex = (id) => { const l = getLesson(id); const p = exerciseProject(l); return { l, p }; };
+
+  it('13 leçons Intermédiaire et 7 questions', () => {
+    const mid = LEVELS[1].lessons.map((l) => l.id);
+    expect(mid).toHaveLength(13);
+    ['groove', 'tonalite', 'basse-accords', 'pont-entrees', 'automation', 'mastering-fort', 'dj-eq', 'dj-transitions'].forEach((id) => expect(mid).toContain(id));
+    expect(LEVELS[1].test.questions).toHaveLength(7);
+  });
+  it('groove : charley sur les contretemps + note fantôme de snare', () => {
+    const { l, p } = ex('groove');
+    const hat = setDrum(p, 'hat', [2, 6, 10, 14]);
+    expect(stepStates(hat, l.exercise.steps, p)).toEqual([true, false]);
+    expect(l.exercise.check(setDrum(hat, 'snare', [4, 12, 7]), p)).toBe(true);
+    expect(l.exercise.check(setDrum(hat, 'snare', [4, 12]), p)).toBe(false); // pas de note fantôme
+    expect(l.exercise.check(setDrum(setDrum(p, 'hat', [0, 4, 8, 12]), 'snare', [4, 12, 7]), p)).toBe(false); // charley sur les temps
+  });
+  it('tonalité : changer la note de départ, puis écrire dans la nouvelle gamme', () => {
+    const { l, p } = ex('tonalite');
+    const doMin = ops.setScale(p, 'C', 'minor');
+    expect(stepStates(doMin, l.exercise.steps, p)).toEqual([true, false]);
+    expect(stepStates(ops.setScale(p, 'A', 'major'), l.exercise.steps, p)[0]).toBe(false); // seule la couleur change
+    expect(l.exercise.check(withNotes(doMin, 'synth', [[60, 0], [63, 4], [67, 8], [70, 12]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(doMin, 'synth', [[60, 0], [64, 4], [67, 8], [70, 12]]), p)).toBe(false); // Mi hors Do mineur
+  });
+  it('basse sur les accords : la note grave de 2 accords', () => {
+    const { l, p } = ex('basse-accords');
+    const piano = p.tracks.find((t) => t.id === 'piano');
+    const low = (s) => Math.min(...piano.notes.filter((n) => n.start === s).map((n) => n.pitch));
+    const [a, b] = chordStarts(piano);
+    expect(l.exercise.check(withNotes(p, 'bass', [[low(a) - 24, a], [low(b) - 12, b]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'bass', [[low(a) - 23, a], [low(b) - 11, b]]), p)).toBe(false); // pas la bonne note
+    expect(l.exercise.check(withNotes(p, 'bass', [[low(a) - 24, a]]), p)).toBe(false); // un seul accord
+  });
+  it('pont et entrées : ajouter un Pont, puis changer une partie d’un bloc', () => {
+    const { l, p } = ex('pont-entrees');
+    const pont = ops.addSection(p, 'pont');
+    expect(stepStates(pont, l.exercise.steps, p)).toEqual([true, false]);
+    expect(l.exercise.check(ops.toggleSectionPart(pont, pont.song.sections[0].id, 'drums'), p)).toBe(true);
+    expect(stepStates(ops.toggleSectionPart(p, p.song.sections[0].id, 'drums'), l.exercise.steps, p)).toEqual([false, true]);
+  });
+  it('automation : une vraie courbe de filtre, pas une ligne plate', () => {
+    const { l, p } = ex('automation');
+    expect(l.exercise.check(ops.setAuto(p, 'piano', 'filter', Array.from({ length: 16 }, (_, i) => i / 15)), p)).toBe(true);
+    expect(l.exercise.check(ops.setAuto(p, 'piano', 'filter', Array(16).fill(0.5)), p)).toBe(false);
+  });
+  it('guide : un outil caché derrière Batterie / Mélodie allume d’abord ce bouton', () => {
+    const NOTES = ['.grid__lane', '.chord', '.bars', '[data-tool="slide"]', '[aria-label="Note de départ de la gamme"]', '[aria-label="Couleur de la gamme"]', '[aria-label="Automation du filtre"]'];
+    const tools = [];
+    const walk = (ex) => ex?.steps.forEach((st) => tools.push([st.tool ?? []].flat()));
+    lessonsData.modules.forEach((m) => m.lessons.forEach((l) => walk(l.exercise)));
+    levelsData.levels.forEach((lv) => walk(lv.test.exercise));
+    tools.filter((t) => t.some((x) => NOTES.includes(x))).forEach((t) => expect(t.slice(-2), t[0]).toEqual(['[data-tool="notes"]', '[data-tool="editor"]']));
+    tools.filter((t) => t.includes('.drum__steps')).forEach((t) => expect(t.slice(-2)).toEqual(['[data-tool="drums"]', '[data-tool="editor"]']));
+  });
+  it('démo « basse sur les accords » : la basse suit vraiment le piano', () => {
+    const p = getLesson('basse-accords').demo.variants[1].make();
+    expect(RULES.bassFollows(p, { min: 2 })).toBe(true);
   });
 });

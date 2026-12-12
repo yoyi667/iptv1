@@ -5,6 +5,6 @@
 - Fait S3/S3b (édition) : outils piano roll, aimantation, zoom, fantômes, vélocité, inspecteur, tap tempo, `Splitter.jsx` ; blocs par piste (Morceau), automation Volume/Filtre (`AutoLane.jsx`), Flanger + Phaser.
 - Fait S4/S4b (DJ) : ondes 3 bandes, tonalité + gain, bibliothèque tableau + historique (`dj/Library.jsx`), pads 4 modes (`dj/padModes.js`), 3 effets en chaîne.
 - Fait S5/S6 : barre Info au survol (`help/`, fiches `info.json`) ; instruments en grand (`instruments/BigPiano.jsx`, `keyboard.js` : 2-7 octaves, Do/C, pads 4×4, paysage).
-- Fait S7-S9 : leçons + 4 niveaux en JSON (`learn/data/`, moteur `learn/engine.js`) ; Débutant = 13 leçons ; entraînement piano `/apprendre/entrainement` (`train/`).
-- Reste : S10-S12 leçons Intermédiaire, Avancé, Expert. Plus tard : S4c (scratch, casque, coupure EQ), S3c (3/4, clips déplaçables, vocoder).
+- Fait S7-S10 : leçons + 4 niveaux en JSON (`learn/data/`, moteur `learn/engine.js`) ; Débutant et Intermédiaire = 13 leçons chacun ; entraînement piano `/apprendre/entrainement` (`train/`).
+- Reste : S11-S12 leçons Avancé, Expert. Plus tard : S4c (scratch, casque, coupure EQ), S3c (3/4, clips déplaçables, vocoder).
 - Repères : dossier `p4-in-de-beat/`, tokens `src/styles/tokens.css`, état zustand (`store/projectOps.js`, UI `studio/uiStore.js`), sauvegarde idb-keyval ; audio : Tone.js, rig `audio/instruments.js`, moteur `audio/engine.js`, platines `dj/djEngine.js`.

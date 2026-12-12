@@ -5,9 +5,15 @@
  * - un exercice = des étapes { text, tool?, check: [règles] }, cochées une à une.
  */
 import { isInScale, ROOTS } from '../music/theory.js';
+import { SECTION_TYPES, newSection } from '../music/song.js';
+import { AUTO_POINTS } from '../music/automation.js';
+import { setAuto } from '../store/projectOps.js';
 import { only, drumsOnly, starter, setDrum, clearDrums, setNotes, fx, mix, pianoChords, pianoRoots, styleChords, MELODY_AM, MELODY_WRONG } from './demos.js';
 
 const MELODIES = { MELODY_AM, MELODY_WRONG };
+const pc = (x) => ((x % 12) + 12) % 12;
+/** Note la plus grave de chaque accord d'une piste : Map(case → note). */
+const chordLows = (t) => { const starts = chordStarts(t); const low = new Map(); t.notes.forEach((n) => { if (starts.includes(n.start) && (!low.has(n.start) || low.get(n.start).pitch > n.pitch)) low.set(n.start, n); }); return low; };
 const mapBass = (p, fn) => ({ ...p, tracks: p.tracks.map((t) => (t.instrument === 'bass' ? { ...t, notes: t.notes.map(fn) } : t)) });
 
 /** Opérations des recettes (démo) et des préparations (exercice). */
@@ -25,6 +31,10 @@ export const OPS = {
   mix: (p, id, patch) => mix(p, id, patch),
   pianoChords: (p, ext) => pianoChords(p, ext),
   pianoRoots: (p) => pianoRoots(p),
+  // V5 S10
+  section: (p, type, at) => { const sections = [...p.song.sections]; sections.splice(at ?? sections.length, 0, newSection(type)); return { ...p, song: { ...p.song, sections } }; },
+  ramp: (p, id, param, from, to) => setAuto(p, id, param, Array.from({ length: AUTO_POINTS }, (_, i) => from + ((to - from) * i) / (AUTO_POINTS - 1))),
+  bassFromChords: (p) => setNotes(p, 'bass', [...chordLows(p.tracks.find((t) => t.id === 'piano')).values()].map((n) => ({ pitch: 28 + pc(n.pitch - 4), start: n.start, length: n.length, velocity: 0.9 }))),
   bassSlides: (p, mode) => mapBass(p, (n, i) => (mode === 'demo' ? { ...n, slide: i % 2 === 0, pitch: i % 4 === 2 ? n.pitch + 7 : n.pitch } : { ...n, slide: false })),
 };
 
@@ -65,7 +75,9 @@ export const RULES = {
     const s = steps(p, r.id); const on = onSteps(s);
     return (!r.exact || sameSet(on, r.exact)) && (!r.has || r.has.every((i) => s[i] > 0)) && on.length >= (r.min ?? 0) && (!r.roll || s.some((v) => v > 1));
   },
-  song: (p, r) => p.song.mode === 'song' && p.song.sections.length >= (r.sections ?? 1) && p.song.sections.filter((s) => s.type === 'refrain').length >= (r.refrains ?? 0),
+  song: (p, r) => p.song.mode === 'song' && p.song.sections.length >= (r.sections ?? 1) && p.song.sections.filter((s) => s.type === 'refrain').length >= (r.refrains ?? 0)
+    && (r.has ?? []).every((type) => p.song.sections.some((s) => s.type === type)) // V5 S10 : un bloc de ce type
+    && (!r.edited || p.song.sections.some((s) => Object.entries(SECTION_TYPES[s.type].parts).some(([k, v]) => s.parts[k] !== v))), // une partie allumée / éteinte à la main
   notes: (p, r) => {
     const t = p.tracks.find((x) => x.id === r.track);
     if (!t || t.notes.length < (r.min ?? 1) || t.notes.length > (r.max ?? Infinity)) return false;
@@ -79,13 +91,18 @@ export const RULES = {
     if (r.lastTonic && (((seq.at(-1).pitch - ROOTS.indexOf(p.scale.root)) % 12) + 12) % 12 !== 0) return false;
     return !r.inScale || t.notes.every((n) => isInScale(n.pitch, p.scale.root, p.scale.mode));
   },
-  scaleChanged: (p, r, start) => p.scale.mode !== start.scale.mode,
+  scaleChanged: (p, r, start) => p.scale[r.part ?? 'mode'] !== start.scale[r.part ?? 'mode'], // part : 'mode' (couleur) ou 'root' (note de départ)
   chords: (p, r) => p.tracks.some((t) => { const c = chordStarts(t, r.size ?? 3); return c.length >= (r.count ?? 1) && (r.at ?? []).every((s) => c.includes(s)); }),
   slide: (p) => p.tracks.some((t) => t.instrument === 'bass' && t.notes.some((n) => n.slide)),
   fx: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => { const v = t.fx?.[r.key]; return r.gt != null ? v > r.gt : r.is != null ? matches(v, r.is) : !!v; }),
   eq: (p) => all(p).some((t) => t.fx?.eq && (t.fx.eq.low || t.fx.eq.mid || t.fx.eq.high)),
   pan: (p, r) => all(p).some((t) => t.pan <= -r.min) && all(p).some((t) => t.pan >= r.min),
   prop: (p, r) => (r.id ? all(p).filter((t) => t.id === r.id) : TARGETS[r.on ?? 'any'](p)).some((t) => matches(t[r.key], r.is ?? true)), // ex. muet / solo
+  auto: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => { const v = t.auto?.[r.param]; return Array.isArray(v) && Math.max(...v) - Math.min(...v) >= (r.range ?? 0.3); }), // V5 S10 : une vraie courbe
+  bassFollows: (p, r) => { // V5 S10 : la basse joue la note grave des accords, au même moment
+    const bass = p.tracks.find((t) => t.instrument === 'bass');
+    return !!bass && p.tracks.filter((t) => t !== bass).some((t) => [...chordLows(t)].filter(([s, n]) => bass.notes.some((b) => b.start === s && pc(b.pitch) === pc(n.pitch))).length >= (r.min ?? 2));
+  },
   bassBelowKick: (p) => p.tracks.some((t) => t.instrument === 'bass' && t.volume < (p.drums.find((d) => d.id === 'kick')?.volume ?? 0)),
 };
 

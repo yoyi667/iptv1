@@ -50,8 +50,8 @@ export default function Dock() {
         {dock === 'editor' && melodyHint && <span className="dock__hint" role="status">Étape suivante : la mélodie</span>}
         {dock === 'editor' && (
           <div className="segmented dock__switch" role="group" aria-label="Éditeur affiché">
-            <button type="button" aria-pressed={editor === 'drums'} onClick={() => set({ editor: 'drums' })}>Batterie</button>
-            <button type="button" className={melodyHint ? 'is-hint' : ''} aria-pressed={editor === 'notes'} onClick={() => set({ editor: 'notes' })} title={melodyHint ? 'Étape suivante : ajoute une mélodie' : undefined}>Mélodie</button>
+            <button type="button" data-tool="drums" aria-pressed={editor === 'drums'} onClick={() => set({ editor: 'drums' })}>Batterie</button>
+            <button type="button" data-tool="notes" className={melodyHint ? 'is-hint' : ''} aria-pressed={editor === 'notes'} onClick={() => set({ editor: 'notes' })} title={melodyHint ? 'Étape suivante : ajoute une mélodie' : undefined}>Mélodie</button>
           </div>
         )}
       </div>

@@ -130,3 +130,9 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Moteur : notes écrites dans le JSON, contrôles « notes différentes », « qui montent », « sur la case 1 », « finit sur la tonique », « muet / solo ».
 - [x] Lien « À jouer au piano » (mode entraînement) ou « Ouvrir les platines » sous les leçons ; 4 mots ajoutés au lexique.
 - [x] Test Débutant : 7 questions + 1 exercice (7 bonnes sur 8 pour passer).
+
+## Session 10 : leçons Intermédiaire
+- [x] 8 nouvelles leçons en données : groove (contretemps, note fantôme), changer de tonalité, la basse suit les accords, le pont et les entrées, l’automation, le mastering fort et propre, l’EQ DJ, les transitions DJ (niveau Intermédiaire : 13 leçons).
+- [x] Moteur : contrôles « note de départ changée », « bloc ajouté / partie changée », « vraie courbe d’automation », « basse sur la note grave des accords » ; démos avec pont, rampe de filtre, basse qui suit.
+- [x] Guide : quand l’outil est caché, le bouton Batterie ou Mélodie s’allume d’abord (toutes les leçons) ; 8 mots ajoutés au lexique.
+- [x] Test Intermédiaire : 7 questions + 1 exercice.

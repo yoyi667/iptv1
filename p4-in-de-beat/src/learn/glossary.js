@@ -51,6 +51,14 @@ export const TERMS = {
   crossfader: { term: 'Crossfader', def: 'Le curseur entre les deux platines : à gauche la A, à droite la B, au centre les deux.' },
   mastering: { term: 'Mastering', def: 'La dernière étape : régler le son final pour qu’il sonne fort et propre partout.' },
   solo: { term: 'Muet et solo', def: 'M coupe une piste, S la fait jouer seule. Tes notes ne changent pas.' },
+  contretemps: { term: 'Contretemps', def: 'Le « et » entre deux temps : 1 et 2 et… Dans la boîte à rythmes, les cases 3, 7, 11 et 15.' },
+  fantome: { term: 'Note fantôme', def: 'Un petit coup de snare en plus, entre les gros : on le sent plus qu’on ne l’entend. Il donne du groove.' },
+  tonalite: { term: 'Tonalité', def: 'La gamme de ton morceau, avec sa note de départ : La mineur, Do mineur… La changer rend la voix plus à l’aise.' },
+  fondamentale: { term: 'Fondamentale', def: 'La note qui donne son nom à l’accord (La pour La mineur). Souvent, c’est elle que joue la basse.' },
+  pont: { term: 'Pont', def: 'Un bloc différent, souvent plus calme, juste avant le dernier refrain. Il casse la routine.' },
+  automation: { term: 'Automation', def: 'Une courbe dessinée sous les notes : le volume ou le filtre bouge tout seul pendant la lecture.' },
+  limiteur: { term: 'Limiteur', def: 'Le dernier gardien du son : il empêche le volume de dépasser le plafond, sans grésiller.' },
+  transition: { term: 'Transition', def: 'Le passage d’un morceau à l’autre en DJ : en fondu, en coupe nette ou avec un filtre.' },
   wav: { term: 'WAV', def: 'Un fichier audio sans perte de qualité, lisible partout.' },
 };
 
