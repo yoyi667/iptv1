@@ -141,6 +141,17 @@ try {
   await page.click('.play-btn');
   await page.click('.vel__clear');
   check('S3d : courbe de tempo effacée', await page.isVisible('.auto__empty'));
+  // V5 S5b : armer l'automation (A) et écrire la courbe en jouant
+  await page.click('.vel__pick button[aria-label="Automation du filtre"]');
+  await page.click('.autow__arm');
+  if (!(await page.isVisible('.play-btn.is-playing'))) await page.click('.play-btn');
+  await page.waitForTimeout(400);
+  await page.locator('.autow__range').fill('0.2');
+  await page.waitForTimeout(300);
+  if (await page.isVisible('.play-btn.is-playing')) await page.click('.play-btn');
+  check('S5b : courbe du filtre écrite en jouant', await page.isVisible('.vel__pick button[aria-label="Automation du filtre"].has-curve'));
+  await page.click('.vel__clear');
+  await page.click('.vel__pick button[aria-label="Force des notes"]');
   await page.click('.vel__pick button[aria-label="Automation de la reverb"]');
   await page.click('.vel__clear');
   await page.click('.vel__pick button[aria-label="Force des notes"]');

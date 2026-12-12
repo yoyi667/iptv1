@@ -9,6 +9,7 @@ import { usePlaying, usePlayStep, useSelectedTrack } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
 import AutoLane from './AutoLane.jsx';
+import AutoWriter from './AutoWriter.jsx';
 import { meterOf } from '../music/meter.js';
 import { autoOf } from '../music/automation.js';
 
@@ -392,6 +393,7 @@ export default function NoteGrid() {
         {LANES.map(([id, short, full]) => (
           <button key={id} type="button" aria-pressed={lane === id} aria-label={full} title={full} className={autoOf(project, track, id) ? 'has-curve' : ''} onClick={() => setLane(id)}>{short}</button>
         ))}
+        {lane !== 'vel' && <AutoWriter key={`${track.id}-${lane}`} track={track} param={lane} label={LANES.find(([id]) => id === lane)[2].replace('Automation d', 'l’automation d').replace(' (tout le morceau)', '')} />}
       </div>
       <div className="vel">
         <span className="vel__label" aria-hidden="true">{LANES.find(([id]) => id === lane)[1]}</span>

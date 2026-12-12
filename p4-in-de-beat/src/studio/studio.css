@@ -490,6 +490,12 @@ input { caret-color: var(--accent-2); }
 .vel__pick button[aria-pressed="true"] { color: var(--text); border-color: var(--track); background: color-mix(in oklab, var(--track) 28%, transparent); }
 .vel__pick button.has-curve::after { content: ""; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--track); }
 .vel__pick button:focus-visible, .auto:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.autow { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.vel__pick .autow__arm { display: inline-flex; align-items: center; gap: 4px; }
+.vel__pick .autow__arm[aria-pressed="true"] { color: var(--danger); border-color: var(--danger); background: color-mix(in oklab, var(--danger) 16%, transparent); }
+.autow__range { width: 120px; accent-color: var(--danger); }
+.autow__range:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+.autow__val { min-width: 9ch; color: var(--text-muted); font: 600 var(--fs-xs) var(--f-mono); }
 .vel__clear { position: absolute; top: 4px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font: inherit; font-size: .6875rem; cursor: pointer; }
 .vel__clear:hover { color: var(--text); border-color: var(--text-faint); }
 .auto { cursor: crosshair; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--border) 80%, transparent) 0 1px, transparent 1px 25%), repeating-linear-gradient(90deg, color-mix(in oklab, var(--border) 35%, transparent) 0 1px, transparent 1px 6.25%); }

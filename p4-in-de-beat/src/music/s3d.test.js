@@ -51,3 +51,14 @@ describe('S3d : automation des effets et du tempo', () => {
     expect(bpms[0]).toBe(100);
   });
 });
+
+describe('armer l’automation : point sous la tête de lecture', () => {
+  it('donne le bon point sur 16', async () => {
+    const { autoIndex } = await import('./automation.js');
+    expect(autoIndex(0, 64)).toBe(0);
+    expect(autoIndex(5, 64)).toBe(1);
+    expect(autoIndex(63.9, 64)).toBe(15);
+    expect(autoIndex(47, 48)).toBe(15);
+    expect(autoIndex(64, 64)).toBe(0);
+  });
+});

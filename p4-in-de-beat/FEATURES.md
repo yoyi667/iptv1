@@ -72,7 +72,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Gamme et tonalité globales
 - ✗ Quantification de lancement (« 2 mesures »)
 - ✗ Début et longueur de boucle réglables sur la règle
-- ✗ Overdub, armer l'automation
+- ✓ Overdub (R) et armer l'automation (A, curseur écrit en jouant) (S5a, S5b)
 - ✓ MIDI learn (platines seulement)
 - ✓ Vue Arrangement avec régions par piste (S2) ; blocs libres : couper, glisser, dupliquer, longueur (S3f)
 - ✓ Groupes de pistes repliables (S2)

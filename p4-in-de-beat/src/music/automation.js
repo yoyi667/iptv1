@@ -18,6 +18,8 @@ export const autoOf = (p, track, param) => (param === 'tempo' ? p?.auto?.tempo :
 
 /** 0 → 75 %, 0,5 → le tempo du projet, 1 → 125 % (entre 40 et 200 BPM). */
 export const tempoAt = (bpm, v) => Math.min(200, Math.max(40, Math.round(bpm * (0.75 + 0.5 * v) * 10) / 10));
+/** Point de la courbe sous le pas `step` d'une boucle de `loop` pas. */
+export const autoIndex = (step, loop = 64) => Math.min(AUTO_POINTS - 1, Math.max(0, Math.floor(((step % loop) * AUTO_POINTS) / loop)));
 const pointSteps = (p) => meterOf(p).bar / 4;
 /** Tempo joué au pas `step` de la boucle. */
 export function bpmAt(p, step) {
