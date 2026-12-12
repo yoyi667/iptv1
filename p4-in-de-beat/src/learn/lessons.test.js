@@ -54,3 +54,69 @@ describe('leçons', () => {
     expect(nextLesson(LESSONS.at(-1).id)).toBe(null);
   });
 });
+
+// --- V5 S7 : leçons en données + 4 niveaux avec test ---
+import { LEVELS, getExerciseSource } from './lessons.js';
+import { RULES, OPS, testScore, levelOpen, stepStates, PASS } from './engine.js';
+import lessonsData from './data/lessons.json';
+import levelsData from './data/levels.json';
+import { scaleNotes } from '../music/theory.js';
+
+const solve = {
+  debutant: (p) => [4, 12].reduce((a, s) => ops.toggleStep(a, 'snare', s), [0, 8].reduce((a, s) => ops.toggleStep(a, 'kick', s), ops.setBpm(p, 90))),
+  intermediaire: (p) => {
+    const pitches = scaleNotes(p.scale.root, p.scale.mode, 60, 72).slice(0, 4);
+    let q = pitches.reduce((a, pitch, i) => ops.addNote(a, 'synth', { pitch, start: i * 4, length: 2, velocity: 0.8 }), p);
+    const bass = q.tracks.find((t) => t.instrument === 'bass');
+    q = ops.updateNotes(q, bass.id, [bass.notes[0].id], { slide: true });
+    return q;
+  },
+  avance: (p) => ops.setFx(ops.setFx(ops.addChord(p, 'piano', [57, 60, 64, 67], 0, 16), 'piano', { delay: 0.3 }), 'bass', { sidechain: true }),
+  expert: (p) => ops.setFx(ops.setMixer(ops.setMixer(p, 'piano', { pan: -0.5 }), 'hat', { pan: 0.5 }), 'piano', { filter: { on: true, type: 'highpass', freq: 400 } }),
+};
+
+describe('S7 : moteur de leçons en données', () => {
+  it('les données sont du JSON pur, avec des règles et opérations connues', () => {
+    const rules = []; const opsUsed = [];
+    const walkEx = (ex) => { ex.steps.forEach((s) => { expect(s.text, 'texte d’étape').toBeTruthy(); expect(s.check.length).toBeGreaterThan(0); rules.push(...s.check); }); opsUsed.push(...(ex.prepare ?? [])); };
+    lessonsData.modules.forEach((m) => m.lessons.forEach((l) => { l.demo.variants.forEach((v) => opsUsed.push(...(v.recipe.ops ?? []))); if (l.exercise) walkEx(l.exercise); }));
+    levelsData.levels.forEach((lv) => walkEx(lv.test.exercise));
+    rules.forEach((r) => expect(RULES[r.t], r.t).toBeTypeOf('function'));
+    opsUsed.forEach(([op]) => expect(OPS[op], op).toBeTypeOf('function'));
+  });
+  it('4 niveaux, chaque leçon dans un seul niveau', () => {
+    expect(LEVELS.map((l) => l.title)).toEqual(['Débutant', 'Intermédiaire', 'Avancé', 'Expert']);
+    const ids = LEVELS.flatMap((lv) => lv.lessons.map((l) => l.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBe(MODULES.flatMap((m) => m.lessons).length);
+  });
+  it('chaque test : 4 questions valides, exercice pas réussi au départ mais faisable', () => {
+    LEVELS.forEach((lv) => {
+      expect(lv.test.questions).toHaveLength(4);
+      lv.test.questions.forEach((q) => { expect(q.answer).toBeLessThan(q.options.length); expect(q.why).toBeTruthy(); });
+      const src = getExerciseSource(`test-${lv.id}`);
+      expect(src.isTest).toBe(true);
+      const p = exerciseProject(src);
+      expect(isValidProject(p)).toBe(true);
+      expect(src.exercise.check(p, p), lv.id).toBe(false);
+      const done = solve[lv.id](p);
+      expect(stepStates(done, src.exercise.steps, p), lv.id).toEqual(src.exercise.steps.map(() => true));
+    });
+  });
+  it('note du test : 80 % pour passer, niveaux ouverts un par un', () => {
+    const qs = LEVELS[0].test.questions;
+    const right = qs.map((q) => q.answer);
+    expect(testScore(qs, right, true)).toEqual({ good: 5, total: 5, pct: 100, passed: true });
+    expect(testScore(qs, [...right.slice(0, 3), -1], true).passed).toBe(true);
+    expect(testScore(qs, right, false).pct).toBe(PASS);
+    expect(testScore(qs, [...right.slice(0, 3), -1], false).passed).toBe(false);
+    expect(levelOpen(LEVELS, {}, 0)).toBe(true);
+    expect(levelOpen(LEVELS, {}, 1)).toBe(false);
+    expect(levelOpen(LEVELS, { debutant: { pct: 80 } }, 1)).toBe(true);
+    expect(levelOpen(LEVELS, { debutant: { pct: 60 } }, 1)).toBe(false);
+  });
+  it('étapes cochées une à une (mesure)', () => {
+    const l = getLesson('mesure'); const p = exerciseProject(l);
+    expect(stepStates(ops.setFlag(p, 'metronome', true), l.exercise.steps, p)).toEqual([true, false]);
+  });
+});

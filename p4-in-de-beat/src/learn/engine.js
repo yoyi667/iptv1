@@ -1,0 +1,104 @@
+/**
+ * V5 S7 : moteur unique des leçons. Les leçons, démos, exercices et tests sont des DONNÉES (JSON) :
+ * - une « recette » fabrique un projet (démo ou départ d'exercice) : { style, scale?, base?, ops: [[op, ...args]] } ;
+ * - une « règle » vérifie le projet de l'élève : { t: type, ...réglages } ;
+ * - un exercice = des étapes { text, tool?, check: [règles] }, cochées une à une.
+ */
+import { isInScale } from '../music/theory.js';
+import { only, drumsOnly, starter, setDrum, clearDrums, setNotes, fx, mix, pianoChords, pianoRoots, styleChords, MELODY_AM, MELODY_WRONG } from './demos.js';
+
+const MELODIES = { MELODY_AM, MELODY_WRONG };
+const mapBass = (p, fn) => ({ ...p, tracks: p.tracks.map((t) => (t.instrument === 'bass' ? { ...t, notes: t.notes.map(fn) } : t)) });
+
+/** Opérations des recettes (démo) et des préparations (exercice). */
+export const OPS = {
+  bpm: (p, bpm) => ({ ...p, bpm }),
+  metronome: (p, on = true) => ({ ...p, metronome: on }),
+  songMode: (p) => ({ ...p, song: { ...p.song, mode: 'song' } }),
+  only: (p, ids) => only(p, ids),
+  drumsOnly: (p, ids) => drumsOnly(p, ids),
+  setDrum: (p, id, steps) => setDrum(p, id, steps),
+  clearDrums: (p, ids) => clearDrums(p, ids),
+  clearTrack: (p, id) => setNotes(p, id, []),
+  notes: (p, id, melody) => setNotes(p, id, MELODIES[melody]),
+  fx: (p, id, patch) => fx(p, id, patch),
+  mix: (p, id, patch) => mix(p, id, patch),
+  pianoChords: (p, ext) => pianoChords(p, ext),
+  pianoRoots: (p) => pianoRoots(p),
+  bassSlides: (p, mode) => mapBass(p, (n, i) => (mode === 'demo' ? { ...n, slide: i % 2 === 0, pitch: i % 4 === 2 ? n.pitch + 7 : n.pitch } : { ...n, slide: false })),
+};
+
+export const applyOps = (p, ops = []) => ops.reduce((acc, [op, ...args]) => {
+  if (!OPS[op]) throw new Error(`Opération de leçon inconnue : ${op}`);
+  return OPS[op](acc, ...args);
+}, p);
+
+/** Recette → projet. `base: "chords"` part d'une progression typique du style. */
+export function runRecipe({ style = 'rapfr', scale, base, ops } = {}) {
+  const p = base === 'chords' ? styleChords(style) : starter(style, scale ? { scale } : undefined);
+  return applyOps(p, ops);
+}
+
+// --- Règles de vérification ---
+const LOW = ['bass', 'contrabass', 'timpani'];
+const all = (p) => [...p.drums, ...p.tracks];
+const steps = (p, id) => p.drums.find((d) => d.id === id)?.steps ?? [];
+const onSteps = (s) => s.flatMap((v, i) => (v ? [i] : []));
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+export const chordStarts = (t, min = 3) => {
+  const count = new Map();
+  t.notes.forEach((n) => count.set(n.start, (count.get(n.start) ?? 0) + 1));
+  return [...count].filter(([, c]) => c >= min).map(([s]) => s);
+};
+const TARGETS = {
+  melodic: (p) => p.tracks.filter((t) => !LOW.includes(t.instrument)),
+  bass: (p) => p.tracks.filter((t) => t.instrument === 'bass'),
+  notKick: (p) => all(p).filter((t) => t.id !== 'kick'),
+  any: all,
+};
+const matches = (v, want) => (want && typeof want === 'object' ? !!v && Object.entries(want).every(([k, x]) => v[k] === x) : v === want);
+
+export const RULES = {
+  bpm: (p, r) => p.bpm === r.eq,
+  flag: (p, r) => !!p[r.flag],
+  drum: (p, r) => {
+    const s = steps(p, r.id); const on = onSteps(s);
+    return (!r.exact || sameSet(on, r.exact)) && (!r.has || r.has.every((i) => s[i] > 0)) && on.length >= (r.min ?? 0) && (!r.roll || s.some((v) => v > 1));
+  },
+  song: (p, r) => p.song.mode === 'song' && p.song.sections.length >= (r.sections ?? 1) && p.song.sections.filter((s) => s.type === 'refrain').length >= (r.refrains ?? 0),
+  notes: (p, r) => {
+    const t = p.tracks.find((x) => x.id === r.track);
+    if (!t || t.notes.length < (r.min ?? 1)) return false;
+    const starts = t.notes.map((n) => n.start);
+    if (r.mono && new Set(starts).size !== starts.length) return false;
+    if (r.span && Math.max(...starts) - Math.min(...starts) < r.span) return false;
+    return !r.inScale || t.notes.every((n) => isInScale(n.pitch, p.scale.root, p.scale.mode));
+  },
+  scaleChanged: (p, r, start) => p.scale.mode !== start.scale.mode,
+  chords: (p, r) => p.tracks.some((t) => { const c = chordStarts(t, r.size ?? 3); return c.length >= (r.count ?? 1) && (r.at ?? []).every((s) => c.includes(s)); }),
+  slide: (p) => p.tracks.some((t) => t.instrument === 'bass' && t.notes.some((n) => n.slide)),
+  fx: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => { const v = t.fx?.[r.key]; return r.gt != null ? v > r.gt : r.is != null ? matches(v, r.is) : !!v; }),
+  eq: (p) => all(p).some((t) => t.fx?.eq && (t.fx.eq.low || t.fx.eq.mid || t.fx.eq.high)),
+  pan: (p, r) => all(p).some((t) => t.pan <= -r.min) && all(p).some((t) => t.pan >= r.min),
+  bassBelowKick: (p) => p.tracks.some((t) => t.instrument === 'bass' && t.volume < (p.drums.find((d) => d.id === 'kick')?.volume ?? 0)),
+};
+
+export const checkRule = (p, rule, start = p) => {
+  if (!RULES[rule.t]) throw new Error(`Règle de leçon inconnue : ${rule.t}`);
+  return RULES[rule.t](p, rule, start);
+};
+export const checkRules = (p, rules = [], start = p) => rules.every((r) => checkRule(p, r, start));
+/** État de chaque étape : réussie ou non ; la première non réussie est l'étape en cours. */
+export const stepStates = (p, stepsList, start = p) => stepsList.map((s) => checkRules(p, s.check, start));
+
+/** Test de niveau : réponses du quiz + exercice réussi → note sur 100 (80 pour passer). */
+export const PASS = 80;
+export function testScore(questions, answers, exerciseOk) {
+  const good = questions.filter((q, i) => answers[i] === q.answer).length + (exerciseOk ? 1 : 0);
+  const total = questions.length + 1;
+  const pct = Math.round((good / total) * 100);
+  return { good, total, pct, passed: pct >= PASS };
+}
+
+/** Niveaux : le 1er est ouvert, chacun suivant s'ouvre quand le test du précédent est réussi. */
+export const levelOpen = (levels, tests, i) => i === 0 || (tests[levels[i - 1].id]?.pct ?? 0) >= PASS;

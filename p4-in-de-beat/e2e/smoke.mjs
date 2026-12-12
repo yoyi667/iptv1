@@ -213,9 +213,36 @@ try {
   await page.goto(`${URL}/apprendre/tempo`);
   await page.click('text=Faire l’exercice dans le studio');
   await page.waitForSelector('.lesson-banner');
+  await page.waitForSelector('.lcd__cell--bpm.is-guide', { timeout: 2000 }).catch(() => {});
+  check('Leçon : l’outil de l’étape est allumé', await page.isVisible('.lcd__cell--bpm.is-guide'));
   await page.fill('.lcd__bpm input', '100');
   await page.waitForSelector('.lesson-banner.is-done', { timeout: 3000 }).catch(() => {});
   check('Leçon : exercice validé dans le studio', await page.isVisible('.lesson-banner.is-done'));
+
+  // --- V5 S7 : leçons en données, 4 niveaux, test à 80 % ---
+  await page.goto(`${URL}/apprendre/mesure`);
+  await page.click('text=Faire l’exercice dans le studio');
+  await page.waitForSelector('.lesson-steps');
+  await page.click('[title^="Métronome"]');
+  await page.waitForTimeout(200);
+  check('Étapes guidées : étape 1 cochée, étape 2 en cours', (await page.locator('.lesson-steps li.is-ok').count()) === 1 && (await page.locator('.lesson-steps li.is-now').count()) === 1);
+  await page.goto(`${URL}/apprendre`);
+  await page.waitForSelector('.level');
+  check('Apprendre : 4 niveaux, le 2e verrouillé', (await page.locator('.level').count()) === 4 && (await page.locator('.level >> nth=1').getAttribute('class')).includes('is-locked'));
+  await page.goto(`${URL}/apprendre/test/debutant`);
+  await page.waitForSelector('.test__questions');
+  for (const [q, a] of [[1, 3], [2, 2], [3, 2], [4, 2]]) await page.click(`.test__questions > li:nth-child(${q}) .quiz__opt:nth-child(${a})`);
+  await page.click('text=Voir ma note');
+  const pct = await page.textContent('.test__pct');
+  check('Test Débutant : 4/4 sans l’exercice = 80 %, réussi', pct.includes('80 %'), pct.trim());
+  await page.click('text=Voir les niveaux');
+  await page.waitForSelector('.level');
+  check('Test réussi : niveau 2 ouvert', !(await page.locator('.level >> nth=1').getAttribute('class')).includes('is-locked'));
+  await page.waitForTimeout(300);
+  await page.reload();
+  await page.waitForSelector('.level');
+  await page.waitForTimeout(300);
+  check('Test réussi : gardé après rechargement', !(await page.locator('.level >> nth=1').getAttribute('class')).includes('is-locked'));
   await page.goto(`${URL}/decortiquer/drill`);
   await page.click('.layer__play >> nth=0');
   await page.waitForTimeout(600);

@@ -285,7 +285,7 @@ export default function NoteGrid() {
           <Magnet size={16} aria-hidden="true" /> <span className="toggle__label">Rester dans la gamme</span>
         </button>
         {track.instrument === 'bass' && (
-          <button type="button" className={`toggle ${slideTool ? 'is-on' : ''}`} aria-pressed={slideTool} onClick={() => set({ slideTool: !slideTool })} title="Clique une note pour la faire glisser vers la suivante">
+          <button type="button" data-tool="slide" className={`toggle ${slideTool ? 'is-on' : ''}`} aria-pressed={slideTool} onClick={() => set({ slideTool: !slideTool })} title="Clique une note pour la faire glisser vers la suivante">
             <Spline size={16} aria-hidden="true" /> <span className="toggle__label">Slide 808</span>
           </button>
         )}

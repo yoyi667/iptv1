@@ -51,7 +51,7 @@ export default function LessonPage() {
       <main className="page__main lesson" key={lesson.id}>
         <Link to="/apprendre" className="back"><ArrowLeft size={16} aria-hidden="true" /> Toutes les leçons</Link>
         <h1 className="page__title">{lesson.title}</h1>
-        <p className="lesson__meta">{lesson.moduleTitle} · {lesson.minutes} min{done[lesson.id] && <span className="lesson__done"><Check size={14} aria-hidden="true" /> Réussie</span>}</p>
+        <p className="lesson__meta">{lesson.levelTitle} · {lesson.moduleTitle} · {lesson.minutes} min{done[lesson.id] && <span className="lesson__done"><Check size={14} aria-hidden="true" /> Réussie</span>}</p>
         <div className="lesson__grid">
           <article className="lesson__body">
             {lesson.body.map((p, i) => <p key={i}><RichText text={p} /></p>)}

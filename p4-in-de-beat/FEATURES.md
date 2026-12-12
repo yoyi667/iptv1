@@ -10,6 +10,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, numéro de piste) ; ✗ pan rond
 - ✓ Panneau gauche : navigateur (sons, instruments, effets, projets) ; ✗ favoris
 - ✓ Panneau Info / aide rapide en bas qui explique l'élément survolé (S5)
+- ✓ Leçons guidées : outil concerné allumé, étapes cochées, 4 niveaux avec test (quiz + exercice, 80 %) ; leçons en fichiers JSON (S7)
 
 ## GarageBand iPad
 - ✓ Projets (ouvrir / nouveau)

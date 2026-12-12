@@ -43,7 +43,7 @@ export default function Dock() {
     <section className="dock" aria-label="Éditeur, mixage et infos">
       <div className="dock__tabs" role="tablist" aria-label="Zone du bas">
         {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" role="tab" id={`dock-tab-${id}`} aria-selected={dock === id} aria-controls={`dock-${id}`} className="dock__tab" onClick={() => set({ dock: id })}>
+          <button key={id} type="button" role="tab" id={`dock-tab-${id}`} aria-selected={dock === id} aria-controls={`dock-${id}`} className="dock__tab" data-tool={id} onClick={() => set({ dock: id })}>
             <Icon size={15} aria-hidden="true" /> {label}
           </button>
         ))}

@@ -1,0 +1,82 @@
+{
+ "levels": [
+  {
+   "id": "debutant", "title": "Débutant", "text": "Le tempo, les mesures, ton premier rythme et tes premiers accords.",
+   "lessons": ["tempo", "mesure", "structure", "batterie-rap", "gamme", "majeur-mineur", "accords"],
+   "test": {
+    "questions": [
+     { "question": "Combien de cases fait une mesure dans la boîte à rythmes ?", "options": ["4 cases", "8 cases", "16 cases"], "answer": 2, "why": "16 cases = 1 mesure de 4 temps : 4 cases par temps." },
+     { "question": "Le BPM, c’est…", "options": ["Le volume du beat", "La vitesse du beat", "La gamme du beat"], "answer": 1, "why": "BPM = battements (temps) par minute : la vitesse." },
+     { "question": "En rap, la snare tombe en général sur…", "options": ["Les temps 1 et 3", "Les temps 2 et 4", "Tous les temps"], "answer": 1, "why": "Temps 2 et 4 = cases 5 et 13 de la boîte à rythmes." },
+     { "question": "Une gamme mineure sonne plutôt…", "options": ["Joyeuse et lumineuse", "Sombre ou mélancolique", "Fausse"], "answer": 1, "why": "Le mineur est la couleur sombre, très utilisée en rap et en drill." }
+    ],
+    "exercise": {
+     "style": "rapfr", "prepare": [["clearDrums", ["kick", "snare"]]], "text": "Règle le tempo à 90 BPM, puis construis un rythme de base.",
+     "steps": [
+      { "text": "Règle le tempo à 90 BPM.", "tool": ".lcd__cell--bpm", "check": [{ "t": "bpm", "eq": 90 }] },
+      { "text": "Kick sur les cases 1 et 9 seulement.", "tool": [".drum__steps", "[data-tool=\"editor\"]"], "check": [{ "t": "drum", "id": "kick", "exact": [0, 8] }] },
+      { "text": "Snare sur les cases 5 et 13 seulement.", "tool": [".drum__steps", "[data-tool=\"editor\"]"], "check": [{ "t": "drum", "id": "snare", "exact": [4, 12] }] }
+     ]
+    }
+   }
+  },
+  {
+   "id": "intermediaire", "title": "Intermédiaire", "text": "Les rythmes drill et reggaeton, les progressions, la mélodie et la 808 qui glisse.",
+   "lessons": ["batterie-drill", "batterie-reggaeton", "progressions", "melodie", "808-slide"],
+   "test": {
+    "questions": [
+     { "question": "En drill, où tombe la snare ?", "options": ["Sur la case 5", "Sur la case 9 (le temps 3)", "Sur chaque temps"], "answer": 1, "why": "La drill se ressent en demi-temps : une snare par mesure, sur le temps 3." },
+     { "question": "Le dembow du reggaeton, c’est…", "options": ["Un kick sur chaque temps et une snare qui rebondit", "Une seule snare par mesure", "Un rythme sans kick"], "answer": 0, "why": "Kick sur 1, 5, 9, 13 et snare sur 4, 7, 12, 15." },
+     { "question": "Une progression d’accords, c’est…", "options": ["Un seul accord tenu tout le morceau", "Une suite d’accords qui se répète", "Un effet de reverb"], "answer": 1, "why": "Souvent 4 accords, un par mesure, qui tournent en boucle." },
+     { "question": "Le slide d’une 808 fait…", "options": ["Glisser la note vers la suivante", "Couper le son", "Doubler le tempo"], "answer": 0, "why": "La note glisse vers la suivante, le son typique de la drill." }
+    ],
+    "exercise": {
+     "style": "drill", "prepare": [["clearTrack", "synth"], ["bassSlides", "off"]], "text": "Écris une petite mélodie et fais glisser ta 808.",
+     "steps": [
+      { "text": "Dans le Synthé, écris au moins 4 notes dans la gamme.", "tool": [".grid__lane", "[data-tool=\"editor\"]"], "check": [{ "t": "notes", "track": "synth", "min": 4, "inScale": true }] },
+      { "text": "Dans la Basse 808, fais glisser au moins une note (Slide 808).", "tool": ["[data-tool=\"slide\"]", "[data-tool=\"editor\"]"], "check": [{ "t": "slide" }] }
+     ]
+    }
+   }
+  },
+  {
+   "id": "avance", "title": "Avancé", "text": "Accords enrichis, reverb, filtres, saturation et la pompe du sidechain.",
+   "lessons": ["accords-7-9", "reverb-echo", "filtre-eq", "saturation-compresseur", "sidechain"],
+   "test": {
+    "questions": [
+     { "question": "Un accord de 7e a combien de notes ?", "options": ["3 notes", "4 notes", "6 notes"], "answer": 1, "why": "La triade (3 notes) + la 7e = 4 notes." },
+     { "question": "La reverb donne l’impression…", "options": ["D’un son plus fort", "D’une pièce, d’un espace autour du son", "D’un tempo plus rapide"], "answer": 1, "why": "La reverb imite les échos d’une pièce : petite salle ou grande église." },
+     { "question": "Un filtre passe-bas…", "options": ["Garde les graves et coupe les aigus", "Garde les aigus et coupe les graves", "Monte le volume"], "answer": 0, "why": "Il laisse « passer » le bas : le son devient étouffé." },
+     { "question": "Le sidechain (la pompe) baisse le son…", "options": ["À chaque coup de kick", "À chaque mesure", "Jamais"], "answer": 0, "why": "Le son se baisse à chaque kick puis remonte : ça « pompe »." }
+    ],
+    "exercise": {
+     "style": "rnb", "prepare": [["clearTrack", "piano"]], "text": "Pose un accord riche, ajoute de l’espace et la pompe.",
+     "steps": [
+      { "text": "Choisis « 7e » ou « 9e » et pose un accord dans le Piano.", "tool": [".chord", "[data-tool=\"editor\"]"], "check": [{ "t": "chords", "size": 4, "count": 1 }] },
+      { "text": "Mets de l’Écho sur une piste.", "tool": [".fx", ".ms--fx", "[data-tool=\"mix\"]"], "check": [{ "t": "fx", "key": "delay", "gt": 0 }] },
+      { "text": "Active « Pompe sur le kick » sur une piste.", "tool": [".fx", ".ms--fx", "[data-tool=\"mix\"]"], "check": [{ "t": "fx", "on": "notKick", "key": "sidechain" }] }
+     ]
+    }
+   }
+  },
+  {
+   "id": "expert", "title": "Expert", "text": "Le mixage (volumes, panoramique, place) et les bases du DJing.",
+   "lessons": ["mixage-volumes", "mixage-place", "dj-bpm", "dj-phrases"],
+   "test": {
+    "questions": [
+     { "question": "Le panoramique sert à…", "options": ["Changer la vitesse", "Placer le son à gauche ou à droite", "Changer la gamme"], "answer": 1, "why": "Il place chaque piste dans l’espace, de gauche à droite." },
+     { "question": "Pour laisser de la place à la basse, sur le piano on met…", "options": ["Un filtre passe-haut", "Plus de graves", "Plus de volume"], "answer": 0, "why": "Le passe-haut coupe les graves du piano : la basse respire." },
+     { "question": "Deux morceaux à 70 et 140 BPM…", "options": ["Ne peuvent jamais se caler", "Se calent : 70 est la moitié de 140", "Doivent avoir exactement le même BPM"], "answer": 1, "why": "Les temps tombent au même endroit, un sur deux." },
+     { "question": "Une phrase de 4 mesures, c’est combien de temps ?", "options": ["8 temps", "16 temps", "32 temps"], "answer": 1, "why": "4 mesures × 4 temps = 16 temps." }
+    ],
+    "exercise": {
+     "style": "drill", "text": "Fais un petit mixage : place, espace, équilibre.",
+     "steps": [
+      { "text": "Mode Avancé : place une piste à gauche et une autre à droite (panoramique).", "tool": [".strip__pan", "[data-tool=\"mix\"]", "[aria-label=\"Niveau d’affichage\"]"], "check": [{ "t": "pan", "min": 0.3 }] },
+      { "text": "Mets un filtre passe-haut sur une piste mélodique.", "tool": [".fx", ".ms--fx", "[data-tool=\"mix\"]"], "check": [{ "t": "fx", "on": "melodic", "key": "filter", "is": { "on": true, "type": "highpass" } }] }
+     ]
+    }
+   }
+  }
+ ]
+}

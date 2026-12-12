@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, BookOpen, Layers } from 'lucide-react';
+import { Check, BookOpen, Layers, Lock, Trophy, ClipboardCheck } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader.jsx';
-import { MODULES, LESSONS } from './lessons.js';
+import { LEVELS, LESSONS } from './lessons.js';
+import { levelOpen, PASS } from './engine.js';
 import { STYLES } from '../music/styles.js';
 import { useProgress } from './progress.js';
 import './learn.css';
 
-/** Apprendre : les modules et leurs leçons, « Décortiquer un beat », le lexique. */
+/** Apprendre : 4 niveaux (leçons + test à 80 % qui ouvre le niveau suivant), « Décortiquer un beat », le lexique. */
 export default function LearnPage() {
-  const { done, hydrate } = useProgress();
+  const { done, tests, hydrate } = useProgress();
   useEffect(() => { hydrate(); }, [hydrate]);
   const count = LESSONS.filter((l) => done[l.id]).length;
 
@@ -21,24 +22,53 @@ export default function LearnPage() {
         <p className="page__lead">Des leçons de 3 à 5 minutes : une explication, une écoute, puis un exercice dans ton studio qui se valide tout seul. {count > 0 && <b>{count} sur {LESSONS.length} réussies.</b>}</p>
 
         <div className="learn-grid">
-          <div className="modules">
-            {MODULES.map((m) => (
-              <section key={m.id} className="module" aria-labelledby={`mod-${m.id}`}>
-                <h2 id={`mod-${m.id}`}>{m.title}</h2>
-                <ol className="lesson-list">
-                  {m.lessons.map((l) => (
-                    <li key={l.id}>
-                      <Link to={`/apprendre/${l.id}`} className={`lesson-row ${done[l.id] ? 'is-done' : ''}`}>
-                        <span className="lesson-row__state" aria-hidden="true">{done[l.id] && <Check size={14} />}</span>
-                        <span className="lesson-row__title">{l.title}</span>
-                        <span className="lesson-row__min">{l.minutes} min</span>
-                        {done[l.id] && <span className="sr-only">(réussie)</span>}
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ))}
+          <div className="levels">
+            {LEVELS.map((lv, i) => {
+              const open = levelOpen(LEVELS, tests, i);
+              const best = tests[lv.id]?.pct;
+              const passed = (best ?? 0) >= PASS;
+              const n = lv.lessons.filter((l) => done[l.id]).length;
+              return (
+                <section key={lv.id} className={`level ${open ? '' : 'is-locked'} ${passed ? 'is-passed' : ''}`} aria-labelledby={`lv-${lv.id}`}>
+                  <header className="level__head">
+                    <div>
+                      <h2 id={`lv-${lv.id}`}><span className="level__num">Niveau {i + 1}</span> {lv.title}</h2>
+                      <p className="level__text">{lv.text}</p>
+                    </div>
+                    <p className="level__count">{n} / {lv.lessons.length} leçons</p>
+                  </header>
+                  {open ? (
+                    <ol className="lesson-list">
+                      {lv.lessons.map((l) => (
+                        <li key={l.id}>
+                          <Link to={`/apprendre/${l.id}`} className={`lesson-row ${done[l.id] ? 'is-done' : ''}`}>
+                            <span className="lesson-row__state" aria-hidden="true">{done[l.id] && <Check size={14} />}</span>
+                            <span className="lesson-row__title">{l.title}</span>
+                            <span className="lesson-row__min">{l.minutes} min</span>
+                            {done[l.id] && <span className="sr-only">(réussie)</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <>
+                      <p className="level__locked"><Lock size={15} aria-hidden="true" /> Réussis le test « {LEVELS[i - 1].title} » (80 %) pour ouvrir ce niveau.</p>
+                      <ol className="lesson-list is-locked">
+                        {lv.lessons.map((l) => (
+                          <li key={l.id}><span className="lesson-row"><span className="lesson-row__state" aria-hidden="true" /><span className="lesson-row__title">{l.title}</span><span className="lesson-row__min">{l.minutes} min</span></span></li>
+                        ))}
+                      </ol>
+                    </>
+                  )}
+                  <footer className="level__test">
+                    {passed
+                      ? <p className="level__score"><Trophy size={16} aria-hidden="true" /> Test réussi · {best} %</p>
+                      : <p className="level__hint">{best != null ? `Dernier essai : ${best} %. Il faut 80 %.` : 'Le test : 4 questions + 1 exercice dans le studio.'}</p>}
+                    {open && <Link to={`/apprendre/test/${lv.id}`} className={`btn btn--sm ${passed ? 'btn--ghost' : 'btn--primary'}`}><ClipboardCheck size={15} aria-hidden="true" /> {passed ? 'Refaire le test' : 'Passer le test'}</Link>}
+                  </footer>
+                </section>
+              );
+            })}
           </div>
           <aside className="learn-side">
             <section className="learn-box" aria-labelledby="dec-title">

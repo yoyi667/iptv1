@@ -69,3 +69,7 @@
   .style-card { min-height: 0; }
 
 }
+@media (max-width: 600px) {
+  .tip--below { left: 50%; translate: -50% 0; width: min(260px, calc(100vw - 24px)); }
+  .tip--below::before { left: calc(50% - 5px); }
+}

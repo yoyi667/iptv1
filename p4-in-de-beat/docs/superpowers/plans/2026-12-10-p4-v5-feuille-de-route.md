@@ -112,3 +112,9 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Manches plus grands avec le nom de chaque case ; violon, alto, violoncelle, contrebasse sans frettes.
 - [x] Pads 4×4 (16 sons dont toms, rim, cloche, shaker, crash ; touches 1-4 / A-R / Q-F / W-V).
 - [x] Téléphone : défilement horizontal ; en paysage l'instrument remplit l'écran. Studio : lien « Jouer en grand ».
+
+## Session 7 : leçons en données + 4 niveaux
+- [x] Leçons et tests dans `learn/data/lessons.json` et `levels.json`, lus par un seul moteur `learn/engine.js` (recettes + règles de contrôle).
+- [x] Exercice dans le studio : l'outil de l'étape en cours s'allume, étapes cochées une à une.
+- [x] 4 niveaux (Débutant, Intermédiaire, Avancé, Expert) ; chaque test = 4 questions + 1 exercice, 80 % pour ouvrir le niveau suivant ; meilleur score gardé.
+- [x] Téléphone : onglets du dock et bulle d'astuce ne débordent plus.
