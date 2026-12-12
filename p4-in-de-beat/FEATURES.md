@@ -8,7 +8,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ En-têtes de pistes à gauche (nom, couleur, M, S, volume), armer R (S5a)
 - ✓ Régions colorées par piste sur la ligne de temps (mini-notes dedans)
 - ✓ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, numéro de piste), pan rond (S5a)
-- ✓ Panneau gauche : navigateur (sons, instruments, effets, projets) ; ✗ favoris
+- ✓ Panneau gauche : navigateur (sons, instruments, effets, projets), favoris (S5g)
 - ✓ Panneau Info / aide rapide en bas qui explique l'élément survolé (S5)
 - ✓ Leçons guidées : outil concerné allumé, étapes cochées, 4 niveaux avec test (quiz + exercice, 80 %) ; leçons en fichiers JSON (S7)
 - ✓ Mode entraînement : notes qui descendent vers le piano, décompte, ralenti 50-100 %, mode attente, boucle, démo, score justesse + rythme, étoiles, record (S8)
@@ -43,7 +43,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Volume général et hauteur générale (boutons ronds) (S5c)
 - ✓ Décompte avant enregistrement
 - ✓ Aimantation réglable (1 pas, 1/2 temps, temps, mesure) (S3)
-- ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris
+- ✓ Navigateur : projet actuel, fichiers récents, effets, sons, favoris (S5g)
 - ✓ Rack des instruments / séquenceur pas à pas
 - ✓ Playlist : chaque piste s'allume ou s'éteint bloc par bloc (S3b) ; blocs coupables, déplaçables (glisser), dupliqués, de 1 à 8 mesures (S3f)
 - ✓ Marqueurs nommés sur la règle : blocs (Intro, Couplet…) et zone Boucle (S3f, S5e)

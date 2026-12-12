@@ -268,6 +268,13 @@ try {
   check('S5f : raccourcis clavier', await page.isVisible('.shortcuts >> text=Lecture / arrêt'));
   await page.keyboard.press('Escape');
   await page.click('.dock__tab >> text=Éditeur');
+  // V5 S5g : navigateur — projet actuel, favoris, récents
+  check('S5g : navigateur montre le projet actuel', (await page.textContent('.browser__meta')).includes('BPM'));
+  await page.click('.browser [aria-label="Ajouter Harpe aux favoris"]');
+  const favGroup = page.locator('.browser__group', { hasText: 'Favoris' });
+  check('S5g : étoile → instrument dans les favoris', (await favGroup.locator('.browser__item:has-text("Harpe")').count()) === 1);
+  await page.click('.browser__group:has-text("Favoris") [aria-label="Retirer Harpe des favoris"]');
+  check('S5g : favori retiré', (await favGroup.locator('.browser__item:has-text("Harpe")').count()) === 0);
   await page.click('.idea-btn');
   await page.click('#idea-pop >> text=Des accords');
   check('Idée : accords proposés', /→/.test(await page.textContent('.idea-pop__result')));
