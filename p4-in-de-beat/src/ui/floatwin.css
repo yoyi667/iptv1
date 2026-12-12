@@ -1,0 +1,10 @@
+/* Fenêtre flottante (clavier détaché). */
+.floatwin { position: fixed; z-index: 40; width: min(400px, calc(100vw - 8px)); max-height: calc(100dvh - 8px); display: flex; flex-direction: column; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 18px 48px rgb(0 0 0 / .55); overflow: hidden; }
+.floatwin__bar { display: flex; align-items: center; gap: var(--sp-2); padding: 4px var(--sp-2); background: var(--surface-2); border-bottom: 1px solid var(--border); cursor: grab; touch-action: none; user-select: none; }
+.floatwin__bar:active { cursor: grabbing; }
+.floatwin__grip { display: inline-grid; place-items: center; width: 28px; height: 24px; border-radius: var(--r-sm); color: var(--text-faint); }
+.floatwin__grip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.floatwin__title { flex: 1; font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.floatwin__body { min-height: 0; overflow: auto; }
+.floatwin__body > .panel { border: 0; border-radius: 0; }
+@media (max-width: 700px) { .floatwin { left: 4px !important; right: 4px; width: auto; } }

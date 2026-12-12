@@ -1,4 +1,4 @@
-import { SlidersVertical, PencilRuler, Info } from 'lucide-react';
+import { SlidersVertical, SlidersHorizontal, PencilRuler, Info } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { getInstrument } from '../music/catalog.js';
 import { useSelectedTrack } from './hooks.js';
@@ -8,12 +8,15 @@ import NoteGrid from './NoteGrid.jsx';
 import ChordPad from './ChordPad.jsx';
 import InstrumentKeys from './InstrumentKeys.jsx';
 import MixerPanel from './MixerPanel.jsx';
+import FxPanel from './FxPanel.jsx';
+import TrackIcon from './TrackIcon.jsx';
 import Checklist from '../onboarding/Checklist.jsx';
 import { useOnboarding } from '../onboarding/onboardingStore.js';
 
 const TABS = [
   { id: 'editor', label: 'Éditeur', icon: PencilRuler },
   { id: 'mix', label: 'Mixage', icon: SlidersVertical },
+  { id: 'fx', label: 'Effets', icon: SlidersHorizontal },
   { id: 'info', label: 'Info', icon: Info },
 ];
 
@@ -33,9 +36,30 @@ function TrackInfo() {
   );
 }
 
+/** Vue détail : les effets d'une piste, en grand, avec le choix de la piste. */
+function FxDetail() {
+  const { fxTrack, editor, selectedTrack, set } = useUI();
+  const project = useProject((s) => s.project);
+  const all = [...project.drums, ...project.tracks, ...(project.voice?.takes.length ? [project.voice] : [])];
+  const id = all.some((t) => t.id === fxTrack) ? fxTrack : editor === 'drums' ? 'kick' : selectedTrack;
+  const track = all.find((t) => t.id === id) ?? all[0];
+  return (
+    <div className="fxdetail">
+      <div className="fxdetail__pick" role="group" aria-label="Piste dont tu vois les effets">
+        {all.map((t) => (
+          <button key={t.id} type="button" aria-pressed={t.id === track.id} style={{ '--track': trackColor(t) }} onClick={() => set({ fxTrack: t.id })}>
+            <TrackIcon track={t} drum={!t.instrument && t.id !== 'voice'} size={13} />{t.name}
+          </button>
+        ))}
+      </div>
+      <FxPanel key={track.id} track={track} isKick={track.id === 'kick'} />
+    </div>
+  );
+}
+
 /** Zone du bas à onglets : éditeur de la piste choisie, table de mixage, infos. */
 export default function Dock() {
-  const { dock, editor, set } = useUI();
+  const { dock, editor, keysFloat, set } = useUI();
   const tip = useOnboarding((s) => (s.loaded ? s.currentTip() : null));
   useOnboarding((s) => s.done); // re-rendu quand une étape est faite
   const melodyHint = tip === 'chord' && editor === 'drums';
@@ -61,11 +85,12 @@ export default function Dock() {
             <NoteGrid />
             <div className="dock__side">
               <ChordPad />
-              <InstrumentKeys />
+              {!keysFloat && <InstrumentKeys />}
             </div>
           </div>
         ))}
         {dock === 'mix' && <MixerPanel />}
+        {dock === 'fx' && <FxDetail />}
         {dock === 'info' && (
           <div className="dock__info">
             <TrackInfo />

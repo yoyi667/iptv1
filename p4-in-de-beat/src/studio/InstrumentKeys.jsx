@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Cable, Maximize2, Circle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cable, Maximize2, Circle, PictureInPicture2 } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { takeNote } from '../music/record.js';
 import * as engine from '../audio/engine.js';
@@ -14,7 +14,7 @@ import HelpButton from '../onboarding/HelpButton.jsx';
 
 /** Clavier : joue l'instrument choisi avec les touches du PC, un clavier MIDI, la souris ou le doigt. */
 export default function InstrumentKeys() {
-  const { keyLayout, set, noteNames, armed } = useUI();
+  const { keyLayout, set, noteNames, armed, keysFloat } = useUI();
   const { apply } = useProject();
   const held = useRef(new Map());
   const track = useSelectedTrack();
@@ -51,6 +51,7 @@ export default function InstrumentKeys() {
           <button type="button" aria-pressed={keyLayout === 'azerty'} onClick={() => set({ keyLayout: 'azerty' })}>AZERTY</button>
           <button type="button" aria-pressed={keyLayout === 'qwerty'} onClick={() => set({ keyLayout: 'qwerty' })}>QWERTY</button>
         </div>
+        <button type="button" className={`icon-btn ${keysFloat ? 'is-on' : ''}`} aria-pressed={keysFloat} onClick={() => set({ keysFloat: !keysFloat })} aria-label={keysFloat ? 'Rattacher le clavier en bas' : 'Détacher le clavier dans une fenêtre déplaçable'} title={keysFloat ? 'Rattacher' : 'Détacher : une fenêtre à placer où tu veux'}><PictureInPicture2 size={16} aria-hidden="true" /></button>
         <HelpButton title="Clavier">
           <p>Joue l’instrument choisi avec la rangée du milieu de ton clavier ({labels.KeyA} {labels.KeyS} {labels.KeyD} {labels.KeyF}…) : ce sont les touches blanches.</p>
           <p>La rangée du dessus ({labels.KeyW} {labels.KeyE} {labels.KeyT}…) joue les touches noires.</p>

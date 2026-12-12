@@ -394,7 +394,6 @@ input { caret-color: var(--accent-2); }
 .strip--master { flex-basis: 56px; margin-left: var(--sp-2); border-color: color-mix(in oklab, var(--accent) 40%, var(--border)); }
 .strip--master .strip__name { color: var(--text); }
 
-@media (min-width: 1101px) { .transport__browser { display: none; } }
 @media (max-width: 1100px) {
   .studio__main { grid-template-columns: minmax(0, 1fr); }
   .browser { position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(300px, 86vw); translate: -100% 0; visibility: hidden; transition: translate var(--dur) var(--ease-out), visibility 0s var(--dur); box-shadow: 12px 0 32px rgb(0 0 0 / .5); }
@@ -521,3 +520,37 @@ input { caret-color: var(--accent-2); }
 .auto__empty span { max-width: 36ch; }
 /* V5 S7 : rien ne déborde sur téléphone */
 .dock__tabs { flex-wrap: wrap; row-gap: var(--sp-1); }
+
+/* V5 S5f : vues (navigateur, zone du bas) et vue détail des effets */
+@media (min-width: 1101px) { .studio__main.no-browser { grid-template-columns: minmax(0, 1fr); } .studio__main.no-browser .browser { display: none; } }
+.studio__center.no-dock { grid-template-rows: minmax(0, 1fr) !important; }
+.fxdetail { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+.fxdetail__pick { display: flex; flex-wrap: wrap; gap: 4px; }
+.fxdetail__pick button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+.fxdetail__pick button:hover { color: var(--text); }
+.fxdetail__pick button[aria-pressed="true"] { color: var(--text); border-color: var(--track); background: color-mix(in oklab, var(--track) 24%, transparent); }
+.fxdetail__pick button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.fxdetail .fx { margin: 0; }
+
+.viewbtns { display: flex; align-items: center; gap: 2px; }
+.viewbtns .icon-btn.is-on { color: var(--accent-2); }
+@media (max-width: 700px) { .viewbtns__opt { display: none; } }
+.menubar { display: flex; align-items: center; gap: 2px; padding: 2px var(--sp-3); border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); overflow-x: auto; scrollbar-width: none; }
+.menubar__btn { flex: none; height: 26px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-xs); font-weight: 500; cursor: pointer; }
+.menubar__btn:hover, .menubar__btn[aria-expanded="true"] { color: var(--text); background: var(--surface-2); }
+.menubar__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.menubar__pop { position: fixed; z-index: 60; min-width: 250px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); box-shadow: 0 14px 40px rgb(0 0 0 / .5); display: flex; flex-direction: column; }
+.menubar__item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.menubar__item:hover, .menubar__item:focus-visible { outline: none; background: color-mix(in oklab, var(--accent-2) 18%, transparent); }
+.menubar__item:disabled { color: var(--text-faint); cursor: default; background: none; }
+.menubar__check { width: 16px; display: inline-grid; place-items: center; color: var(--accent-2); }
+.menubar__label { flex: 1; }
+.menubar__item kbd, .shortcuts kbd { font: 500 var(--fs-xs) var(--f-mono); color: var(--text-faint); }
+.shortcuts { width: min(460px, calc(100vw - 24px)); padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-lg, var(--r-md)); background: var(--surface); color: var(--text); }
+.shortcuts::backdrop { background: rgb(5 0 15 / .6); }
+.shortcuts__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+.shortcuts__head h2 { font-size: var(--fs-md, 1rem); }
+.shortcuts__list { display: grid; gap: 6px; margin: 0; }
+.shortcuts__list div { display: grid; grid-template-columns: 11rem 1fr; gap: var(--sp-3); align-items: baseline; }
+.shortcuts__list dd { margin: 0; color: var(--text-muted); }
+.shortcuts kbd { color: var(--accent-2); }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Timer, Piano, GraduationCap, Mic, Disc3, ChevronDown, Layers, Music2, PanelLeft } from 'lucide-react';
+import { Play, Square, Undo2, Redo2, Download, Repeat, Volume2, Check, Loader2, Timer, Piano, GraduationCap, Mic, Disc3, ChevronDown, Layers, Music2, PanelLeft, PanelBottom, SlidersHorizontal, BadgeInfo } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { useOnboarding } from '../onboarding/onboardingStore.js';
 import { setMeta } from '../store/persistence.js';
@@ -14,13 +14,16 @@ import HelpButton from '../onboarding/HelpButton.jsx';
 import ProjectsMenu from './ProjectsMenu.jsx';
 import IdeaButton from './IdeaButton.jsx';
 import Lcd from './Lcd.jsx';
+import MenuBar from './MenuBar.jsx';
 import { Knob } from '../ui/Knob.jsx';
 import { masterVolOf, transposeOf, masterVolText, transposeText, MASTER_MAX } from '../music/master.js';
 
 export default function TransportBar() {
   const project = useProject((s) => s.project);
   const { apply, applyLive, undo, redo, past, future } = useProject();
-  const { advanced, savedAt, cabin, browserOpen, set, notify } = useUI();
+  const { advanced, savedAt, cabin, browserOpen, browserHidden, dockHidden, dock, quickHelp, set, notify } = useUI();
+  const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 1101px)').matches;
+  const help = quickHelp ?? !advanced;
   const playing = usePlaying();
   const audioReady = useAudioReady();
   const [exporting, setExporting] = useState(false);
@@ -74,6 +77,7 @@ export default function TransportBar() {
 
   return (
     <header className="transport" aria-label="Commandes du studio">
+      <MenuBar onExportWav={exportWav} onExportStems={exportStems} onExportMidi={exportMidi} />
       <div className="transport__row transport__row--app">
       <Link to="/" className="transport__logo" aria-label="P4 IN DE BEAT, retour à l’accueil">P4</Link>
       <nav className="transport__nav" aria-label="Sections">
@@ -115,7 +119,12 @@ export default function TransportBar() {
       </div>
       </div>
       <div className="transport__row transport__row--control">
-        <button type="button" className={`icon-btn transport__browser ${browserOpen ? 'is-on' : ''}`} aria-pressed={browserOpen} onClick={() => set({ browserOpen: !browserOpen })} aria-label="Navigateur : sons, instruments, effets, projets" title="Navigateur"><PanelLeft size={18} aria-hidden="true" /></button>
+        <div className="viewbtns" role="group" aria-label="Vues">
+          <button type="button" className={`icon-btn transport__browser ${(wide ? !browserHidden : browserOpen) ? 'is-on' : ''}`} aria-pressed={wide ? !browserHidden : browserOpen} onClick={() => set(wide ? { browserHidden: !browserHidden } : { browserOpen: !browserOpen })} aria-label="Navigateur : sons, instruments, effets, projets" title="Navigateur"><PanelLeft size={18} aria-hidden="true" /></button>
+          <button type="button" className={`icon-btn viewbtns__opt ${!dockHidden ? 'is-on' : ''}`} aria-pressed={!dockHidden} onClick={() => set({ dockHidden: !dockHidden })} aria-label="Zone du bas : éditeurs, mixage, effets" title="Éditeurs (zone du bas)"><PanelBottom size={18} aria-hidden="true" /></button>
+          <button type="button" className={`icon-btn viewbtns__opt ${!dockHidden && dock === 'fx' ? 'is-on' : ''}`} aria-pressed={!dockHidden && dock === 'fx'} onClick={() => set(!dockHidden && dock === 'fx' ? { dock: 'editor' } : { dock: 'fx', dockHidden: false })} aria-label="Inspecteur : effets de la piste" title="Inspecteur (effets de la piste)"><SlidersHorizontal size={18} aria-hidden="true" /></button>
+          <button type="button" className={`icon-btn viewbtns__opt ${help ? 'is-on' : ''}`} aria-pressed={help} onClick={() => set({ quickHelp: !help })} aria-label="Aide rapide : explique ce que tu survoles" title="Aide rapide"><BadgeInfo size={18} aria-hidden="true" /></button>
+        </div>
         <div className="transport__history">
           <button type="button" className="icon-btn" onClick={undo} disabled={!past.length} aria-label="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)"><Undo2 size={18} aria-hidden="true" /></button>
           <button type="button" className="icon-btn" onClick={redo} disabled={!future.length} aria-label="Refaire (Ctrl+Y)" title="Refaire (Ctrl+Y)"><Redo2 size={18} aria-hidden="true" /></button>

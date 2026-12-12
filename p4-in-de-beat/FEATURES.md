@@ -34,7 +34,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Sections nommées (Intro, Couplet, Refrain) — en blocs globaux, pas par piste
 
 ## FL Studio
-- ✗ Menus texte (Fichier, Édition, Ajouter, Vue, Options, Outils, Aide)
+- ✓ Menus texte (Fichier, Édition, Ajouter, Vue, Options, Outils, Aide) + raccourcis clavier (S5f)
 - ✓ Mode PAT / SONG (Boucle / Morceau)
 - ✓ Tempo à décimales (S3)
 - ✓ Compteur de position (mesure:temps:pas) en grand (S2)
@@ -54,10 +54,10 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Ligne de vélocité sous le piano roll (S3)
 - ✓ Effets : filtre, EQ, saturation, compresseur, reverb, écho
 - ✓ Effets en plus : flanger, phaser (S3b), saturation, reverb, écho, vocoder sur la voix (S3e)
-- ✓ Séparateur arrangement / éditeur redimensionnable (S3) ; ✗ fenêtres déplaçables
+- ✓ Séparateur arrangement / éditeur redimensionnable (S3), clavier en fenêtre déplaçable (S5f)
 
 ## Logic Pro
-- ✗ Boutons de vue : bibliothèque, inspecteur, aide rapide, éditeurs
+- ✓ Boutons de vue : navigateur, éditeurs, inspecteur (effets), aide rapide (S5f)
 - ✓ Tempo et tonalité affichés
 - ✓ Signature rythmique : 4/4, 3/4, 6/8 au choix sur l'écran (S3c)
 - ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; boucle de région = allonger un bloc, la boucle reprend (S3f)
@@ -79,7 +79,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Pistes de retour Reverb / Délai partagées (envois)
 - ✓ Mixer en bas : VU vertical en dB, valeurs chiffrées (S2)
 - ✓ Vue Info en bas (S2)
-- ✗ Vue détail du clip / des effets en bas
+- ✓ Vue détail des effets en bas : onglet Effets (S5f)
 
 ## Serato DJ Pro
 - ✓ 2 platines : titre, BPM

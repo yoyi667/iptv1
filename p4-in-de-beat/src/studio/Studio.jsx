@@ -19,6 +19,8 @@ import ExerciseBanner from '../learn/ExerciseBanner.jsx';
 import StylePicker from '../onboarding/StylePicker.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
 import InfoBar from '../help/InfoBar.jsx';
+import FloatWin from '../ui/FloatWin.jsx';
+import InstrumentKeys from './InstrumentKeys.jsx';
 import './studio.css';
 
 const CabinPanel = lazy(() => import('../cabin/CabinPanel.jsx'));
@@ -26,7 +28,7 @@ import '../onboarding/onboarding.css';
 
 export default function Studio() {
   const project = useProject((s) => s.project);
-  const { picker, advanced, toast, cabin, browserOpen, arrangeH, set, notify } = useUI();
+  const { picker, advanced, toast, cabin, browserOpen, arrangeH, browserHidden, dockHidden, quickHelp, keysFloat, keysPos, set, notify } = useUI();
   const centerRef = useRef(null);
   const [booting, setBooting] = useState(true);
   const [backupReminder, setBackupReminder] = useState(false);
@@ -127,16 +129,21 @@ export default function Studio() {
       )}
       {lessonId && <ExerciseBanner key={`${lessonId}-${project.id}`} lessonId={lessonId} onClose={() => setParams({})} />}
       {cabin && <Suspense fallback={null}><CabinPanel /></Suspense>}
-      <main className="studio__main">
+      <main className={`studio__main ${browserHidden ? 'no-browser' : ''}`}>
         <Browser />
         {browserOpen && <button type="button" className="studio__scrim" onClick={() => set({ browserOpen: false })} aria-label="Fermer le navigateur" />}
-        <div className="studio__center" ref={centerRef} style={arrangeH ? { '--arrange-h': `${arrangeH}px` } : undefined}>
+        <div className={`studio__center ${dockHidden ? 'no-dock' : ''}`} ref={centerRef} style={arrangeH ? { '--arrange-h': `${arrangeH}px` } : undefined}>
           <Arrangement />
-          <Splitter boxRef={centerRef} />
-          <Dock />
+          {!dockHidden && <Splitter boxRef={centerRef} />}
+          {!dockHidden && <Dock />}
         </div>
       </main>
-      {!advanced && <InfoBar />}
+      {(quickHelp ?? !advanced) && <InfoBar />}
+      {keysFloat && (
+        <FloatWin title="Clavier flottant" pos={keysPos} onMove={(p) => set({ keysPos: p })}>
+          <InstrumentKeys />
+        </FloatWin>
+      )}
       {allDone && <Celebration onClose={() => useOnboarding.getState().markCelebrated()} onLesson={startLesson} />}
       {toast && <p key={toast.id} className={`toast toast--${toast.kind}`} role="status">{toast.text}</p>}
     </div>

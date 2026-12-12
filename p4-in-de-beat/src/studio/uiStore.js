@@ -28,6 +28,11 @@ export const useUI = create((set) => ({
   chordExt: 'triad',
   cabin: false,
   fxTrack: null,
+  browserHidden: false, // grand écran : navigateur masqué (bouton de vue)
+  dockHidden: false, // zone du bas masquée : l'arrangement prend toute la place
+  quickHelp: null, // barre d'aide rapide : null = selon le mode (Débutant oui, Avancé non)
+  keysFloat: false, // clavier détaché dans une fenêtre flottante
+  keysPos: null, // { x, y } de la fenêtre du clavier
   launchQ: 1, // lancement d'un bloc : 0 tout de suite, 1 prochaine mesure, 2 dans 2 mesures
   armed: null, // piste armée (R) : le clavier y enregistre pendant la lecture
   pendingTrack: null,
