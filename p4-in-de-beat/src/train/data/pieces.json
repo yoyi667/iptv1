@@ -1,0 +1,79 @@
+{
+  "groups": [
+    { "id": "echauffement", "title": "Échauffement" },
+    { "id": "connus", "title": "Airs connus" },
+    { "id": "beat", "title": "Mélodies beat" },
+    { "id": "accords", "title": "Accords" },
+    { "id": "808", "title": "Basses 808" }
+  ],
+  "pieces": [
+    {
+      "id": "gamme-do", "title": "Gamme de Do", "group": "echauffement", "level": 1, "bpm": 80, "sound": "piano",
+      "hint": "Toutes les touches blanches, de Do à Do, puis on redescend.",
+      "notes": [[0,60,1],[1,62,1],[2,64,1],[3,65,1],[4,67,1],[5,69,1],[6,71,1],[7,72,1],[8,71,1],[9,69,1],[10,67,1],[11,65,1],[12,64,1],[13,62,1],[14,60,2]]
+    },
+    {
+      "id": "clair-de-lune", "title": "Au clair de la lune", "group": "connus", "level": 1, "bpm": 90, "sound": "piano",
+      "hint": "Trois notes seulement : Do, Ré, Mi.",
+      "notes": [[0,60,1],[1,60,1],[2,60,1],[3,62,1],[4,64,2],[6,62,2],[8,60,1],[9,64,1],[10,62,1],[11,62,1],[12,60,4],
+                [16,60,1],[17,60,1],[18,60,1],[19,62,1],[20,64,2],[22,62,2],[24,60,1],[25,64,1],[26,62,1],[27,62,1],[28,60,4]]
+    },
+    {
+      "id": "frere-jacques", "title": "Frère Jacques", "group": "connus", "level": 2, "bpm": 100, "sound": "piano",
+      "hint": "En Sol, que des touches blanches. Attention aux notes rapides des mesures 5 et 6.",
+      "notes": [[0,67,1],[1,69,1],[2,71,1],[3,67,1],[4,67,1],[5,69,1],[6,71,1],[7,67,1],
+                [8,71,1],[9,72,1],[10,74,2],[12,71,1],[13,72,1],[14,74,2],
+                [16,74,0.5],[16.5,76,0.5],[17,74,0.5],[17.5,72,0.5],[18,71,1],[19,67,1],
+                [20,74,0.5],[20.5,76,0.5],[21,74,0.5],[21.5,72,0.5],[22,71,1],[23,67,1],
+                [24,67,1],[25,62,1],[26,67,2],[28,67,1],[29,62,1],[30,67,2]]
+    },
+    {
+      "id": "hymne-joie", "title": "Hymne à la joie", "group": "connus", "level": 2, "bpm": 90, "sound": "piano",
+      "hint": "Cinq notes, de Do à Sol. Les notes pointées (mesures 4 et 8) durent un temps et demi.",
+      "notes": [[0,64,1],[1,64,1],[2,65,1],[3,67,1],[4,67,1],[5,65,1],[6,64,1],[7,62,1],
+                [8,60,1],[9,60,1],[10,62,1],[11,64,1],[12,64,1.5],[13.5,62,0.5],[14,62,2],
+                [16,64,1],[17,64,1],[18,65,1],[19,67,1],[20,67,1],[21,65,1],[22,64,1],[23,62,1],
+                [24,60,1],[25,60,1],[26,62,1],[27,64,1],[28,62,1.5],[29.5,60,0.5],[30,60,2]]
+    },
+    {
+      "id": "piano-rap", "title": "Piano triste rap FR", "group": "beat", "level": 1, "bpm": 90, "sound": "piano",
+      "hint": "Gamme de La mineur, une note par temps : l'ambiance des beats rap FR.",
+      "notes": [[0,69,1],[1,72,1],[2,76,1],[3,72,1],[4,67,1],[5,71,1],[6,74,1],[7,71,1],
+                [8,65,1],[9,69,1],[10,72,1],[11,69,1],[12,64,1],[13,67,1],[14,71,2]]
+    },
+    {
+      "id": "melodie-drill", "title": "Mélodie drill", "group": "beat", "level": 2, "bpm": 140, "sound": "synth",
+      "hint": "Mi mineur, rapide : commence à 70 % puis accélère. Le Fa# est une touche noire.",
+      "notes": [[0,71,1],[1.5,72,0.5],[2,71,1],[3,67,1],[4,64,1.5],[5.5,66,0.5],[6,67,2],
+                [8,71,1],[9.5,72,0.5],[10,74,1],[11,72,1],[12,71,4]]
+    },
+    {
+      "id": "reggaeton", "title": "Mélodie reggaeton", "group": "beat", "level": 2, "bpm": 95, "sound": "synth",
+      "hint": "Rythme 3-3-2 : deux notes longues puis une courte, à chaque mesure.",
+      "notes": [[0,69,1.5],[1.5,72,1.5],[3,71,1],[4,67,1.5],[5.5,69,1.5],[7,64,1],
+                [8,65,1.5],[9.5,69,1.5],[11,72,1],[12,71,1.5],[13.5,67,1.5],[15,69,1]]
+    },
+    {
+      "id": "accords-4", "title": "Les 4 accords (La m, Fa, Do, Sol)", "group": "accords", "level": 2, "bpm": 80, "sound": "piano",
+      "hint": "Trois touches en même temps, une mesure par accord. Les doigts bougent très peu d'un accord à l'autre.",
+      "notes": [[0,57,4],[0,60,4],[0,64,4],[4,53,4],[4,57,4],[4,60,4],[8,55,4],[8,60,4],[8,64,4],[12,55,4],[12,59,4],[12,62,4]]
+    },
+    {
+      "id": "accords-mineurs", "title": "Accords sombres (Ré m, Si♭, Sol m, La)", "group": "accords", "level": 3, "bpm": 90, "sound": "piano",
+      "hint": "Deux accords par mesure. Le La majeur a une touche noire (Do#).",
+      "notes": [[0,50,2],[0,53,2],[0,57,2],[2,50,2],[2,53,2],[2,58,2],[4,50,2],[4,55,2],[4,58,2],[6,49,2],[6,52,2],[6,57,2],
+                [8,50,2],[8,53,2],[8,57,2],[10,50,2],[10,53,2],[10,58,2],[12,50,2],[12,55,2],[12,58,2],[14,49,2],[14,52,2],[14,57,2]]
+    },
+    {
+      "id": "basse-rap", "title": "Basse 808 rap", "group": "808", "level": 1, "bpm": 90, "sound": "bass",
+      "hint": "Une note longue, une note courte : la basse suit les 4 accords (La, Fa, Do, Sol).",
+      "notes": [[0,45,3],[3,45,1],[4,41,3],[7,41,1],[8,48,3],[11,48,1],[12,43,3],[15,43,1]]
+    },
+    {
+      "id": "basse-drill", "title": "Basse 808 drill", "group": "808", "level": 3, "bpm": 140, "sound": "bass",
+      "hint": "Rapide et décalée, comme une vraie 808 drill. Commence au ralenti.",
+      "notes": [[0,40,1.5],[1.5,40,0.5],[2,43,1],[3,40,1],[4,38,2],[6,40,1],[7,47,1],
+                [8,40,1.5],[9.5,40,0.5],[10,43,1],[11,45,1],[12,43,2],[14,38,2]]
+    }
+  ]
+}

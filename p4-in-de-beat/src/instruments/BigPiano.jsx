@@ -6,7 +6,7 @@ import './bigpiano.css';
  * Piano en grand (V5 S6) : de `lo` à `hi`, pleine largeur, défilement horizontal sur petit écran.
  * Noms des notes (Do Ré Mi ou C D E), lettres du clavier PC sur les 17 touches jouables à partir de `pcBase`.
  */
-export default function BigPiano({ lo, hi, range = null, pcBase, labels, naming = 'fr', down, lit = [], onPress, onRelease = () => {}, compact = false }) {
+export default function BigPiano({ lo, hi, range = null, pcBase, labels, naming = 'fr', down, lit = [], onPress, onRelease = () => {}, compact = false, stage = null, held = null, marks = null }) {
   const { keys, whites } = useMemo(() => pianoLayout(lo, hi), [lo, hi]);
   const pc = useMemo(() => pcKeys(pcBase), [pcBase]);
   const zone = keys.filter((k) => !k.black && pc.has(k.midi));
@@ -21,7 +21,7 @@ export default function BigPiano({ lo, hi, range = null, pcBase, labels, naming 
   const key = (k) => {
     const code = pc.get(k.midi);
     const off = range && (k.midi < range[0] || k.midi > range[1]);
-    const cls = [`bigpiano__${k.black ? 'black' : 'white'}`, code && down.has(code) && 'is-down', lit.includes(k.midi) && 'is-lit', code && 'is-pc'].filter(Boolean).join(' ');
+    const cls = [`bigpiano__${k.black ? 'black' : 'white'}`, ((code && down.has(code)) || held?.has(k.midi)) && 'is-down', lit.includes(k.midi) && 'is-lit', marks?.[k.midi] && `is-${marks[k.midi]}`, code && 'is-pc'].filter(Boolean).join(' ');
     return (
       <button
         key={k.midi} type="button" className={cls} disabled={off}
@@ -39,6 +39,8 @@ export default function BigPiano({ lo, hi, range = null, pcBase, labels, naming 
   return (
     <div className={`bigpiano${compact ? ' bigpiano--compact' : ''}`} ref={scroller}>
       <div className="bigpiano__inner" style={{ '--whites': whites }}>
+        {stage}
+        <div className="bigpiano__deck">
         {zone.length > 0 && (
           <div className="bigpiano__zone" style={{ left: `${(zone[0].at / whites) * 100}%`, width: `${(zone.length / whites) * 100}%` }}>
             <span>Clavier PC</span>
@@ -46,6 +48,7 @@ export default function BigPiano({ lo, hi, range = null, pcBase, labels, naming 
         )}
         <div className="bigpiano__keys" role="group" aria-label={`Piano, de ${noteFull(lo, naming)} à ${noteFull(hi, naming)}`}>
           {keys.map(key)}
+        </div>
         </div>
       </div>
     </div>

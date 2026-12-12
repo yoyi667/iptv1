@@ -128,3 +128,4 @@
 @keyframes guide-pulse { 0%, 100% { outline-color: var(--accent-5); } 50% { outline-color: color-mix(in oklab, var(--accent-5) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .is-guide { animation: none; } }
 @media (max-width: 900px) { .test__grid { grid-template-columns: 1fr; } }
+.learn-box--train { border-color: color-mix(in oklab, var(--accent-2) 45%, var(--border)); }

@@ -118,3 +118,9 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Exercice dans le studio : l'outil de l'étape en cours s'allume, étapes cochées une à une.
 - [x] 4 niveaux (Débutant, Intermédiaire, Avancé, Expert) ; chaque test = 4 questions + 1 exercice, 80 % pour ouvrir le niveau suivant ; meilleur score gardé.
 - [x] Téléphone : onglets du dock et bulle d'astuce ne débordent plus.
+
+## Session 8 : mode entraînement + score
+- [x] 11 morceaux en données (`train/data/pieces.json` : gamme, airs connus, mélodies beat, accords, basses 808), un seul moteur `train/trainer.js`.
+- [x] Notes qui descendent vers le grand piano (`train/FallingNotes.jsx`, même défilement que les touches), décompte de 4 temps, démo animée.
+- [x] Vitesse 50-100 %, mode attente (la musique attend la bonne note, à ton rythme), passage de 2 mesures en boucle.
+- [x] Score justesse + rythme en %, 1 à 3 étoiles, record gardé (morceau entier, 100 %, sans attente). Souris, doigt, clavier PC, MIDI.

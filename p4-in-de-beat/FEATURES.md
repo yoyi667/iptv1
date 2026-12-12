@@ -11,6 +11,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Panneau gauche : navigateur (sons, instruments, effets, projets) ; ✗ favoris
 - ✓ Panneau Info / aide rapide en bas qui explique l'élément survolé (S5)
 - ✓ Leçons guidées : outil concerné allumé, étapes cochées, 4 niveaux avec test (quiz + exercice, 80 %) ; leçons en fichiers JSON (S7)
+- ✓ Mode entraînement : notes qui descendent vers le piano, décompte, ralenti 50-100 %, mode attente, boucle, démo, score justesse + rythme, étoiles, record (S8)
 
 ## GarageBand iPad
 - ✓ Projets (ouvrir / nouveau)

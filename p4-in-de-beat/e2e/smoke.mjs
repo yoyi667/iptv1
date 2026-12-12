@@ -243,6 +243,29 @@ try {
   await page.waitForSelector('.level');
   await page.waitForTimeout(300);
   check('Test réussi : gardé après rechargement', !(await page.locator('.level >> nth=1').getAttribute('class')).includes('is-locked'));
+
+  // --- V5 S8 : mode entraînement (notes qui descendent, mode attente, score) ---
+  await page.goto(`${URL}/apprendre`);
+  await page.waitForSelector('.levels');
+  await page.click('a:has-text("S’entraîner au piano")');
+  await page.waitForSelector('.train-row');
+  check('Entraînement : au moins 10 morceaux', (await page.locator('.train-row').count()) >= 10);
+  await page.click('.train-row >> text=Au clair de la lune');
+  await page.waitForSelector('canvas.train-stage');
+  await page.click('button:has-text("Écouter la démo")');
+  await page.waitForTimeout(3300);
+  check('Entraînement : démo animée (touches allumées)', (await page.locator('.train-hud').textContent()).includes('Démo') && (await page.locator('.bigpiano .is-lit').count()) > 0);
+  await page.click('button:has-text("Arrêter la démo")');
+  await page.click('.train-toggle >> text=Mode attente');
+  await page.click('.train-controls__main button:has-text("Jouer")');
+  await page.waitForTimeout(3000); // décompte : 4 temps à 90 BPM
+  const KEY = { 60: 'KeyA', 62: 'KeyS', 64: 'KeyD' };
+  const lune = [60, 60, 60, 62, 64, 62, 60, 64, 62, 62, 60];
+  for (const n of [...lune, ...lune]) { await page.keyboard.press(KEY[n]); await page.waitForTimeout(70); }
+  await page.waitForSelector('.train-result', { timeout: 8000 }).catch(() => {});
+  const res = (await page.locator('.train-result').textContent().catch(() => '')) ?? '';
+  check('Entraînement : mode attente joué juste = 100 %', res.includes('100 %') && res.includes('22 notes justes sur 22'), res.slice(0, 90));
+  check('Entraînement : pas de record en mode attente', res.includes('Pour un record'));
   await page.goto(`${URL}/decortiquer/drill`);
   await page.click('.layer__play >> nth=0');
   await page.waitForTimeout(600);

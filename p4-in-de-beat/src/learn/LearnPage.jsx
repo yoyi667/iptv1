@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, BookOpen, Layers, Lock, Trophy, ClipboardCheck } from 'lucide-react';
+import { Check, BookOpen, Layers, Lock, Trophy, ClipboardCheck, Music } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader.jsx';
 import { LEVELS, LESSONS } from './lessons.js';
 import { levelOpen, PASS } from './engine.js';
@@ -71,6 +71,11 @@ export default function LearnPage() {
             })}
           </div>
           <aside className="learn-side">
+            <section className="learn-box learn-box--train" aria-labelledby="train-title">
+              <h2 id="train-title"><Music size={18} aria-hidden="true" /> Entraînement</h2>
+              <p>Les notes descendent vers le piano : joue-les au bon moment. Ralenti, mode attente, boucle, puis 3 étoiles à gagner.</p>
+              <Link to="/apprendre/entrainement" className="btn btn--primary btn--sm">S’entraîner au piano</Link>
+            </section>
             <section className="learn-box" aria-labelledby="dec-title">
               <h2 id="dec-title"><Layers size={18} aria-hidden="true" /> Décortiquer un beat</h2>
               <p>Écoute un beat couche par couche : la batterie seule, puis la basse, puis la mélodie.</p>
