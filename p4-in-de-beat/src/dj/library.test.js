@@ -52,3 +52,23 @@ describe('bibliothèque (S4)', () => {
     expect(h[0].title).toBe('t59');
   });
 });
+
+describe('playlists', async () => {
+  const { newPlaylist, addToPlaylist, removeFromPlaylist, moveInPlaylist, deletePlaylist, parsePlaylists } = await import('./library.js');
+  it('crée, remplit, range et vide une playlist', () => {
+    let l = newPlaylist([], '  Soirée  ');
+    expect(l[0].name).toBe('Soirée');
+    const id = l[0].id;
+    l = addToPlaylist(addToPlaylist(addToPlaylist(l, id, 'a'), id, 'b'), id, 'a');
+    expect(l[0].items).toEqual(['a', 'b']);
+    expect(moveInPlaylist(l, id, 'b', -1)[0].items).toEqual(['b', 'a']);
+    expect(moveInPlaylist(l, id, 'a', -1)[0].items).toEqual(['a', 'b']);
+    expect(removeFromPlaylist(l, id, 'a')[0].items).toEqual(['b']);
+    expect(deletePlaylist(l, id)).toEqual([]);
+    expect(newPlaylist(l, '')[1].name).toBe('Playlist 2');
+  });
+  it('relit les playlists enregistrées sans planter', () => {
+    expect(parsePlaylists('nope')).toEqual([]);
+    expect(parsePlaylists('[{"id":"x","name":"A","items":["a",3]}, 5]')).toEqual([{ id: 'x', name: 'A', items: ['a'] }]);
+  });
+});

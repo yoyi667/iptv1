@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { STEMS } from './stems.js';
 import { Play, Pause, Loader2, Eraser } from 'lucide-react';
 import { useDJ, act } from './djStore.js';
 import { FX } from './djEngine.js';
@@ -9,7 +10,7 @@ import { Jog, Knob } from './controls.jsx';
 const pct = (r) => `${r >= 1 ? '+' : '−'}${Math.abs((r - 1) * 100).toFixed(1).replace('.', ',')} %`;
 
 /** Une platine : onde, lecture, CUE, jog, tempo, SYNC, key lock, 8 repères, boucles, effet. */
-export default function Deck({ id, onFile }) {
+export default function Deck({ id, onFile, onStem }) {
   const d = useDJ((s) => s[id]);
   const loading = useDJ((s) => s.loading[id]);
   const [erase, setErase] = useState(false);
@@ -58,7 +59,7 @@ export default function Deck({ id, onFile }) {
         <span className="deck__letter" aria-hidden="true">{id}</span>
         <div className="deck__title">
           <b>{loading || d.title || 'Platine vide'}</b>
-          <small>{d.loaded ? <>{d.style && <>{d.style} · </>}Original {d.bpm.toFixed(1).replace('.', ',')} BPM{d.key && <> · <span className="deck__key" title="Tonalité du morceau">{d.key}</span></>} · <span data-clock={id}>0:00</span></> : 'Charge une instru ci-dessous, ou glisse un fichier ici.'}</small>
+          <small>{d.loaded ? <>{d.artist && <><span className="deck__artist">{d.artist}</span> · </>}{d.style && <>{d.style} · </>}Original {d.bpm.toFixed(1).replace('.', ',')} BPM{d.key && <> · <span className="deck__key" title="Tonalité du morceau">{d.key}</span></>} · <span data-clock={id}>0:00</span></> : 'Charge une instru ci-dessous, ou glisse un fichier ici.'}</small>
         </div>
         <div className="deck__bpm" aria-label="Tempo joué">
           {loading ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <>{d.loaded ? (d.bpm * d.rate).toFixed(1).replace('.', ',') : '—'}<small>BPM</small></>}
@@ -115,6 +116,14 @@ export default function Deck({ id, onFile }) {
         <p className="deck__padhint">{PAD_MODES.find((m) => m.id === mode).hint}</p>
       </div>
 
+      <div className="deck__section deck__stems" role="group" aria-label={`Pistes séparées, platine ${id}`}>
+        <span className="deck__label">Pistes</span>
+        {STEMS.map((s, k) => (
+          <button key={s.id} type="button" className={`stem ${d.stemOn[k] ? 'is-on' : ''}`} aria-pressed={d.stemOn[k]} disabled={!d.loaded} onClick={() => onStem(id, k)}
+            aria-label={`${s.label}, platine ${id} : ${d.stemOn[k] ? 'appuie pour couper' : 'appuie pour remettre'}`} title={d.stemOn[k] ? `Couper : ${s.label.toLowerCase()}` : `Remettre : ${s.label.toLowerCase()}`}>{s.short}</button>
+        ))}
+        <small className="deck__stemnote">{!d.loaded ? '' : d.source === 'beat' ? 'Vraies pistes de ton instru' : 'Approché : séparé par fréquences'}</small>
+      </div>
       <div className="deck__section deck__fx">
         <span className="deck__label">Effets</span>
         <div className="fxslots">

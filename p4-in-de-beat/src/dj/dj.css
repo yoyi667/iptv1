@@ -99,6 +99,15 @@
 /* Bibliothèque */
 .chip { height: 28px; padding: 0 var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-weight: 700; font-size: var(--fs-xs); }
 .chip:hover { color: var(--text); border-color: var(--text-faint); background: var(--surface-3); }
+.chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.chip:disabled { opacity: .4; cursor: default; }
+.chip--icon { width: 28px; padding: 0; display: inline-grid; place-items: center; }
+.pl { display: flex; flex-direction: column; gap: var(--sp-2); }
+.pl__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.pl__new { display: flex; gap: var(--sp-2); }
+.pl__new input { width: 180px; height: 30px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-sm); }
+.pl__new input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.lib__c-num { width: 3ch; color: var(--text-faint); font-family: var(--f-mono); }
 .dj__files { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .dj__note, .dj__empty { margin: 0; color: var(--text-faint); font-size: var(--fs-xs); }
 .dj__empty { font-size: var(--fs-sm); }
@@ -214,3 +223,14 @@
 .phones__hint.is-warn { color: var(--warning); }
 .jog.is-scratch { cursor: grabbing; box-shadow: 0 6px 18px rgb(0 0 0 / .45), 0 0 0 2px var(--deck); }
 .jog.is-scratch .jog__platter i { background: var(--text); }
+
+/* V5 S5h : pistes séparées et artiste */
+.deck__stems { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.stem { height: 30px; min-width: 64px; padding: 0 var(--sp-3); border-radius: var(--r-sm); border: 1px solid var(--border); background: transparent; color: var(--text-faint); font: 700 var(--fs-xs) var(--f-body, inherit); text-decoration: line-through; cursor: pointer; }
+.stem.is-on { color: var(--text); background: color-mix(in oklab, var(--deck, var(--accent-2)) 22%, transparent); border-color: color-mix(in oklab, var(--deck, var(--accent-2)) 60%, transparent); text-decoration: none; }
+.stem:hover:not(:disabled) { border-color: var(--text-faint); }
+.stem:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.stem:disabled { opacity: .45; cursor: default; }
+.deck__stemnote { color: var(--text-faint); font-size: .6875rem; }
+.deck__artist { color: var(--text-muted); font-weight: 600; }
+.lib__artist { color: var(--text-faint); }

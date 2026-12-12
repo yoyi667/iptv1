@@ -44,9 +44,9 @@ export async function renderProject(project, { loops = 2, media = null, only = n
 }
 
 /** Pour le DJ : on rend 2 boucles, puis on répète la 2e (déjà « lancée », avec les queues de reverb) → `loops` boucles. Bien plus rapide. */
-export async function renderForDJ(project, loops = 4) {
-  if (project.song?.mode === 'song' || loopsToRender(project, 2) > 2) return renderProject(project, { loops });
-  const buf = await renderProject(project, { loops: 2 });
+export async function renderForDJ(project, loops = 4, extra = {}) {
+  if (project.song?.mode === 'song' || loopsToRender(project, 2) > 2) return renderProject(project, { loops, ...extra });
+  const buf = await renderProject(project, { loops: 2, ...extra });
   const L = Math.round(loopSeconds(project) * buf.sampleRate);
   const channels = [0, 1].map((c) => {
     const src = buf.getChannelData(c);

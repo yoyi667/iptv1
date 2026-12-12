@@ -1,4 +1,5 @@
 /** Moteur DJ : 2 platines (lecteur normal + lecteur « key lock »), EQ 3 bandes, filtre, effets, crossfader, VU, enregistrement. */
+import { createStemRouter } from './stems.js';
 import * as Tone from 'tone';
 import { outputFor } from '../audio/output.js';
 import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, bandPeaks, poolBands, eqDb, scratchRate } from './math.js';
@@ -33,8 +34,11 @@ function createDeck(out, cueBus) {
   input.chain(eq, filter, pre, fader, out);
   pre.connect(cueTap);
   fader.connect(meter);
-  const player = new Tone.Player().connect(input);
-  const grain = new Tone.GrainPlayer({ grainSize: 0.12, overlap: 0.06 }).connect(input);
+  const stems = createStemRouter(input); // V5 S5h : pistes séparées (batterie, basse, voix)
+  const player = new Tone.Player().connect(stems.plain);
+  const grain = new Tone.GrainPlayer({ grainSize: 0.12, overlap: 0.06 }).connect(stems.plain);
+  const entry = () => (st.stemBuf ? stems.multi : stems.plain);
+  const route = () => [player, grain].forEach((n) => { n.disconnect(); n.connect(entry()); });
   const fxNodes = Array(FX_SLOTS).fill(null); // 3 effets en chaîne : filtre → FX1 → FX2 → FX3 → volume
   let lastStart = 0;
   let bendTimer = null;
@@ -44,7 +48,7 @@ function createDeck(out, cueBus) {
   const st = {
     buffer: null, title: '', source: null, bpm: 120, firstBeat: 0, duration: 0, overview: null, detail: null,
     rate: 1, range: 0.08, keyLock: false, playing: false, cue: 0, hot: Array(8).fill(null), loop: null, bend: 0,
-    fx: Array.from({ length: FX_SLOTS }, () => ({ kind: null, amount: 0.5 })), kill: { low: false, mid: false, high: false }, vinyl: true, scratching: false, pfl: false, slicer: false, pitch: 0, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', anchor: { pos: 0, time: 0, rate: 1 },
+    fx: Array.from({ length: FX_SLOTS }, () => ({ kind: null, amount: 0.5 })), kill: { low: false, mid: false, high: false }, vinyl: true, scratching: false, pfl: false, slicer: false, pitch: 0, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', artist: '', stemBuf: null, stemOn: [true, true, true], anchor: { pos: 0, time: 0, rate: 1 },
   };
   const src = () => (st.keyLock ? grain : player);
   const eff = () => st.rate * (1 + st.bend);
@@ -67,13 +71,14 @@ function createDeck(out, cueBus) {
     st, meter,
     pos,
     effBpm: () => st.bpm * eff(),
-    load(buffer, { title, bpm, firstBeat = 0, source, key = '', style = '' }) {
+    load(buffer, { title, bpm, firstBeat = 0, source, key = '', style = '', artist = '' }) {
       deck.pause();
       player.buffer = buffer; grain.buffer = buffer; grain.detune = 0; revBuf = null;
+      st.stemBuf = null; st.stemOn = [true, true, true]; [0, 1, 2].forEach((k) => stems.set(k, true)); route();
       // Onde en 3 bandes (graves / médiums / aigus) : 120 cases par seconde, et 900 pour la vue d'ensemble.
       const detail = bandPeaks(buffer.getChannelData(0), buffer.sampleRate, Math.ceil(buffer.duration * 120));
       Object.assign(st, {
-        buffer, title, source, key, style, bpm, firstBeat, duration: buffer.duration, cue: firstBeat, hot: Array(8).fill(null), loop: null, slicer: false, pitch: 0,
+        buffer, title, source, key, style, artist, bpm, firstBeat, duration: buffer.duration, cue: firstBeat, hot: Array(8).fill(null), loop: null, slicer: false, pitch: 0,
         overview: poolBands(detail, 900), detail, anchor: { pos: firstBeat, time: now(), rate: eff() },
       });
       setLoopNodes();
@@ -162,6 +167,16 @@ function createDeck(out, cueBus) {
       scr = { was, pos: pos(), dir: 0, node: null, t: now(), idle: null };
       st.scratching = true;
     },
+    /** Remplace le son par ses pistes séparées (6 canaux), sans perdre la position. */
+    setStems(buf6) {
+      const was = st.playing; const p = pos();
+      if (was) deck.pause();
+      player.buffer = buf6; grain.buffer = buf6; revBuf = null;
+      st.stemBuf = buf6; route();
+      deck.seek(p);
+      if (was) deck.play();
+    },
+    setStem(k, on) { st.stemOn = st.stemOn.map((v, i) => (i === k ? on : v)); stems.set(k, on); },
     scratchMove(deg) {
       if (!scr) return;
       const t = now();
@@ -173,11 +188,12 @@ function createDeck(out, cueBus) {
       const dir = Math.sign(rate);
       if (dir && dir !== scr.dir) {
         scr.node?.stop();
-        if (dir < 0 && !revBuf) revBuf = reverseBuffer(raw(), st.buffer.get());
+        const playing = (st.stemBuf ?? st.buffer).get();
+        if (dir < 0 && !revBuf) revBuf = reverseBuffer(raw(), playing);
         const n = raw().createBufferSource();
-        n.buffer = dir > 0 ? st.buffer.get() : revBuf;
+        n.buffer = dir > 0 ? playing : revBuf;
         n.playbackRate.value = Math.abs(rate);
-        Tone.connect(n, input);
+        Tone.connect(n, entry());
         n.start(0, dir > 0 ? scr.pos : st.duration - scr.pos);
         scr.node = n; scr.dir = dir;
       } else if (scr.node) scr.node.playbackRate.setTargetAtTime(Math.abs(rate), raw().currentTime, 0.012);

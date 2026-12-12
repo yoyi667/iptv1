@@ -21,6 +21,8 @@ import { Knob } from './controls.jsx';
 import Library from './Library.jsx';
 import { keyName, pushHistory } from './library.js';
 import { detectKey } from './keyDetect.js';
+import { readTags } from './tags.js';
+import { stemGroups, packStems } from './stems.js';
 
 const HISTORY_KEY = 'p4:dj-history';
 const readHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) ?? []; } catch { return []; } };
@@ -28,6 +30,7 @@ import '../studio/studio.css';
 import './dj.css';
 
 const rendered = new Map(); // instrus déjà préparées (id + date de modif)
+const onDeck = {}; // V5 S5h : instru P4 chargée sur chaque platine (pour la séparer en pistes)
 const DECKS = ['A', 'B'];
 const db2 = (v) => `${v > 0 ? '+' : ''}${Math.round(v)} dB`;
 
@@ -178,6 +181,7 @@ export default function DJPage() {
         rendered.set(key, item);
       }
       act(deck, (k) => k.load(item.buffer, { title: item.title, bpm: item.bpm, firstBeat: 0, source: 'beat', key: item.key, style: item.style }));
+      onDeck[deck] = { id: entry.id, key };
       remember({ title: item.title, style: item.style, bpm: item.bpm, key: item.key, deck, beatId: entry.id });
     } catch {
       say('Cette instru n’a pas pu être préparée. Ouvre-la dans le studio, puis réessaie.', 'error');
@@ -189,19 +193,46 @@ export default function DJPage() {
     setLoading(deck, 'Analyse du fichier…');
     try {
       await Tone.start();
-      const audio = await Tone.getContext().rawContext.decodeAudioData(await file.arrayBuffer());
+      const bytes = await file.arrayBuffer();
+      const tags = readTags(bytes); // V5 S5h : titre et artiste écrits dans le fichier
+      const audio = await Tone.getContext().rawContext.decodeAudioData(bytes);
       let bpm = 120;
       let firstBeat = 0;
       try { const g = await guess(audio); bpm = g.tempo ?? g.bpm; firstBeat = g.offset ?? 0; } catch { say('Tempo introuvable : 120 BPM par défaut. Corrige avec ÷ 2 / × 2 si besoin.'); }
-      const title = file.name.replace(/\.[^.]+$/, '');
+      const title = tags.title || file.name.replace(/\.[^.]+$/, '');
+      const { artist } = tags;
       setLoading(deck, 'Recherche de la tonalité…');
       await new Promise((r) => setTimeout(r, 30)); // laisse le message s'afficher
       const key = keyName(detectKey(audio.getChannelData(0), audio.sampleRate)); // V5 S4c : pour le mix harmonique
-      act(deck, (k) => k.load(new Tone.ToneAudioBuffer(audio), { title, bpm, firstBeat, source: 'file', style: 'Fichier', key }));
-      remember({ title, style: 'Fichier', bpm, key, deck });
+      act(deck, (k) => k.load(new Tone.ToneAudioBuffer(audio), { title, bpm, firstBeat, source: 'file', style: 'Fichier', key, artist }));
+      onDeck[deck] = null;
+      remember({ title, artist, style: 'Fichier', bpm, key, deck });
     } catch {
       say('Ce fichier ne peut pas être lu. Essaie un MP3, un WAV ou un M4A.', 'error');
     } finally { setLoading(deck, null); }
+  };
+  /** Coupe ou rend une piste (batterie, basse, voix). Instru P4 : ses vraies pistes, préparées au 1er appui. */
+  const toggleStem = async (deck, k) => {
+    const d = useDJ.getState()[deck];
+    const src = onDeck[deck];
+    if (d.source === 'beat' && !d.stemReal && src) {
+      const { setLoading } = useDJ.getState();
+      setLoading(deck, 'Séparation des pistes…');
+      try {
+        const item = rendered.get(src.key);
+        if (!item.stems) {
+          const p = await db.loadProject(src.id);
+          const parts = [];
+          for (const only of stemGroups(p)) parts.push(await renderForDJ(p, 4, { only, bare: true }));
+          item.stems = Tone.ToneAudioBuffer.fromArray(packStems(parts.map((b) => [b.getChannelData(0), b.getChannelData(Math.min(1, b.numberOfChannels - 1))])));
+        }
+        act(deck, (kk) => kk.setStems(item.stems));
+      } catch {
+        say('Séparation impossible pour cette instru. Réessaie.', 'error');
+        return;
+      } finally { setLoading(deck, null); }
+    }
+    act(deck, (kk) => kk.setStem(k, !d.stemOn[k]));
   };
   const pickFile = (deck) => (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) loadFile(deck, f); };
 
@@ -309,7 +340,7 @@ export default function DJPage() {
         </p>
 
         <div className="dj__desk">
-          <Deck id="A" onFile={loadFile} />
+          <Deck id="A" onFile={loadFile} onStem={toggleStem} />
           <section className="djmix" aria-label="Table de mixage">
             <div className="djmix__chans"><Channel id="A" /><div className="vu-v vu-v--master" data-level="master" aria-label="Niveau total" role="img"><i /></div><Channel id="B" /></div>
             <label className="xfade">
@@ -319,7 +350,7 @@ export default function DJPage() {
             </label>
             <PhonesOut />
           </section>
-          <Deck id="B" onFile={loadFile} />
+          <Deck id="B" onFile={loadFile} onStem={toggleStem} />
         </div>
 
         <section className="dj__pads" aria-labelledby="pads-title">

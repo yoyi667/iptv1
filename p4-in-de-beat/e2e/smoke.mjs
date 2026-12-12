@@ -479,10 +479,10 @@ try {
   // --- V3 : DJ ---
   const dir = mkdtempSync(join(tmpdir(), 'p4-'));
   const wav = join(dir, 'clics-128.wav');
-  writeFileSync(wav, clickTrack(128, 20));
+  writeFileSync(wav, withArtist(clickTrack(128, 20), 'DJ Test'));
   await page.click('.transport__nav >> text=DJ');
   await page.waitForSelector('.lib tbody tr');
-  await page.click('.lib tbody tr .chip >> nth=0');
+  await page.click('.lib tbody tr [aria-label^="Charger"] >> nth=0');
   await page.waitForFunction(() => !document.querySelector('.deck--A .deck-play').disabled, null, { timeout: 60000 }).catch(() => {});
   check('DJ : instru chargée sur A', !(await page.isDisabled('.deck--A .deck-play')));
   await page.setInputFiles('.dj__files label:nth-of-type(2) input', wav);
@@ -490,6 +490,23 @@ try {
   const bpmB = await page.textContent('.deck--B .deck__bpm');
   check('DJ : BPM auto du fichier', bpmB.startsWith('128'), bpmB);
   check('DJ S4c : tonalité cherchée pour le fichier', ((await page.textContent('.deck--B .deck__key').catch(() => '')) || '').length > 2);
+  // --- V5 S5h : artiste, pistes séparées, playlists ---
+  check('DJ S5h : artiste du fichier affiché', ((await page.textContent('.deck--B .deck__artist').catch(() => '')) || '') === 'DJ Test');
+  await page.click('.deck--A .stem >> nth=0');
+  await page.waitForFunction(() => document.querySelector('.deck--A .stem')?.getAttribute('aria-pressed') === 'false', null, { timeout: 60000 }).catch(() => {});
+  check('DJ S5h : batterie coupée (vraies pistes de l’instru)', (await page.getAttribute('.deck--A .stem >> nth=0', 'aria-pressed')) === 'false' && (await page.textContent('.deck--A .deck__stemnote')).includes('Vraies pistes'));
+  await page.click('.deck--A .stem >> nth=0');
+  await page.click('.deck--B .stem >> nth=1');
+  check('DJ S5h : fichier, basse coupée (approché)', (await page.getAttribute('.deck--B .stem >> nth=1', 'aria-pressed')) === 'false' && (await page.textContent('.deck--B .deck__stemnote')).includes('Approché'));
+  await page.click('.deck--B .stem >> nth=1');
+  await page.click('.lib__tabs button:has-text("Playlists")');
+  await page.fill('.pl__new input', 'Soirée');
+  await page.click('.pl__new button');
+  await page.click('.lib__tabs button:has-text("Mes instrus")');
+  await page.click('.lib tbody tr [aria-label*="à la playlist"] >> nth=0');
+  await page.click('.lib__tabs button:has-text("Playlists")');
+  check('DJ S5h : playlist créée avec une instru', (await page.locator('.pl .lib tbody tr').count()) === 1 && (await page.textContent('.pl select')).includes('Soirée'));
+  await page.click('.lib__tabs button:has-text("Mes instrus")');
   // --- V5 S4 ---
   check('DJ S4 : tonalité affichée sur A', ((await page.textContent('.deck--A .deck__key').catch(() => '')) || '').length > 2);
   check('DJ S4 : bibliothèque en colonnes (BPM, tonalité)', /\d/.test(await page.textContent('.lib tbody tr td.lib__c-bpm')) && (await page.textContent('.lib tbody tr td.lib__c-key')) !== '—');
@@ -657,6 +674,16 @@ function clickTrack(bpm, seconds, sr = 44100) {
     b.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
   }
   return b;
+}
+/** Ajoute un artiste (morceau LIST/INFO) à un WAV. */
+function withArtist(wav, artist) {
+  const txt = Buffer.from(`${artist}\0`, 'latin1');
+  const pad = txt.length % 2 ? Buffer.alloc(1) : Buffer.alloc(0);
+  const info = Buffer.concat([Buffer.from('INFO'), Buffer.from('IART'), Buffer.from(new Uint32Array([txt.length]).buffer), txt, pad]);
+  const list = Buffer.concat([Buffer.from('LIST'), Buffer.from(new Uint32Array([info.length]).buffer), info]);
+  const out = Buffer.concat([wav, list]);
+  out.writeUInt32LE(out.length - 8, 4);
+  return out;
 }
 const failed = results.filter((r) => !r).length;
 console.log(failed ? `\n${failed} échec(s)` : '\nTout est vert.');
