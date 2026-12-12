@@ -321,6 +321,16 @@ try {
   await page.waitForTimeout(700);
   check('Swing : 60 %, exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
   await page.click('[aria-label="Niveau d’affichage"] >> text=Débutant');
+
+  // --- V5 S12 : leçons du niveau Expert ---
+  await page.goto(`${URL}/apprendre/tresillo`);
+  await page.click('text=Faire l’exercice dans le studio');
+  await page.waitForSelector('.lesson-banner');
+  await page.waitForTimeout(900);
+  check('Tresillo : la boîte à rythmes est allumée', (await page.locator('.drum__steps.is-guide').count()) === 1);
+  for (const c of [1, 4, 7, 9, 12, 15]) await page.click(`[aria-label="Percu, case ${c}"]`);
+  await page.waitForTimeout(700);
+  check('Tresillo : 3-3-2 posé, exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
   await page.goto(`${URL}/apprendre/tonalite`);
   await page.waitForSelector('.lesson__body');
   check('Leçon tonalité : lien vers Frère Jacques', (await page.locator('a[href="/apprendre/entrainement/frere-jacques"]').count()) === 1);

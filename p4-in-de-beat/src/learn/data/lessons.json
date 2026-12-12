@@ -373,6 +373,82 @@
        }
       ]
      }
+    },
+    {
+     "id": "morceau-complet",
+     "title": "Le morceau complet",
+     "minutes": 4,
+     "body": [
+      "Un vrai morceau dure 2 à 3 minutes : en général **8 blocs ou plus**, avec **3 refrains**, un [[pont|pont]], une intro et une outro.",
+      "Un plan qui marche : intro → couplet → refrain → couplet → refrain → pont → refrain → outro. Chaque refrain revient un peu plus fort.",
+      "Dans le studio, mode **Morceau** : ajoute des blocs avec « + Bloc », puis range-les avec les flèches. La durée s’affiche à droite."
+     ],
+     "demo": {
+      "text": "Le morceau de 6 blocs, puis le plan complet de 8 blocs.",
+      "variants": [
+       {
+        "label": "6 blocs",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "songMode"
+          ]
+         ]
+        }
+       },
+       {
+        "label": "8 blocs",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "songMode"
+          ],
+          [
+           "section",
+           "pont",
+           5
+          ],
+          [
+           "section",
+           "refrain",
+           6
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rnb",
+      "prepare": [
+       [
+        "songMode"
+       ]
+      ],
+      "text": "Construis un morceau complet.",
+      "steps": [
+       {
+        "text": "Construis au moins 8 blocs, dont 3 refrains, un pont, une intro et une outro.",
+        "tool": [
+         "[aria-label=\"Ajouter un bloc\"]"
+        ],
+        "check": [
+         {
+          "t": "song",
+          "sections": 8,
+          "refrains": 3,
+          "has": [
+           "intro",
+           "pont",
+           "outro"
+          ]
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -925,6 +1001,113 @@
        }
       ]
      }
+    },
+    {
+     "id": "tresillo",
+     "title": "Le tresillo : le rythme 3-3-2",
+     "minutes": 3,
+     "body": [
+      "Le [[tresillo|tresillo]] découpe 8 cases en **3 + 3 + 2** au lieu de 4 + 4. C’est le cœur du reggaeton, du dancehall, de l’afro et du shatta.",
+      "Sur 16 cases, ça donne les cases **1, 4, 7** puis **9, 12, 15**. Le rythme boite un peu exprès : c’est ce qui fait danser.",
+      "Dans le studio : mets-le sur la **Percu**, et garde le kick simple pour que le tresillo ressorte."
+     ],
+     "demo": {
+      "text": "Une percu droite sur les temps, puis en tresillo 3-3-2.",
+      "variants": [
+       {
+        "label": "Droite",
+        "recipe": {
+         "style": "shatta",
+         "ops": [
+          [
+           "only",
+           [
+            "kick",
+            "perc",
+            "hat",
+            "bass"
+           ]
+          ],
+          [
+           "setDrum",
+           "perc",
+           [
+            0,
+            4,
+            8,
+            12
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Tresillo",
+        "recipe": {
+         "style": "shatta",
+         "ops": [
+          [
+           "only",
+           [
+            "kick",
+            "perc",
+            "hat",
+            "bass"
+           ]
+          ],
+          [
+           "setDrum",
+           "perc",
+           [
+            0,
+            3,
+            6,
+            8,
+            11,
+            14
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "shatta",
+      "prepare": [
+       [
+        "clearDrums",
+        [
+         "perc"
+        ]
+       ]
+      ],
+      "text": "Pose un tresillo sur la Percu.",
+      "steps": [
+       {
+        "text": "Percu sur les cases 1, 4, 7, 9, 12 et 15.",
+        "tool": [
+         ".drum__steps",
+         "[data-tool=\"drums\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "drum",
+          "id": "perc",
+          "has": [
+           0,
+           3,
+           6,
+           8,
+           11,
+           14
+          ]
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -1468,6 +1651,181 @@
        }
       ]
      }
+    },
+    {
+     "id": "passage",
+     "title": "La note de passage",
+     "minutes": 4,
+     "body": [
+      "Rester dans la [[gamme|gamme]], c’est sûr. Mais une note **hors gamme**, très courte, qui glisse d’un demi-ton vers une note de la gamme ajoute de la couleur : c’est une [[passage|note de passage]].",
+      "Exemple en La mineur : Do, **Do#**, Ré. Le Do# n’est pas dans la gamme, mais il mène au Ré : l’oreille l’accepte.",
+      "Règle d’or : courte, sur un temps faible, et toujours suivie d’une note de la gamme juste à côté (1 ligne plus haut ou plus bas). Pas plus de 2 par phrase."
+     ],
+     "demo": {
+      "text": "Une mélodie dans la gamme, puis la même avec des notes de passage.",
+      "variants": [
+       {
+        "label": "Dans la gamme",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             72,
+             0,
+             4
+            ],
+            [
+             74,
+             4,
+             4
+            ],
+            [
+             76,
+             8,
+             4
+            ],
+            [
+             74,
+             12,
+             4
+            ],
+            [
+             72,
+             16,
+             4
+            ],
+            [
+             71,
+             20,
+             4
+            ],
+            [
+             69,
+             24,
+             8
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Avec passages",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             72,
+             0,
+             3
+            ],
+            [
+             73,
+             3,
+             1
+            ],
+            [
+             74,
+             4,
+             4
+            ],
+            [
+             76,
+             8,
+             3
+            ],
+            [
+             75,
+             11,
+             1
+            ],
+            [
+             74,
+             12,
+             4
+            ],
+            [
+             72,
+             16,
+             4
+            ],
+            [
+             71,
+             20,
+             3
+            ],
+            [
+             70,
+             23,
+             1
+            ],
+            [
+             69,
+             24,
+             8
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ]
+      ],
+      "text": "Glisse une note de passage dans ta mélodie.",
+      "steps": [
+       {
+        "text": "Dans le Synthé, écris au moins 4 notes, dont une hors gamme suivie d’une note de la gamme juste à côté (1 ligne).",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 4,
+          "passing": true,
+          "maxOut": 2
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -1844,6 +2202,88 @@
           "mono": true,
           "distinct": 3,
           "inScale": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "voicing",
+     "title": "Le voicing : écarter l’accord",
+     "minutes": 4,
+     "body": [
+      "Un même [[accord|accord]] peut se jouer serré (notes collées) ou **écarté** : c’est le [[voicing|voicing]]. Les notes restent les mêmes, seule leur hauteur change.",
+      "Descendre la note grave d’une [[octave|octave]] donne un son plus large, plus « cinéma ». Très utilisé en RnB et en drill mélodique.",
+      "Dans le studio : piste **Piano**, glisse la note la plus grave d’un accord 12 lignes plus bas."
+     ],
+     "demo": {
+      "text": "Les accords serrés, puis écartés : mêmes notes, son plus large.",
+      "variants": [
+       {
+        "label": "Serrés",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "pianoChords"
+          ],
+          [
+           "only",
+           [
+            "piano",
+            "kick",
+            "snare"
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Écartés",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "pianoChords"
+          ],
+          [
+           "only",
+           [
+            "piano",
+            "kick",
+            "snare"
+           ]
+          ],
+          [
+           "spread",
+           "piano"
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rnb",
+      "prepare": [
+       [
+        "pianoChords"
+       ]
+      ],
+      "text": "Écarte un accord du Piano.",
+      "steps": [
+       {
+        "text": "Dans le Piano, écarte au moins un accord : glisse sa note la plus grave 12 lignes plus bas.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "chords",
+          "span": 12
          }
         ]
        }
@@ -2708,6 +3148,96 @@
      }
     },
     {
+     "id": "808-kick",
+     "title": "808 et kick : taper ensemble",
+     "minutes": 3,
+     "body": [
+      "En rap US et en trap, la [[808|808]] démarre **en même temps** que le kick : les deux ne font qu’un, comme un seul gros coup.",
+      "Si une note de 808 tombe à côté d’un kick, les deux graves se marchent dessus et le son devient flou.",
+      "Dans le studio : regarde où tape le kick dans la boîte à rythmes, puis pose chaque note de 808 sur ces mêmes cases (la case 1 = le début d’une mesure)."
+     ],
+     "demo": {
+      "text": "Une 808 décalée du kick, puis posée pile dessus.",
+      "variants": [
+       {
+        "label": "Décalée",
+        "recipe": {
+         "style": "rapus",
+         "ops": [
+          [
+           "only",
+           [
+            "bass",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "lockBass",
+           31,
+           2
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Sur le kick",
+        "recipe": {
+         "style": "rapus",
+         "ops": [
+          [
+           "only",
+           [
+            "bass",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "lockBass",
+           31,
+           0
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapus",
+      "prepare": [
+       [
+        "clearTrack",
+        "bass"
+       ]
+      ],
+      "text": "Cale ta 808 sur le kick.",
+      "steps": [
+       {
+        "text": "Dans la Basse 808, pose au moins 4 notes de la gamme, chacune sur une case où tape le kick.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "bassOnKick",
+          "min": 4
+         },
+         {
+          "t": "notes",
+          "track": "bass",
+          "inScale": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
      "id": "motif",
      "title": "Répéter et varier un motif",
      "minutes": 4,
@@ -2925,6 +3455,252 @@
           "t": "notes",
           "track": "synth",
           "repeat": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "question-reponse",
+     "title": "Question et réponse",
+     "minutes": 4,
+     "body": [
+      "Deux instruments peuvent se parler : l’un pose une **question** (une petite phrase), l’autre **répond** juste après. Ça vient du gospel et du jazz, et c’est partout dans le rap.",
+      "La règle : ils ne jouent pas en même temps. La question reste en suspens, la réponse retombe sur la [[tonique|tonique]].",
+      "Dans le studio : écris 2 notes ou plus dans le **Synthé** en mesure 1, puis 2 notes ou plus dans le **Piano** en mesure 2."
+     ],
+     "demo": {
+      "text": "Une seule voix, puis le Synthé qui questionne et le Piano qui répond.",
+      "variants": [
+       {
+        "label": "Une voix",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "piano",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "clearTrack",
+           "piano"
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             72,
+             0,
+             2
+            ],
+            [
+             74,
+             4,
+             2
+            ],
+            [
+             76,
+             8,
+             4
+            ],
+            [
+             76,
+             16,
+             2
+            ],
+            [
+             74,
+             20,
+             2
+            ],
+            [
+             69,
+             24,
+             4
+            ],
+            [
+             72,
+             32,
+             2
+            ],
+            [
+             74,
+             36,
+             2
+            ],
+            [
+             76,
+             40,
+             4
+            ],
+            [
+             76,
+             48,
+             2
+            ],
+            [
+             74,
+             52,
+             2
+            ],
+            [
+             69,
+             56,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Question / réponse",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "piano",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             72,
+             0,
+             2
+            ],
+            [
+             74,
+             4,
+             2
+            ],
+            [
+             76,
+             8,
+             4
+            ],
+            [
+             72,
+             32,
+             2
+            ],
+            [
+             74,
+             36,
+             2
+            ],
+            [
+             76,
+             40,
+             4
+            ]
+           ]
+          ],
+          [
+           "notes",
+           "piano",
+           [
+            [
+             76,
+             16,
+             2
+            ],
+            [
+             74,
+             20,
+             2
+            ],
+            [
+             69,
+             24,
+             4
+            ],
+            [
+             76,
+             48,
+             2
+            ],
+            [
+             74,
+             52,
+             2
+            ],
+            [
+             69,
+             56,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ],
+       [
+        "clearTrack",
+        "piano"
+       ]
+      ],
+      "text": "Fais dialoguer le Synthé et le Piano.",
+      "steps": [
+       {
+        "text": "Mesure 1 : écris au moins 2 notes de la gamme dans le Synthé.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 2,
+          "inScale": true
+         }
+        ]
+       },
+       {
+        "text": "Mesure 2 : le Piano répond avec au moins 2 notes, sans jouer pendant la question.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "callResponse",
+          "a": "synth",
+          "b": "piano"
+         },
+         {
+          "t": "notes",
+          "track": "piano",
+          "min": 2,
+          "inScale": true
          }
         ]
        }
@@ -4023,6 +4799,216 @@
        }
       ]
      }
+    },
+    {
+     "id": "profondeur",
+     "title": "La profondeur : devant, derrière",
+     "minutes": 4,
+     "body": [
+      "Un mix a aussi une **profondeur** : certains sons sont devant toi, d’autres loin derrière. La [[reverb|reverb]] éloigne, le son sec rapproche.",
+      "Le kick et la [[808|808]] restent **secs**, tout devant : sinon ils deviennent mous. Les accords et les mélodies peuvent partir au fond avec de la reverb.",
+      "Dans le studio : Mixage, effets d’une piste mélodique, monte la Reverb. Vérifie que le kick et la Basse 808 n’en ont pas."
+     ],
+     "demo": {
+      "text": "Tout sec, puis le piano et le synthé envoyés au fond avec de la reverb.",
+      "variants": [
+       {
+        "label": "Tout devant",
+        "recipe": {
+         "style": "drill"
+        }
+       },
+       {
+        "label": "Avec profondeur",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "fx",
+           "piano",
+           {
+            "reverb": 0.45
+           }
+          ],
+          [
+           "fx",
+           "synth",
+           {
+            "reverb": 0.45
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "drill",
+      "text": "Éloigne une mélodie, garde les graves devant.",
+      "steps": [
+       {
+        "text": "Mets au moins 30 % de Reverb sur une piste mélodique.",
+        "tool": [
+         ".fx",
+         ".ms--fx",
+         "[data-tool=\"mix\"]"
+        ],
+        "check": [
+         {
+          "t": "fx",
+          "on": "melodic",
+          "key": "reverb",
+          "gt": 0.3
+         }
+        ]
+       },
+       {
+        "text": "Garde le kick et la Basse 808 secs (Reverb à 0).",
+        "tool": [
+         ".fx",
+         ".ms--fx",
+         "[data-tool=\"mix\"]"
+        ],
+        "check": [
+         {
+          "t": "fxMax",
+          "on": "low",
+          "key": "reverb",
+          "max": 0.05
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "mastering-export",
+     "title": "Le son final pour les plateformes",
+     "minutes": 3,
+     "body": [
+      "Les plateformes d’écoute **baissent** les sons trop forts, pour que tout soit au même niveau. Écraser ton son pour gagner du volume ne sert donc à rien : il sera baissé, et sonnera plat.",
+      "Garde de la [[dynamique|dynamique]] et un peu de marge (le VU du [[master|master]] hors du rouge). Exporte en [[wav|WAV]] : c’est la meilleure qualité.",
+      "Avant de publier : écoute au casque, sur un téléphone et en voiture. Si ton morceau tient partout, il est prêt."
+     ],
+     "demo": {
+      "text": "Un mix qui respire, puis le même écrasé : plus fort, mais plat et fatigant.",
+      "variants": [
+       {
+        "label": "Avec dynamique",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Écrasé",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "fx",
+           "piano",
+           {
+            "comp": true,
+            "drive": 0.4
+           }
+          ],
+          [
+           "mix",
+           "piano",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "fx",
+           "synth",
+           {
+            "comp": true,
+            "drive": 0.4
+           }
+          ],
+          [
+           "mix",
+           "synth",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "fx",
+           "bass",
+           {
+            "comp": true,
+            "drive": 0.4
+           }
+          ],
+          [
+           "mix",
+           "bass",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "fx",
+           "kick",
+           {
+            "comp": true,
+            "drive": 0.4
+           }
+          ],
+          [
+           "mix",
+           "kick",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "fx",
+           "snare",
+           {
+            "comp": true,
+            "drive": 0.4
+           }
+          ],
+          [
+           "mix",
+           "snare",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "fx",
+           "hat",
+           {
+            "comp": true,
+            "drive": 0.4
+           }
+          ],
+          [
+           "mix",
+           "hat",
+           {
+            "volume": 1
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "quiz": {
+      "question": "Sur une plateforme d’écoute, un son écrasé très fort…",
+      "options": [
+       "Passe plus fort que les autres",
+       "Est baissé au niveau des autres, et sonne plus plat",
+       "Est refusé"
+      ],
+      "answer": 1,
+      "why": "Les plateformes égalisent le volume : seul reste l’écrasement, qui rend le son plat."
+     }
     }
    ]
   },
@@ -4392,6 +5378,150 @@
       ],
       "answer": 1,
       "why": "Une mesure = 4 temps, donc 16 temps = 4 mesures."
+     }
+    },
+    {
+     "id": "dj-harmonique",
+     "title": "Le mix harmonique",
+     "minutes": 4,
+     "body": [
+      "Deux morceaux bien calés peuvent quand même **sonner faux** ensemble : leurs [[tonalite|tonalités]] se battent. Le [[harmonique|mix harmonique]] évite ça.",
+      "Sous le titre de chaque platine, P4 affiche la tonalité. Les choix sûrs : la **même** tonalité, ou sa **relative** (La mineur et Do majeur ont les mêmes notes).",
+      "Si ça frotte quand même, ne laisse les deux morceaux ensemble que quelques temps, ou baisse les Médiums de l’un des deux."
+     ],
+     "demo": {
+      "text": "Un beat en La mineur, puis en Do majeur : mêmes notes, ils se mélangent sans frotter.",
+      "variants": [
+       {
+        "label": "La mineur",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Do majeur",
+        "recipe": {
+         "style": "rapfr",
+         "scale": {
+          "root": "C",
+          "mode": "major"
+         }
+        }
+       }
+      ]
+     },
+     "practice": {
+      "to": "/dj",
+      "label": "Ouvrir les platines"
+     },
+     "quiz": {
+      "question": "Quelle tonalité va le mieux avec La mineur ?",
+      "options": [
+       "Do majeur",
+       "Fa# majeur",
+       "Si bémol mineur"
+      ],
+      "answer": 0,
+      "why": "Do majeur est la relative de La mineur : exactement les mêmes notes."
+     }
+    },
+    {
+     "id": "dj-oreille",
+     "title": "Caler à l’oreille, sans Sync",
+     "minutes": 4,
+     "body": [
+      "Sync est pratique, mais un vrai [[dj|DJ]] sait faire le [[calage|calage]] à l’oreille : utile quand le tempo d’un morceau est mal détecté.",
+      "Écoute les deux kicks. S’ils **galopent** (« ta-dam » au lieu d’un seul « boum »), B n’est pas au bon tempo.",
+      "Bouge **doucement** le curseur **Tempo** de B jusqu’à ce que les kicks ne fassent plus qu’un. Plus la plage du tempo est petite, plus le réglage est fin."
+     ],
+     "demo": {
+      "text": "Deux coups calés, puis qui galopent : c’est ce qu’on corrige avec le Tempo.",
+      "variants": [
+       {
+        "label": "Calés",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "kick",
+            "perc"
+           ]
+          ],
+          [
+           "setDrum",
+           "kick",
+           [
+            0,
+            4,
+            8,
+            12
+           ]
+          ],
+          [
+           "setDrum",
+           "perc",
+           [
+            0,
+            4,
+            8,
+            12
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Qui galopent",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "kick",
+            "perc"
+           ]
+          ],
+          [
+           "setDrum",
+           "kick",
+           [
+            0,
+            4,
+            8,
+            12
+           ]
+          ],
+          [
+           "setDrum",
+           "perc",
+           [
+            1,
+            5,
+            9,
+            13
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "to": "/dj",
+      "label": "Ouvrir les platines"
+     },
+     "quiz": {
+      "question": "Les kicks de A et B galopent. Que fais-tu ?",
+      "options": [
+       "Je monte le volume de B",
+       "Je bouge doucement le Tempo de B",
+       "Je coupe A"
+      ],
+      "answer": 1,
+      "why": "Le galop vient d’un tempo un peu différent : on règle le Tempo de B par petites touches."
      }
     }
    ]

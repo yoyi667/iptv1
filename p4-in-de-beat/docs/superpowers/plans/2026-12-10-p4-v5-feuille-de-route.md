@@ -141,3 +141,8 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] 9 nouvelles leçons en données : swing, couleurs rares (harmonique, phrygien), arpège, sauts d’octave de 808, motif répété, break avant le refrain, EQ soustractive, graves au centre et dynamique, effets DJ (niveau Avancé : 14 leçons).
 - [x] Moteur : contrôles « swing », « couleur de gamme », « saut d’octave », « motif recopié », « break avant refrain », « bande d’EQ baissée » ; 4 mots ajoutés au lexique.
 - [x] Test Avancé : 7 questions + 1 exercice.
+
+## Session 12 : leçons Expert
+- [x] 10 nouvelles leçons en données : tresillo, note de passage, voicing, 808 calée sur le kick, question-réponse, morceau complet, profondeur, son final pour les plateformes, mix harmonique, calage à l’oreille (niveau Expert : 14 leçons).
+- [x] Moteur : contrôles « note de passage », « accord écarté », « 808 sur le kick », « question-réponse », « effet maximum » ; démos avec accords écartés et 808 calée ; 4 mots ajoutés au lexique.
+- [x] Test Expert : 7 questions + 1 exercice. Les 4 niveaux sont complets.

@@ -15,6 +15,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Niveau Débutant complet : 13 leçons (rythme, notes, gammes, accords, basse 808, mélodie, muet / solo, mastering, platines) + liens vers l’entraînement (S9)
 - ✓ Niveau Intermédiaire complet : 13 leçons (groove, tonalité, basse sur les accords, pont, automation, master fort et propre, EQ et transitions DJ) ; le guide allume Batterie / Mélodie quand l’outil est caché.
 - ✓ Niveau Avancé complet : 14 leçons (arpège, couleurs rares, swing, sauts d’octave 808, motif, break, EQ soustractive, graves au centre, effets DJ en plus des effets).
+- ✓ Niveau Expert complet : 14 leçons (tresillo, note de passage, voicing, 808 sur le kick, question-réponse, morceau complet, profondeur, son final, mix harmonique, calage à l’oreille). Les 4 niveaux sont remplis.
 
 ## GarageBand iPad
 - ✓ Projets (ouvrir / nouveau)

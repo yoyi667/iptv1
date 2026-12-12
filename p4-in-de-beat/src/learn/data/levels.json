@@ -449,12 +449,22 @@
   {
    "id": "expert",
    "title": "Expert",
-   "text": "Le mixage (volumes, panoramique, place) et les bases du DJing.",
+   "text": "Tresillo, notes de passage, voicings, 808 calée sur le kick, question-réponse, le morceau complet, le mixage en largeur et en profondeur, le son final, puis le calage, le mix harmonique et le calage à l’oreille.",
    "lessons": [
+    "tresillo",
+    "passage",
+    "voicing",
+    "808-kick",
+    "question-reponse",
+    "morceau-complet",
     "mixage-volumes",
     "mixage-place",
+    "profondeur",
+    "mastering-export",
     "dj-bpm",
-    "dj-phrases"
+    "dj-phrases",
+    "dj-harmonique",
+    "dj-oreille"
    ],
    "test": {
     "questions": [
@@ -497,6 +507,36 @@
       ],
       "answer": 1,
       "why": "4 mesures × 4 temps = 16 temps."
+     },
+     {
+      "question": "Le tresillo découpe 8 cases en…",
+      "options": [
+       "3 + 3 + 2",
+       "4 + 4",
+       "2 + 2 + 2 + 2"
+      ],
+      "answer": 0,
+      "why": "Le tresillo, c’est 3 + 3 + 2 : les cases 1, 4 et 7."
+     },
+     {
+      "question": "Une note de passage, c’est…",
+      "options": [
+       "Une note hors gamme, courte, qui glisse vers une note de la gamme",
+       "Une note qui dure tout le morceau",
+       "Une erreur à effacer"
+      ],
+      "answer": 0,
+      "why": "Courte et juste à côté d’une note de la gamme : l’oreille l’accepte."
+     },
+     {
+      "question": "Pour mixer deux morceaux sans qu’ils sonnent faux, je regarde…",
+      "options": [
+       "Leur durée",
+       "Leur tonalité",
+       "Leur titre"
+      ],
+      "answer": 1,
+      "why": "Même tonalité ou relative : les notes vont ensemble."
      }
     ],
     "exercise": {

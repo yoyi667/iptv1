@@ -62,6 +62,10 @@ export const TERMS = {
   phrygien: { term: 'Phrygien', def: 'Une couleur de gamme mineure avec une 2e note très proche de la 1re : son côté oriental plaît en drill.' },
   mono: { term: 'Mono', def: 'Tout le son sur un seul haut-parleur (téléphone, club). Ce qui est au centre reste, ce qui est sur les côtés peut disparaître.' },
   dynamique: { term: 'Dynamique', def: 'L’écart entre les passages doux et les passages forts. Sans dynamique, tout sonne pareil et fatigue.' },
+  tresillo: { term: 'Tresillo', def: 'Un rythme qui découpe 8 cases en 3 + 3 + 2. Le cœur du reggaeton, du dancehall et de l’afro.' },
+  passage: { term: 'Note de passage', def: 'Une note hors gamme, courte, qui glisse d’un demi-ton vers une note de la gamme. Elle ajoute de la couleur.' },
+  voicing: { term: 'Voicing', def: 'La façon de placer les notes d’un accord : serrées ou écartées. Mêmes notes, son différent.' },
+  harmonique: { term: 'Mix harmonique', def: 'Enchaîner des morceaux dont les tonalités vont ensemble, pour qu’ils ne sonnent pas faux mélangés.' },
   transition: { term: 'Transition', def: 'Le passage d’un morceau à l’autre en DJ : en fondu, en coupe nette ou avec un filtre.' },
   wav: { term: 'WAV', def: 'Un fichier audio sans perte de qualité, lisible partout.' },
 };

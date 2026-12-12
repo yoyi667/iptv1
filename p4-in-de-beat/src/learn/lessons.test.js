@@ -289,3 +289,63 @@ describe('S11 : leçons du niveau Avancé', () => {
     expect(RULES.notes(getLesson('808-octaves').demo.variants[1].make(), { track: 'bass', jump: 12 })).toBe(true);
   });
 });
+
+describe('S12 : leçons du niveau Expert', () => {
+  const withNotes = (p, track, list) => ({ ...p, tracks: p.tracks.map((t) => (t.id === track ? { ...t, notes: list.map(([pitch, start, length = 2], i) => ({ id: `n${i}`, pitch, start, length, velocity: 0.8, slide: false })) } : t)) });
+  const ex = (id) => { const l = getLesson(id); const p = exerciseProject(l); return { l, p }; };
+
+  it('14 leçons Expert et 7 questions', () => {
+    const exp = LEVELS[3].lessons.map((l) => l.id);
+    expect(exp).toHaveLength(14);
+    ['tresillo', 'passage', 'voicing', '808-kick', 'question-reponse', 'morceau-complet', 'profondeur', 'mastering-export', 'dj-harmonique', 'dj-oreille'].forEach((id) => expect(exp).toContain(id));
+    expect(LEVELS[3].test.questions).toHaveLength(7);
+  });
+  it('tresillo : percu en 3-3-2', () => {
+    const { l, p } = ex('tresillo');
+    expect(l.exercise.check(setDrum(p, 'perc', [0, 3, 6, 8, 11, 14]), p)).toBe(true);
+    expect(l.exercise.check(setDrum(p, 'perc', [0, 4, 8, 12]), p)).toBe(false);
+  });
+  it('note de passage : hors gamme, glisse d’un demi-ton vers la gamme', () => {
+    const { l, p } = ex('passage');
+    expect(l.exercise.check(withNotes(p, 'synth', [[69, 0], [71, 2], [72, 4], [73, 6], [74, 8]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'synth', [[69, 0], [71, 2], [72, 4], [74, 8]]), p)).toBe(false); // aucune note de passage
+    expect(l.exercise.check(withNotes(p, 'synth', [[69, 0], [70, 2], [75, 4], [73, 6], [74, 8]]), p)).toBe(false); // trop de notes hors gamme
+  });
+  it('voicing : un accord écarté sur plus d’une octave', () => {
+    const { l, p } = ex('voicing');
+    const piano = p.tracks.find((t) => t.id === 'piano');
+    const s0 = chordStarts(piano)[0];
+    const low = Math.min(...piano.notes.filter((n) => n.start === s0).map((n) => n.pitch));
+    const spread = { ...p, tracks: p.tracks.map((t) => (t.id === 'piano' ? { ...t, notes: t.notes.map((n) => (n.start === s0 && n.pitch === low ? { ...n, pitch: low - 12 } : n)) } : t)) };
+    expect(l.exercise.check(p, p)).toBe(false);
+    expect(l.exercise.check(spread, p)).toBe(true);
+    expect(RULES.chords(getLesson('voicing').demo.variants[1].make(), { span: 12 })).toBe(true);
+  });
+  it('808 sur le kick : chaque note tombe sur un coup de kick', () => {
+    const { l, p } = ex('808-kick');
+    const kicks = p.drums.find((d) => d.id === 'kick').steps.flatMap((v, i) => (v ? [i] : []));
+    const on = [0, 16, 32, 48].flatMap((b) => kicks.map((k) => [36, b + k]));
+    expect(on.length).toBeGreaterThanOrEqual(4);
+    expect(l.exercise.check(withNotes(p, 'bass', on), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'bass', [...on, [36, kicks[0] + 1]]), p)).toBe(false); // une note à côté
+    expect(RULES.bassOnKick(getLesson('808-kick').demo.variants[1].make(), { min: 4 })).toBe(true);
+  });
+  it('question-réponse : Synthé en mesure 1, Piano en mesure 2', () => {
+    const { l, p } = ex('question-reponse');
+    const q = withNotes(p, 'synth', [[72, 0], [74, 4], [76, 8]]);
+    expect(l.exercise.check(withNotes(q, 'piano', [[76, 16], [74, 20], [69, 24]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(q, 'piano', [[76, 4], [74, 20], [69, 24]]), p)).toBe(false); // le piano coupe la question
+  });
+  it('morceau complet : 8 blocs, 3 refrains, intro, pont, outro', () => {
+    const { l, p } = ex('morceau-complet');
+    const full = ops.addSection(ops.addSection(p, 'pont'), 'refrain');
+    expect(l.exercise.check(full, p)).toBe(true);
+    expect(l.exercise.check(ops.addSection(p, 'pont'), p)).toBe(false);
+  });
+  it('profondeur : reverb sur une mélodie, kick et 808 secs', () => {
+    const { l, p } = ex('profondeur');
+    const wet = ops.setFx(p, 'piano', { reverb: 0.4 });
+    expect(l.exercise.check(wet, p)).toBe(true);
+    expect(l.exercise.check(ops.setFx(wet, 'kick', { reverb: 0.3 }), p)).toBe(false);
+  });
+});
