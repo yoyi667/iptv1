@@ -230,3 +230,62 @@ describe('S10 : leçons du niveau Intermédiaire', () => {
     expect(RULES.bassFollows(p, { min: 2 })).toBe(true);
   });
 });
+
+describe('S11 : leçons du niveau Avancé', () => {
+  const withNotes = (p, track, list) => ({ ...p, tracks: p.tracks.map((t) => (t.id === track ? { ...t, notes: list.map(([pitch, start, length = 2], i) => ({ id: `n${i}`, pitch, start, length, velocity: 0.8, slide: false })) } : t)) });
+  const ex = (id) => { const l = getLesson(id); const p = exerciseProject(l); return { l, p }; };
+
+  it('14 leçons Avancé et 7 questions', () => {
+    const adv = LEVELS[2].lessons.map((l) => l.id);
+    expect(adv).toHaveLength(14);
+    ['swing', 'couleurs', 'arpege', '808-octaves', 'motif', 'break-refrain', 'eq-soustractive', 'mastering-mono', 'dj-effets'].forEach((id) => expect(adv).toContain(id));
+    expect(LEVELS[2].test.questions).toHaveLength(7);
+  });
+  it('swing : au moins 20 %', () => {
+    const { l, p } = ex('swing');
+    expect(l.exercise.check(ops.setSwing(p, 0.3), p)).toBe(true);
+    expect(l.exercise.check(ops.setSwing(p, 0.05), p)).toBe(false);
+  });
+  it('couleurs rares : phrygien ou harmonique, puis 4 notes dedans', () => {
+    const { l, p } = ex('couleurs');
+    const phr = ops.setScale(p, 'A', 'phrygian');
+    expect(stepStates(phr, l.exercise.steps, p)).toEqual([true, false]);
+    expect(stepStates(ops.setScale(p, 'A', 'major'), l.exercise.steps, p)[0]).toBe(false);
+    expect(l.exercise.check(withNotes(phr, 'synth', [[69, 0], [70, 4], [72, 8], [74, 12]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(phr, 'synth', [[69, 0], [71, 4], [72, 8], [74, 12]]), p)).toBe(false); // Si hors phrygien
+  });
+  it('arpège : 6 notes une par une, au moins 3 différentes', () => {
+    const { l, p } = ex('arpege');
+    expect(l.exercise.check(withNotes(p, 'synth', [[57, 0], [60, 2], [64, 4], [69, 6], [64, 8], [60, 10]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'synth', [[57, 0], [60, 0], [64, 4], [69, 6], [64, 8], [60, 10]]), p)).toBe(false); // deux ensemble
+    expect(l.exercise.check(withNotes(p, 'synth', [[57, 0], [60, 2], [57, 4], [60, 6], [57, 8], [60, 10]]), p)).toBe(false); // 2 notes seulement
+  });
+  it('808 : un saut d’octave', () => {
+    const { l, p } = ex('808-octaves');
+    expect(l.exercise.check(withNotes(p, 'bass', [[36, 0], [48, 4], [36, 8], [43, 12]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'bass', [[36, 0], [43, 4], [36, 8], [43, 12]]), p)).toBe(false);
+  });
+  it('motif : 3 notes en mesure 1, recopiées en mesure 2', () => {
+    const { l, p } = ex('motif');
+    const bar1 = [[69, 0], [72, 3], [76, 6]];
+    expect(stepStates(withNotes(p, 'synth', bar1), l.exercise.steps, p)).toEqual([true, false]);
+    expect(l.exercise.check(withNotes(p, 'synth', [...bar1, [69, 16], [72, 19], [76, 22]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'synth', [...bar1, [71, 16], [72, 19], [74, 22]]), p)).toBe(false);
+  });
+  it('break : la batterie coupée juste avant un refrain', () => {
+    const { l, p } = ex('break-refrain');
+    expect(l.exercise.check(ops.toggleSectionPart(p, p.song.sections[3].id, 'drums'), p)).toBe(true);
+    expect(l.exercise.check(ops.toggleSectionPart(p, p.song.sections[0].id, 'drums'), p)).toBe(false);
+    expect(RULES.song(getLesson('break-refrain').demo.variants[1].make(), { breakBefore: true })).toBe(true);
+  });
+  it('EQ soustractive : graves baissés sur une piste mélodique', () => {
+    const { l, p } = ex('eq-soustractive');
+    expect(l.exercise.check(ops.setFx(p, 'piano', { eq: { low: -6 } }), p)).toBe(true);
+    expect(l.exercise.check(ops.setFx(p, 'bass', { eq: { low: -6 } }), p)).toBe(false);
+    expect(l.exercise.check(ops.setFx(p, 'piano', { eq: { high: -6 } }), p)).toBe(false);
+  });
+  it('démos : swing et sauts d’octave bien présents', () => {
+    expect(getLesson('swing').demo.variants[1].make().swing).toBeGreaterThan(0.2);
+    expect(RULES.notes(getLesson('808-octaves').demo.variants[1].make(), { track: 'bass', jump: 12 })).toBe(true);
+  });
+});

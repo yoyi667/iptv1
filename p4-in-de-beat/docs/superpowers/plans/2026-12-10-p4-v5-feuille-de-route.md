@@ -136,3 +136,8 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Moteur : contrôles « note de départ changée », « bloc ajouté / partie changée », « vraie courbe d’automation », « basse sur la note grave des accords » ; démos avec pont, rampe de filtre, basse qui suit.
 - [x] Guide : quand l’outil est caché, le bouton Batterie ou Mélodie s’allume d’abord (toutes les leçons) ; 8 mots ajoutés au lexique.
 - [x] Test Intermédiaire : 7 questions + 1 exercice.
+
+## Session 11 : leçons Avancé
+- [x] 9 nouvelles leçons en données : swing, couleurs rares (harmonique, phrygien), arpège, sauts d’octave de 808, motif répété, break avant le refrain, EQ soustractive, graves au centre et dynamique, effets DJ (niveau Avancé : 14 leçons).
+- [x] Moteur : contrôles « swing », « couleur de gamme », « saut d’octave », « motif recopié », « break avant refrain », « bande d’EQ baissée » ; 4 mots ajoutés au lexique.
+- [x] Test Avancé : 7 questions + 1 exercice.

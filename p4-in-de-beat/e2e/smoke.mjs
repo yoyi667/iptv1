@@ -308,6 +308,19 @@ try {
   for (let i = 0; i < 8; i += 1) await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(700);
   check('Automation : courbe dessinée au clavier, exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
+  // --- V5 S11 : leçons du niveau Avancé ---
+  await page.goto(`${URL}/apprendre/swing`);
+  await page.click('text=Faire l’exercice dans le studio');
+  await page.waitForSelector('.lesson-banner');
+  await page.waitForTimeout(900);
+  check('Swing : le choix Débutant / Avancé est allumé (curseur caché)', (await page.locator('[aria-label="Niveau d’affichage"].is-guide').count()) === 1);
+  await page.click('[aria-label="Niveau d’affichage"] >> text=Avancé');
+  await page.waitForTimeout(900);
+  check('Swing : puis le curseur Swing', (await page.locator('.swing input.is-guide').count()) === 1);
+  await page.fill('.swing input', '0.3');
+  await page.waitForTimeout(700);
+  check('Swing : 60 %, exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
+  await page.click('[aria-label="Niveau d’affichage"] >> text=Débutant');
   await page.goto(`${URL}/apprendre/tonalite`);
   await page.waitForSelector('.lesson__body');
   check('Leçon tonalité : lien vers Frère Jacques', (await page.locator('a[href="/apprendre/entrainement/frere-jacques"]').count()) === 1);

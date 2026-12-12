@@ -307,6 +307,72 @@
        }
       ]
      }
+    },
+    {
+     "id": "break-refrain",
+     "title": "Le break avant le refrain",
+     "minutes": 3,
+     "body": [
+      "Pour qu’un refrain frappe fort, on crée un **manque** juste avant : la batterie s’arrête pendant le bloc d’avant. C’est le break.",
+      "Quand le kick revient avec le refrain, l’oreille le reçoit comme une libération. Même astuce que le « drop » en électro.",
+      "Dans le studio, mode **Morceau** : sur le bloc juste avant un refrain, éteins le bouton **Batterie**."
+     ],
+     "demo": {
+      "text": "Le morceau normal, puis avec la batterie coupée dans le couplet avant le 2e refrain.",
+      "variants": [
+       {
+        "label": "Normal",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "songMode"
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Avec break",
+        "recipe": {
+         "style": "rnb",
+         "ops": [
+          [
+           "songMode"
+          ],
+          [
+           "sectionPart",
+           3,
+           "drums",
+           false
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rnb",
+      "prepare": [
+       [
+        "songMode"
+       ]
+      ],
+      "text": "Coupe la batterie juste avant un refrain.",
+      "steps": [
+       {
+        "text": "Sur le bloc juste avant un refrain, éteins le bouton Batterie.",
+        "tool": [
+         ".block__parts"
+        ],
+        "check": [
+         {
+          "t": "song",
+          "breakBefore": true
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -795,6 +861,70 @@
        }
       ]
      }
+    },
+    {
+     "id": "swing",
+     "title": "Le swing : un rythme qui balance",
+     "minutes": 3,
+     "body": [
+      "Sans [[swing|swing]], chaque coup tombe pile sur la grille : c’est carré, presque robotique. Avec du swing, une note sur deux arrive **un peu en retard** : le rythme balance.",
+      "Le rap FR et le RnB en mettent souvent (15 à 50 %). La drill et la trap restent plutôt droites.",
+      "Dans le studio : passe en mode **Avancé** (en haut à droite), puis règle le curseur **Swing** à côté de la lecture. Écoute en même temps : trop de swing sonne bancal."
+     ],
+     "demo": {
+      "text": "Le même beat tout droit, puis avec 60 % de swing.",
+      "variants": [
+       {
+        "label": "Droit",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "swing",
+           0
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Avec swing",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "swing",
+           0.3
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "swing",
+        0
+       ]
+      ],
+      "text": "Donne du swing à ton beat.",
+      "steps": [
+       {
+        "text": "Mode Avancé : monte le Swing à 20 % ou plus.",
+        "tool": [
+         ".swing input",
+         "[aria-label=\"Niveau d’affichage\"]"
+        ],
+        "check": [
+         {
+          "t": "swing",
+          "min": 0.1
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -1262,6 +1392,82 @@
      "practice": {
       "piece": "frere-jacques"
      }
+    },
+    {
+     "id": "couleurs",
+     "title": "Les couleurs rares : harmonique et phrygien",
+     "minutes": 4,
+     "body": [
+      "Majeur et mineur ne sont pas les seules couleurs. Le **mineur harmonique** monte sa 7e note : ça crée une tension, très utilisée en drill.",
+      "Le [[phrygien|phrygien]] baisse sa 2e note, juste au-dessus de la [[tonique|tonique]] : ça sonne oriental, sombre, mystérieux.",
+      "Dans le studio : grille de notes, menu **Couleur de la gamme**. Garde la même note de départ et écoute comme l’ambiance change."
+     ],
+     "demo": {
+      "text": "Le même beat en La mineur, puis en La phrygien.",
+      "variants": [
+       {
+        "label": "Mineur",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Phrygien",
+        "recipe": {
+         "style": "rapfr",
+         "scale": {
+          "root": "A",
+          "mode": "phrygian"
+         }
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ]
+      ],
+      "text": "Choisis une couleur rare, puis écris dedans.",
+      "steps": [
+       {
+        "text": "Dans la grille de notes, choisis la couleur Phrygien ou Mineur harmonique.",
+        "tool": [
+         "[aria-label=\"Couleur de la gamme\"]",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "scaleIs",
+          "modes": [
+           "phrygian",
+           "harmonicMinor"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Dans le Synthé, écris au moins 4 notes dans cette gamme.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 4,
+          "inScale": true
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -1437,6 +1643,207 @@
           "t": "chords",
           "size": 4,
           "count": 1
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "arpege",
+     "title": "L’arpège : l’accord égrené",
+     "minutes": 3,
+     "body": [
+      "Un [[arpege|arpège]], c’est un [[accord|accord]] joué **une note après l’autre** au lieu de toutes ensemble. Ça donne du mouvement sans changer l’harmonie.",
+      "Prends les notes d’un accord (La, Do, Mi pour La mineur), monte-les puis redescends. Ajoute l’octave (le La du dessus) pour aller plus loin.",
+      "Dans le studio : piste **Synthé**, une note par case, jamais deux en même temps. Les notes fantômes te montrent l’accord du Piano."
+     ],
+     "demo": {
+      "text": "L’accord de La mineur plaqué, puis égrené en arpège.",
+      "variants": [
+       {
+        "label": "Plaqué",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             57,
+             0,
+             16
+            ],
+            [
+             60,
+             0,
+             16
+            ],
+            [
+             64,
+             0,
+             16
+            ],
+            [
+             57,
+             16,
+             16
+            ],
+            [
+             60,
+             16,
+             16
+            ],
+            [
+             64,
+             16,
+             16
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Arpège",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             57,
+             0,
+             2
+            ],
+            [
+             60,
+             2,
+             2
+            ],
+            [
+             64,
+             4,
+             2
+            ],
+            [
+             69,
+             6,
+             2
+            ],
+            [
+             72,
+             8,
+             2
+            ],
+            [
+             69,
+             10,
+             2
+            ],
+            [
+             64,
+             12,
+             2
+            ],
+            [
+             60,
+             14,
+             2
+            ],
+            [
+             57,
+             16,
+             2
+            ],
+            [
+             60,
+             18,
+             2
+            ],
+            [
+             64,
+             20,
+             2
+            ],
+            [
+             69,
+             22,
+             2
+            ],
+            [
+             72,
+             24,
+             2
+            ],
+            [
+             69,
+             26,
+             2
+            ],
+            [
+             64,
+             28,
+             2
+            ],
+            [
+             60,
+             30,
+             2
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ]
+      ],
+      "text": "Égrène un accord dans le Synthé.",
+      "steps": [
+       {
+        "text": "Dans le Synthé, joue au moins 6 notes une par une (jamais deux ensemble), avec au moins 3 notes différentes de la gamme.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 6,
+          "mono": true,
+          "distinct": 3,
+          "inScale": true
          }
         ]
        }
@@ -2084,6 +2491,440 @@
          {
           "t": "bassFollows",
           "min": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "808-octaves",
+     "title": "808 : les sauts d’octave",
+     "minutes": 3,
+     "body": [
+      "Une [[808|808]] qui reste sur la même note devient vite plate. L’astuce drill : sauter à la même note **une [[octave|octave]] plus haut**, puis revenir.",
+      "Une octave, c’est 12 lignes plus haut dans la grille. La note garde son nom (Do reste Do) : ça bouge sans sortir de la gamme.",
+      "Dans le studio : piste **Basse 808**. Pose ta note grave, puis la même 12 lignes au-dessus sur un temps faible."
+     ],
+     "demo": {
+      "text": "Une 808 sur une seule note, puis avec des sauts d’octave.",
+      "variants": [
+       {
+        "label": "Plate",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "only",
+           [
+            "bass",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "bass",
+           [
+            [
+             36,
+             0,
+             6
+            ],
+            [
+             36,
+             6,
+             4
+            ],
+            [
+             36,
+             12,
+             4
+            ],
+            [
+             36,
+             16,
+             6
+            ],
+            [
+             36,
+             22,
+             4
+            ],
+            [
+             36,
+             28,
+             4
+            ],
+            [
+             36,
+             32,
+             6
+            ],
+            [
+             36,
+             38,
+             4
+            ],
+            [
+             36,
+             44,
+             4
+            ],
+            [
+             36,
+             48,
+             6
+            ],
+            [
+             36,
+             54,
+             4
+            ],
+            [
+             36,
+             60,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Sauts d’octave",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "only",
+           [
+            "bass",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "bass",
+           [
+            [
+             36,
+             0,
+             6
+            ],
+            [
+             48,
+             6,
+             4
+            ],
+            [
+             36,
+             12,
+             4
+            ],
+            [
+             36,
+             16,
+             6
+            ],
+            [
+             48,
+             22,
+             4
+            ],
+            [
+             43,
+             28,
+             4
+            ],
+            [
+             36,
+             32,
+             6
+            ],
+            [
+             48,
+             38,
+             4
+            ],
+            [
+             36,
+             44,
+             4
+            ],
+            [
+             36,
+             48,
+             6
+            ],
+            [
+             48,
+             54,
+             4
+            ],
+            [
+             44,
+             60,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "drill",
+      "prepare": [
+       [
+        "clearTrack",
+        "bass"
+       ]
+      ],
+      "text": "Fais sauter ta 808 d’une octave.",
+      "steps": [
+       {
+        "text": "Dans la Basse 808, pose au moins 4 notes de la gamme, dont deux qui se suivent à une octave d’écart (12 lignes).",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "bass",
+          "min": 4,
+          "inScale": true,
+          "jump": 12
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "motif",
+     "title": "Répéter et varier un motif",
+     "minutes": 4,
+     "body": [
+      "Les mélodies qu’on retient reposent sur un [[motif|motif]] : 3 ou 4 notes, **répétées**. La répétition rassure l’oreille.",
+      "Ensuite on **varie** : le motif revient 3 fois, et la 4e fois sa fin change. C’est la surprise qui donne envie de réécouter.",
+      "Dans le studio : écris ton motif en mesure 1 du Synthé, puis recopie-le à l’identique en mesure 2 (16 cases plus loin)."
+     ],
+     "demo": {
+      "text": "Des notes sans lien, puis un motif répété 3 fois et varié la 4e.",
+      "variants": [
+       {
+        "label": "Sans motif",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             69,
+             0,
+             2
+            ],
+            [
+             72,
+             3,
+             2
+            ],
+            [
+             76,
+             6,
+             2
+            ],
+            [
+             74,
+             16,
+             2
+            ],
+            [
+             71,
+             20,
+             2
+            ],
+            [
+             77,
+             26,
+             2
+            ],
+            [
+             72,
+             32,
+             2
+            ],
+            [
+             69,
+             37,
+             2
+            ],
+            [
+             74,
+             42,
+             2
+            ],
+            [
+             76,
+             48,
+             2
+            ],
+            [
+             71,
+             52,
+             2
+            ],
+            [
+             69,
+             58,
+             2
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Motif",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "synth",
+            "kick",
+            "snare",
+            "hat"
+           ]
+          ],
+          [
+           "notes",
+           "synth",
+           [
+            [
+             69,
+             0,
+             2
+            ],
+            [
+             72,
+             3,
+             2
+            ],
+            [
+             76,
+             6,
+             4
+            ],
+            [
+             69,
+             16,
+             2
+            ],
+            [
+             72,
+             19,
+             2
+            ],
+            [
+             76,
+             22,
+             4
+            ],
+            [
+             69,
+             32,
+             2
+            ],
+            [
+             72,
+             35,
+             2
+            ],
+            [
+             76,
+             38,
+             4
+            ],
+            [
+             74,
+             48,
+             2
+            ],
+            [
+             72,
+             51,
+             2
+            ],
+            [
+             69,
+             54,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ]
+      ],
+      "text": "Écris un motif, puis répète-le.",
+      "steps": [
+       {
+        "text": "Mesure 1 du Synthé : écris un motif d’au moins 3 notes de la gamme.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 3,
+          "inScale": true
+         }
+        ]
+       },
+       {
+        "text": "Mesure 2 : recopie-le à l’identique (mêmes notes, 16 cases plus loin).",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"notes\"]",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "repeat": 3
          }
         ]
        }
@@ -2873,6 +3714,139 @@
      }
     },
     {
+     "id": "eq-soustractive",
+     "title": "Couper plutôt que monter (EQ)",
+     "minutes": 4,
+     "body": [
+      "Quand un son manque de place, le réflexe est de le monter. Les pros font l’inverse : ils **coupent** ce qui gêne chez les autres.",
+      "Le piano, le synthé et les cordes ont des graves inutiles qui se battent avec la [[808|808]] et le kick. Baisse les **Graves** de leur [[eq|EQ]] : la basse respire, le mix s’éclaircit.",
+      "Dans le studio : Mixage, piste mélodique, effets, puis baisse la bande **Graves** de quelques dB."
+     ],
+     "demo": {
+      "text": "Le piano avec tous ses graves, puis allégé : la 808 ressort.",
+      "variants": [
+       {
+        "label": "Graves partout",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "only",
+           [
+            "piano",
+            "bass",
+            "kick"
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Piano allégé",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "only",
+           [
+            "piano",
+            "bass",
+            "kick"
+           ]
+          ],
+          [
+           "fx",
+           "piano",
+           {
+            "eq": {
+             "low": -12,
+             "mid": 0,
+             "high": 0
+            }
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "drill",
+      "text": "Allège les graves d’une piste mélodique.",
+      "steps": [
+       {
+        "text": "Sur une piste mélodique (Piano ou Synthé), baisse les Graves de l’EQ.",
+        "tool": [
+         ".fx",
+         ".ms--fx",
+         "[data-tool=\"mix\"]"
+        ],
+        "check": [
+         {
+          "t": "eq",
+          "on": "melodic",
+          "band": "low",
+          "lt": -1
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "mastering-mono",
+     "title": "Graves au centre et dynamique",
+     "minutes": 3,
+     "body": [
+      "En club et sur un téléphone, le son est souvent en [[mono|mono]] : ce qui est sur les côtés peut disparaître. Garde le kick, la [[808|808]] et la voix **au centre**.",
+      "Les instruments aigus (charley, accords, effets) peuvent aller sur les côtés : ça élargit sans risque.",
+      "Garde aussi de la [[dynamique|dynamique]] : un couplet un peu plus calme rend le refrain plus fort. Si tout est à fond, plus rien ne ressort."
+     ],
+     "demo": {
+      "text": "La 808 et le kick au centre, puis poussés à gauche : sur un seul haut-parleur, ils fondent.",
+      "variants": [
+       {
+        "label": "Au centre",
+        "recipe": {
+         "style": "drill"
+        }
+       },
+       {
+        "label": "Sur le côté",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "mix",
+           "bass",
+           {
+            "pan": -1
+           }
+          ],
+          [
+           "mix",
+           "kick",
+           {
+            "pan": -1
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "quiz": {
+      "question": "Où places-tu la 808 et le kick ?",
+      "options": [
+       "Tout à gauche",
+       "Au centre",
+       "Tout à droite"
+      ],
+      "answer": 1,
+      "why": "Les graves au centre : ils restent forts en mono, en club comme au téléphone."
+     }
+    },
+    {
      "id": "mixage-volumes",
      "title": "Volumes et panoramique",
      "minutes": 4,
@@ -3275,6 +4249,70 @@
       ],
       "answer": 1,
       "why": "Au début d’une phrase (8 ou 16 temps), le changement tombe juste et sonne voulu."
+     }
+    },
+    {
+     "id": "dj-effets",
+     "title": "Les effets DJ : écho, filtre, reverb",
+     "minutes": 3,
+     "body": [
+      "Sur chaque platine, tu peux enchaîner jusqu’à 3 [[effet|effets]]. Le plus utile : l’**Écho**, déjà calé sur le tempo du morceau.",
+      "L’écho de sortie : allume l’Écho, puis baisse le morceau d’un coup. L’écho continue tout seul quelques temps : la sortie est propre.",
+      "Le Filtre et la Reverb servent aux montées. Reste léger : un effet qui dure trop fatigue la piste de danse."
+     ],
+     "demo": {
+      "text": "Le beat sec, puis avec un écho calé sur le tempo.",
+      "variants": [
+       {
+        "label": "Sec",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Avec écho",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "fx",
+           "piano",
+           {
+            "delay": 0.4
+           }
+          ],
+          [
+           "fx",
+           "synth",
+           {
+            "delay": 0.4
+           }
+          ],
+          [
+           "fx",
+           "snare",
+           {
+            "delay": 0.4
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "to": "/dj",
+      "label": "Ouvrir les platines"
+     },
+     "quiz": {
+      "question": "Pour quitter un morceau en douceur, tu…",
+      "options": [
+       "Coupes le son d’un coup, sans rien",
+       "Allumes l’Écho puis baisses le morceau",
+       "Montes le volume à fond"
+      ],
+      "answer": 1,
+      "why": "L’écho continue après la coupe : la sortie sonne voulue, sans trou."
      }
     },
     {

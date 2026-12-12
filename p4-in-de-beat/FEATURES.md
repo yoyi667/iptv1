@@ -14,6 +14,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Mode entraînement : notes qui descendent vers le piano, décompte, ralenti 50-100 %, mode attente, boucle, démo, score justesse + rythme, étoiles, record (S8)
 - ✓ Niveau Débutant complet : 13 leçons (rythme, notes, gammes, accords, basse 808, mélodie, muet / solo, mastering, platines) + liens vers l’entraînement (S9)
 - ✓ Niveau Intermédiaire complet : 13 leçons (groove, tonalité, basse sur les accords, pont, automation, master fort et propre, EQ et transitions DJ) ; le guide allume Batterie / Mélodie quand l’outil est caché.
+- ✓ Niveau Avancé complet : 14 leçons (arpège, couleurs rares, swing, sauts d’octave 808, motif, break, EQ soustractive, graves au centre, effets DJ en plus des effets).
 
 ## GarageBand iPad
 - ✓ Projets (ouvrir / nouveau)

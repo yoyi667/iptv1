@@ -58,6 +58,10 @@ export const TERMS = {
   pont: { term: 'Pont', def: 'Un bloc différent, souvent plus calme, juste avant le dernier refrain. Il casse la routine.' },
   automation: { term: 'Automation', def: 'Une courbe dessinée sous les notes : le volume ou le filtre bouge tout seul pendant la lecture.' },
   limiteur: { term: 'Limiteur', def: 'Le dernier gardien du son : il empêche le volume de dépasser le plafond, sans grésiller.' },
+  motif: { term: 'Motif', def: 'Une petite idée de quelques notes qu’on répète. C’est la répétition qui la rend facile à retenir.' },
+  phrygien: { term: 'Phrygien', def: 'Une couleur de gamme mineure avec une 2e note très proche de la 1re : son côté oriental plaît en drill.' },
+  mono: { term: 'Mono', def: 'Tout le son sur un seul haut-parleur (téléphone, club). Ce qui est au centre reste, ce qui est sur les côtés peut disparaître.' },
+  dynamique: { term: 'Dynamique', def: 'L’écart entre les passages doux et les passages forts. Sans dynamique, tout sonne pareil et fatigue.' },
   transition: { term: 'Transition', def: 'Le passage d’un morceau à l’autre en DJ : en fondu, en coupe nette ou avec un filtre.' },
   wav: { term: 'WAV', def: 'Un fichier audio sans perte de qualité, lisible partout.' },
 };

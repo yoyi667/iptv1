@@ -35,6 +35,9 @@ export const OPS = {
   section: (p, type, at) => { const sections = [...p.song.sections]; sections.splice(at ?? sections.length, 0, newSection(type)); return { ...p, song: { ...p.song, sections } }; },
   ramp: (p, id, param, from, to) => setAuto(p, id, param, Array.from({ length: AUTO_POINTS }, (_, i) => from + ((to - from) * i) / (AUTO_POINTS - 1))),
   bassFromChords: (p) => setNotes(p, 'bass', [...chordLows(p.tracks.find((t) => t.id === 'piano')).values()].map((n) => ({ pitch: 28 + pc(n.pitch - 4), start: n.start, length: n.length, velocity: 0.9 }))),
+  // V5 S11
+  swing: (p, v) => ({ ...p, swing: v }),
+  sectionPart: (p, i, part, on) => ({ ...p, song: { ...p.song, sections: p.song.sections.map((x, k) => (k === i ? { ...x, parts: { ...x.parts, [part]: on } } : x)) } }),
   bassSlides: (p, mode) => mapBass(p, (n, i) => (mode === 'demo' ? { ...n, slide: i % 2 === 0, pitch: i % 4 === 2 ? n.pitch + 7 : n.pitch } : { ...n, slide: false })),
 };
 
@@ -77,6 +80,7 @@ export const RULES = {
   },
   song: (p, r) => p.song.mode === 'song' && p.song.sections.length >= (r.sections ?? 1) && p.song.sections.filter((s) => s.type === 'refrain').length >= (r.refrains ?? 0)
     && (r.has ?? []).every((type) => p.song.sections.some((s) => s.type === type)) // V5 S10 : un bloc de ce type
+    && (!r.breakBefore || p.song.sections.some((s, i) => i > 0 && s.type === 'refrain' && p.song.sections[i - 1].parts.drums === false)) // V5 S11 : break avant un refrain
     && (!r.edited || p.song.sections.some((s) => Object.entries(SECTION_TYPES[s.type].parts).some(([k, v]) => s.parts[k] !== v))), // une partie allumée / éteinte à la main
   notes: (p, r) => {
     const t = p.tracks.find((x) => x.id === r.track);
@@ -88,6 +92,8 @@ export const RULES = {
     if (r.at && !r.at.every((s) => starts.includes(s))) return false;
     const seq = [...t.notes].sort((a, b) => a.start - b.start || a.pitch - b.pitch);
     if (r.rising && seq.some((n, i) => i > 0 && (n.start === seq[i - 1].start || n.pitch <= seq[i - 1].pitch))) return false;
+    if (r.jump && !seq.some((n, i) => i > 0 && Math.abs(n.pitch - seq[i - 1].pitch) === r.jump)) return false; // V5 S11 : saut (12 = octave)
+    if (r.repeat && t.notes.filter((n) => n.start < 16 && t.notes.some((m) => m.start === n.start + 16 && m.pitch === n.pitch)).length < r.repeat) return false; // motif recopié en mesure 2
     if (r.lastTonic && (((seq.at(-1).pitch - ROOTS.indexOf(p.scale.root)) % 12) + 12) % 12 !== 0) return false;
     return !r.inScale || t.notes.every((n) => isInScale(n.pitch, p.scale.root, p.scale.mode));
   },
@@ -95,10 +101,12 @@ export const RULES = {
   chords: (p, r) => p.tracks.some((t) => { const c = chordStarts(t, r.size ?? 3); return c.length >= (r.count ?? 1) && (r.at ?? []).every((s) => c.includes(s)); }),
   slide: (p) => p.tracks.some((t) => t.instrument === 'bass' && t.notes.some((n) => n.slide)),
   fx: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => { const v = t.fx?.[r.key]; return r.gt != null ? v > r.gt : r.is != null ? matches(v, r.is) : !!v; }),
-  eq: (p) => all(p).some((t) => t.fx?.eq && (t.fx.eq.low || t.fx.eq.mid || t.fx.eq.high)),
+  eq: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => t.fx?.eq && (r.band ? t.fx.eq[r.band] <= (r.lt ?? -1) : (t.fx.eq.low || t.fx.eq.mid || t.fx.eq.high))), // V5 S11 : band + lt = bande baissée
   pan: (p, r) => all(p).some((t) => t.pan <= -r.min) && all(p).some((t) => t.pan >= r.min),
   prop: (p, r) => (r.id ? all(p).filter((t) => t.id === r.id) : TARGETS[r.on ?? 'any'](p)).some((t) => matches(t[r.key], r.is ?? true)), // ex. muet / solo
   auto: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => { const v = t.auto?.[r.param]; return Array.isArray(v) && Math.max(...v) - Math.min(...v) >= (r.range ?? 0.3); }), // V5 S10 : une vraie courbe
+  swing: (p, r) => (p.swing ?? 0) >= (r.min ?? 0.1), // V5 S11
+  scaleIs: (p, r) => r.modes.includes(p.scale.mode),
   bassFollows: (p, r) => { // V5 S10 : la basse joue la note grave des accords, au même moment
     const bass = p.tracks.find((t) => t.instrument === 'bass');
     return !!bass && p.tracks.filter((t) => t !== bass).some((t) => [...chordLows(t)].filter(([s, n]) => bass.notes.some((b) => b.start === s && pc(b.pitch) === pc(n.pitch))).length >= (r.min ?? 2));

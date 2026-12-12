@@ -297,13 +297,22 @@
   {
    "id": "avance",
    "title": "Avancé",
-   "text": "Accords enrichis, reverb, filtres, saturation et la pompe du sidechain.",
+   "text": "Accords riches et arpèges, couleurs rares, swing, sauts de 808, motifs, break, effets, EQ, sidechain, graves au centre et effets DJ.",
    "lessons": [
     "accords-7-9",
+    "arpege",
+    "couleurs",
+    "swing",
+    "808-octaves",
+    "motif",
+    "break-refrain",
     "reverb-echo",
     "filtre-eq",
+    "eq-soustractive",
     "saturation-compresseur",
-    "sidechain"
+    "sidechain",
+    "mastering-mono",
+    "dj-effets"
    ],
    "test": {
     "questions": [
@@ -346,6 +355,36 @@
       ],
       "answer": 0,
       "why": "Le son se baisse à chaque kick puis remonte : ça « pompe »."
+     },
+     {
+      "question": "Le swing, c’est…",
+      "options": [
+       "Une note sur deux un peu en retard, pour que ça balance",
+       "Un tempo plus rapide",
+       "De la reverb sur la batterie"
+      ],
+      "answer": 0,
+      "why": "Le swing décale une note sur deux : le rythme devient moins robotique."
+     },
+     {
+      "question": "Un arpège, c’est…",
+      "options": [
+       "Les notes d’un accord jouées une par une",
+       "Un accord plus fort",
+       "Un effet d’écho"
+      ],
+      "answer": 0,
+      "why": "On égrène l’accord : même harmonie, plus de mouvement."
+     },
+     {
+      "question": "La 808 et le kick se placent…",
+      "options": [
+       "Sur les côtés",
+       "Au centre",
+       "N’importe où"
+      ],
+      "answer": 1,
+      "why": "Au centre, les graves restent forts en mono (club, téléphone)."
      }
     ],
     "exercise": {
