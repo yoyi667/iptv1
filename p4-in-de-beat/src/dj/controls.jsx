@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { dj } from './djEngine.js';
+import { useDJ, act } from './djStore.js';
 
 /** Bouton rotatif : glisser vers le haut / le bas, flèches du clavier, double-clic = valeur par défaut. */
 export function Knob({ label, value, min, max, def = 0, center = (min + max) / 2, step = 0.01, onChange, format = (v) => v.toFixed(1), midi }) {
@@ -28,10 +29,15 @@ export function Knob({ label, value, min, max, def = 0, center = (min + max) / 2
   );
 }
 
-/** Jog : tourner pour avancer / reculer (à l'arrêt) ou pousser / freiner (en lecture). */
+/**
+ * Jog : tourner pour avancer / reculer (à l'arrêt) ou pousser / freiner (en lecture).
+ * V5 S4c, mode Vinyle : poser la main arrête le disque, le son suit la main (scratch), lever la main relance.
+ */
 export function Jog({ id }) {
   const ref = useRef(null);
   const last = useRef(null);
+  const vinyl = useDJ((s) => s[id].vinyl);
+  const scratching = useDJ((s) => s[id].scratching);
   useEffect(() => {
     let raf;
     const spin = () => {
@@ -48,7 +54,13 @@ export function Jog({ id }) {
     const r = ref.current.getBoundingClientRect();
     return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
   };
-  const turn = (deg) => dj().decks[id].jog(deg);
+  const turn = (deg) => (dj().decks[id].st.scratching ? dj().decks[id].scratchMove(deg) : dj().decks[id].jog(deg));
+  const down = (e) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    last.current = angle(e);
+    if (vinyl && dj().decks[id].st.buffer) act(id, (k) => k.scratchStart());
+  };
+  const up = () => { last.current = null; if (dj().decks[id].st.scratching) act(id, (k) => k.scratchEnd()); };
   const onMove = (e) => {
     if (last.current == null) return;
     const a = angle(e);
@@ -60,10 +72,9 @@ export function Jog({ id }) {
   };
   return (
     <div
-      ref={ref} className="jog" role="button" tabIndex={0} data-midi={`${id}.jog`}
-      aria-label={`Jog platine ${id} : tourne pour avancer ou reculer (flèches gauche / droite)`}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); last.current = angle(e); }}
-      onPointerMove={onMove} onPointerUp={() => { last.current = null; }}
+      ref={ref} className={`jog ${scratching ? 'is-scratch' : ''}`} role="button" tabIndex={0} data-midi={`${id}.jog`}
+      aria-label={`Jog platine ${id} : ${vinyl ? 'pose le doigt et bouge pour scratcher' : 'tourne pour avancer ou reculer'} (flèches gauche / droite)`}
+      onPointerDown={down} onPointerMove={onMove} onPointerUp={up} onPointerCancel={up}
       onKeyDown={(e) => { const d = { ArrowRight: 12, ArrowLeft: -12 }[e.key]; if (d) { e.preventDefault(); turn(d); } }}
     >
       <div className="jog__platter"><i /></div>

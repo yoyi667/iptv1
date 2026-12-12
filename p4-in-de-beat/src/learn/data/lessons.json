@@ -5068,9 +5068,9 @@
      "title": "L’EQ en DJ : échanger les graves",
      "minutes": 3,
      "body": [
-      "Sur chaque platine, l’[[eq|EQ]] a 3 boutons : **Graves**, **Médiums**, **Aigus**. En DJ, c’est l’outil le plus utilisé.",
+      "Sur chaque platine, l’[[eq|EQ]] a 3 boutons : **Basses**, **Médiums**, **Aigus**. En DJ, c’est l’outil le plus utilisé.",
       "Deux kicks et deux basses en même temps, c’est de la boue. Alors on fait entrer le morceau B **sans ses graves**, puis on échange : on coupe les graves de A et on remet ceux de B.",
-      "Dans les platines : tourne Graves de B tout à gauche, monte B, puis échange les graves au début d’une [[phrase|phrase]]."
+      "Dans les platines : tourne Basses de B tout à gauche (ou appuie sur son bouton Couper), monte B, puis échange les basses au début d’une [[phrase|phrase]]."
      ],
      "demo": {
       "text": "Le beat complet, puis sans ses graves : c’est ainsi qu’on fait entrer un morceau.",

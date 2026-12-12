@@ -97,11 +97,11 @@ Pas de capture BandLab ni rekordbox : non listés.
 
 ## djay + contrôleur Hercules
 - ✓ Jog, tempo fader, volume par platine, crossfader
-- ✓ EQ 3 bandes, filtre, niveau général
+- ✓ EQ 3 bandes, filtre, niveau général ; bouton Couper par bande (S4c) ; tonalité trouvée pour les fichiers importés (S4c)
 - ✓ Gain par platine (S4)
-- ✗ Pré-écoute au casque (cue 1 / 2) → S4c
+- ✓ Pré-écoute au casque : bouton Casque par voie ; écouteurs séparés (G / D) ou 2e sortie si le navigateur le permet (S4c)
 - ✓ SYNC, CUE, lecture / pause
 - ✓ Pads : repères, sampler
 - ✓ Pads : boucles, slicer, pitch play (S4b)
 - ✗ Séparation voix / batterie / basse (type « Neural Mix »)
-- ✗ Scratch au jog (son vinyle qui suit la main) → S4c
+- ✓ Scratch au jog en mode Vinyle : le son suit la main, dans les deux sens (S4c)

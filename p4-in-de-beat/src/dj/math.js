@@ -103,3 +103,13 @@ export function parseMidi([status, d1, d2 = 0]) {
 }
 
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** V5 S4c : valeur réelle d'une bande d'EQ (dB). Bande coupée, ou bouton tout à gauche = silence (-60). */
+export const eqDb = (db, kill = false) => (kill || db <= -24 ? -60 : db);
+
+/** V5 S4c : vitesse du scratch = secondes de son déplacées par la main / temps écoulé, signée, plafonnée à ±4. */
+export function scratchRate(moved, dt, max = 4) {
+  const r = moved / Math.max(dt, 0.001);
+  if (Math.abs(r) < 0.02) return 0;
+  return Math.max(-max, Math.min(max, r));
+}

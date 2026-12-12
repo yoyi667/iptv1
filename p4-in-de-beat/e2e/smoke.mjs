@@ -373,6 +373,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('.deck--B .deck-play').disabled, null, { timeout: 30000 }).catch(() => {});
   const bpmB = await page.textContent('.deck--B .deck__bpm');
   check('DJ : BPM auto du fichier', bpmB.startsWith('128'), bpmB);
+  check('DJ S4c : tonalité cherchée pour le fichier', ((await page.textContent('.deck--B .deck__key').catch(() => '')) || '').length > 2);
   // --- V5 S4 ---
   check('DJ S4 : tonalité affichée sur A', ((await page.textContent('.deck--A .deck__key').catch(() => '')) || '').length > 2);
   check('DJ S4 : bibliothèque en colonnes (BPM, tonalité)', /\d/.test(await page.textContent('.lib tbody tr td.lib__c-bpm')) && (await page.textContent('.lib tbody tr td.lib__c-key')) !== '—');
@@ -418,6 +419,30 @@ try {
   check('DJ S4b : 3 effets en chaîne', (await page.$$('.deck--A .fxslot.is-on')).length === 3);
   await page.selectOption('.deck--A .fxslot:nth-child(2) select', '');
   check('DJ S4b : retirer l’effet du milieu', (await page.$$('.deck--A .fxslot.is-on')).length === 2);
+
+  // --- V5 S4c : coupure d'EQ, pré-écoute casque, scratch ---
+  await page.click('[aria-label="Couper les basses A"]');
+  check('DJ S4c : basses de A coupées', (await page.getAttribute('[aria-label="Couper les basses A"]', 'aria-pressed')) === 'true');
+  await page.click('[aria-label="Couper les basses A"]');
+  check('DJ S4c : basses de A rendues', (await page.getAttribute('[aria-label="Couper les basses A"]', 'aria-pressed')) === 'false');
+  await page.click('[aria-label="Pré-écoute A au casque"]');
+  check('DJ S4c : Casque A allumé, sortie à choisir', (await page.getAttribute('[aria-label="Pré-écoute A au casque"]', 'aria-pressed')) === 'true' && (await page.textContent('.phones__hint')).includes('Choisis une sortie'));
+  await page.selectOption('.phones select', 'split');
+  await page.waitForTimeout(300);
+  check('DJ S4c : écouteurs séparés', (await page.textContent('.phones__hint')).includes('Oreille gauche'));
+  await page.selectOption('.phones select', 'off');
+  await page.click('[aria-label="Pré-écoute A au casque"]');
+  const playLabel = () => page.getAttribute('.deck--A .deck-play', 'aria-label');
+  const wasPlaying = (await playLabel()).startsWith('Pause');
+  const jog = await page.locator('.deck--A .jog').boundingBox();
+  const cx = jog.x + jog.width / 2; const cy = jog.y + jog.height / 2; const rad = jog.width * 0.35;
+  await page.mouse.move(cx + rad, cy);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i += 1) await page.mouse.move(cx + rad * Math.cos(i * 0.25), cy + rad * Math.sin(i * 0.25 * (i % 4 < 2 ? 1 : -1)));
+  check('DJ S4c : main sur le vinyle = scratch', (await page.locator('.deck--A .jog.is-scratch').count()) === 1);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  check('DJ S4c : main levée, la lecture reprend comme avant', (await page.locator('.deck--A .jog.is-scratch').count()) === 0 && (await playLabel()).startsWith('Pause') === wasPlaying);
   await page.click('.rec-mix');
   await page.waitForTimeout(1500);
   const [mix] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('.rec-mix')]);

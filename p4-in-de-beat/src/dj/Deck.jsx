@@ -87,6 +87,7 @@ export default function Deck({ id, onFile }) {
             <div className="segmented segmented--sm" role="group" aria-label="Plage du tempo">
               {[0.08, 0.16].map((r) => <button key={r} type="button" aria-pressed={d.range === r} onClick={() => run((k) => k.setRange(r))}>±{r * 100} %</button>)}
             </div>
+            <button type="button" className={`toggle ${d.vinyl ? 'is-on' : ''}`} aria-pressed={d.vinyl} data-midi={`${id}.vinyl`} onClick={() => run((k) => k.setVinyl(!d.vinyl))} title="Vinyle : pose le doigt sur le jog et bouge pour scratcher. Éteint : le jog pousse ou freine.">Vinyle</button>
             <button type="button" className={`toggle ${d.keyLock ? 'is-on' : ''}`} aria-pressed={d.keyLock} data-midi={`${id}.keylock`} onClick={() => run((k) => k.setKeyLock(!d.keyLock))} title="Key lock : le tempo change, la tonalité (aigu / grave) reste la même">Key lock</button>
           </div>
           <button type="button" className={`sync-btn ${syncFail ? 'is-fail' : ''}`} data-midi={`${id}.sync`} onClick={sync} disabled={!d.loaded}>

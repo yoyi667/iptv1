@@ -99,7 +99,8 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Vérif : vitest (137), e2e vert, `audio-check` 2 min, captures 1440 / 390.
 
 ## Session 4c : plus tard
-- [ ] Scratch au jog ; pré-écoute casque (2e sortie si le navigateur le permet) ; coupure des bandes d'EQ ; tonalité des fichiers.
+- [x] Scratch au jog ; pré-écoute casque (2e sortie si le navigateur le permet) ; coupure des bandes d'EQ ; tonalité des fichiers.
+  - Fait en S4c : mode Vinyle (`scratchStart/Move/End`, copie à l’envers du morceau), bouton Casque par voie + sortie casque (écouteurs séparés ou `setSinkId`), bouton Couper par bande (`eqDb`), tonalité des fichiers (`dj/keyDetect.js`, chroma + profils de Krumhansl). Bug corrigé : curseurs de volume DJ de 900 px (règle `.fader--v` du studio).
 
 ## Session 5 : panneau Info
 - [x] Barre Info en bas (studio en mode Débutant + page DJ) : rôle de l'élément survolé ou focalisé au clavier, lien « Leçon : … » vers la leçon liée.

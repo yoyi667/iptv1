@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Tone from 'tone';
 import toWav from 'audiobuffer-to-wav';
 import { guess } from 'web-audio-beat-detector';
-import { Circle, Square, Upload, Cable, Loader2, Eraser } from 'lucide-react';
+import { Circle, Square, Upload, Cable, Loader2, Eraser, VolumeX, Headphones } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
 import InfoBar from '../help/InfoBar.jsx';
@@ -10,7 +10,7 @@ import * as db from '../store/persistence.js';
 import * as studio from '../audio/engine.js';
 import { renderForDJ, downloadBlob } from '../audio/exportWav.js';
 import { getStyle } from '../music/styles.js';
-import { dj, level } from './djEngine.js';
+import { dj, level, canPickOutput, audioOutputs } from './djEngine.js';
 import { useDJ, act } from './djStore.js';
 import { PADS, playPad } from './pads.js';
 import { parseMidi, fmtTime, sliceAt } from './math.js';
@@ -20,6 +20,7 @@ import Waveform from './Waveform.jsx';
 import { Knob } from './controls.jsx';
 import Library from './Library.jsx';
 import { keyName, pushHistory } from './library.js';
+import { detectKey } from './keyDetect.js';
 
 const HISTORY_KEY = 'p4:dj-history';
 const readHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) ?? []; } catch { return []; } };
@@ -49,6 +50,42 @@ function continuous(target, value, raw) {
   return true;
 }
 
+const BANDS = [['high', 'Aigus', 'les aigus'], ['mid', 'Médiums', 'les médiums'], ['low', 'Basses', 'les basses']];
+
+/** V5 S4c : où va la pré-écoute. Écouteurs séparés partout ; 2e sortie si le navigateur sait la choisir. */
+function PhonesOut() {
+  const phones = useDJ((s) => s.phones);
+  const pfl = useDJ((s) => s.A.pfl || s.B.pfl);
+  const [outs, setOuts] = useState([]);
+  const [failed, setFailed] = useState(false);
+  const list = () => { if (canPickOutput()) audioOutputs().then(setOuts).catch(() => setOuts([])); };
+  useEffect(list, []);
+  const choose = async (mode) => {
+    await Tone.start();
+    const ok = await dj().setPhones(mode);
+    setFailed(!ok);
+    useDJ.getState().set({ phones: dj().phones });
+  };
+  const hint = failed ? 'Cette sortie ne répond pas : choisis-en une autre.'
+    : phones === 'split' ? 'Oreille gauche : la pré-écoute. Oreille droite : la salle (en mono). Avec des écouteurs seulement.'
+      : phones !== 'off' ? 'La pré-écoute part sur cette sortie ; la salle reste sur la sortie normale.'
+        : pfl ? 'Choisis une sortie casque pour entendre la pré-écoute.' : 'Le bouton Casque d’une voie l’envoie ici.';
+  return (
+    <div className="phones">
+      <label className="phones__pick select select--sm">
+        <Headphones size={15} aria-hidden="true" />
+        <span>Sortie casque</span>
+        <select value={phones} onFocus={list} onChange={(e) => choose(e.target.value)}>
+          <option value="off">Coupée</option>
+          <option value="split">Écouteurs séparés (G / D)</option>
+          {outs.map((o, i) => <option key={o.deviceId} value={o.deviceId}>{o.label || `Sortie audio ${i + 1}`}</option>)}
+        </select>
+      </label>
+      <p className={`phones__hint ${failed || (pfl && phones === 'off') ? 'is-warn' : ''}`} role="status">{hint}</p>
+    </div>
+  );
+}
+
 function Channel({ id }) {
   const d = useDJ((s) => s[id]);
   const run = (fn) => act(id, fn);
@@ -56,14 +93,24 @@ function Channel({ id }) {
     <div className={`chan chan--${id}`} aria-label={`Voie ${id}`} role="group">
       <span className="chan__name">{id}</span>
       <Knob label="Gain" value={d.gain} min={-12} max={12} center={0} midi={`${id}.gain`} format={db2} onChange={(v) => run((k) => k.setGain(v))} />
-      <Knob label="Aigus" value={d.eq.high} min={-24} max={6} center={0} midi={`${id}.high`} format={db2} onChange={(v) => run((k) => k.setEq('high', v))} />
-      <Knob label="Médiums" value={d.eq.mid} min={-24} max={6} center={0} midi={`${id}.mid`} format={db2} onChange={(v) => run((k) => k.setEq('mid', v))} />
-      <Knob label="Basses" value={d.eq.low} min={-24} max={6} center={0} midi={`${id}.low`} format={db2} onChange={(v) => run((k) => k.setEq('low', v))} />
+      {BANDS.map(([b, label, words]) => (
+        <div className="chan__band" key={b}>
+          <Knob label={label} value={d.eq[b]} min={-24} max={6} center={0} midi={`${id}.${b}`} format={db2} onChange={(v) => run((k) => k.setEq(b, v))} />
+          <button
+            type="button" className={`kill ${d.kill[b] ? 'is-on' : ''}`} aria-pressed={d.kill[b]} data-midi={`${id}.kill-${b}`}
+            aria-label={`Couper ${words} ${id}`} title={`Couper ${words} d’un coup (rappuie pour les rendre)`} onClick={() => run((k) => k.setKill(b, !d.kill[b]))}
+          ><VolumeX size={13} aria-hidden="true" /></button>
+        </div>
+      ))}
       <Knob label="Filtre" value={d.filter} min={-1} max={1} midi={`${id}.filter`} format={(v) => (Math.abs(v) < 0.03 ? 'neutre' : v < 0 ? 'étouffé' : 'aminci')} onChange={(v) => run((k) => k.setFilter(v))} />
       <div className="chan__fader">
         <div className="vu-v" data-level={id} aria-hidden="true"><i /></div>
         <input type="range" className="fader fader--v" min={0} max={1} step={0.01} value={d.volume} aria-label={`Volume ${id}`} data-midi={`${id}.vol`} onChange={(e) => run((k) => k.setVolume(Number(e.target.value)))} />
       </div>
+      <button
+        type="button" className={`toggle chan__pfl ${d.pfl ? 'is-on' : ''}`} aria-pressed={d.pfl} data-midi={`${id}.pfl`}
+        aria-label={`Pré-écoute ${id} au casque`} title="Pré-écoute : entends cette platine au casque, même volume baissé" onClick={() => run((k) => k.setPfl(!d.pfl))}
+      ><Headphones size={14} aria-hidden="true" />Casque</button>
     </div>
   );
 }
@@ -147,8 +194,11 @@ export default function DJPage() {
       let firstBeat = 0;
       try { const g = await guess(audio); bpm = g.tempo ?? g.bpm; firstBeat = g.offset ?? 0; } catch { say('Tempo introuvable : 120 BPM par défaut. Corrige avec ÷ 2 / × 2 si besoin.'); }
       const title = file.name.replace(/\.[^.]+$/, '');
-      act(deck, (k) => k.load(new Tone.ToneAudioBuffer(audio), { title, bpm, firstBeat, source: 'file', style: 'Fichier' }));
-      remember({ title, style: 'Fichier', bpm, key: '', deck });
+      setLoading(deck, 'Recherche de la tonalité…');
+      await new Promise((r) => setTimeout(r, 30)); // laisse le message s'afficher
+      const key = keyName(detectKey(audio.getChannelData(0), audio.sampleRate)); // V5 S4c : pour le mix harmonique
+      act(deck, (k) => k.load(new Tone.ToneAudioBuffer(audio), { title, bpm, firstBeat, source: 'file', style: 'Fichier', key }));
+      remember({ title, style: 'Fichier', bpm, key, deck });
     } catch {
       say('Ce fichier ne peut pas être lu. Essaie un MP3, un WAV ou un M4A.', 'error');
     } finally { setLoading(deck, null); }
@@ -267,6 +317,7 @@ export default function DJPage() {
               <input type="range" min={0} max={1} step={0.01} value={xfade} aria-label="Crossfader (A ↔ B)" data-midi="xfade" onChange={(e) => continuous('xfade', Number(e.target.value))} onDoubleClick={() => continuous('xfade', 0.5)} />
               <span>B</span>
             </label>
+            <PhonesOut />
           </section>
           <Deck id="B" onFile={loadFile} />
         </div>

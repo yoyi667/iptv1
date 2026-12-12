@@ -85,7 +85,7 @@
 .chan--B { --deck: var(--accent-2); }
 .chan__name { font-family: var(--f-display); font-size: var(--fs-sm); color: var(--deck); }
 .chan__fader { display: flex; gap: var(--sp-2); align-items: stretch; margin-top: var(--sp-2); }
-.fader--v { --track: var(--deck); writing-mode: vertical-lr; direction: rtl; width: 22px; height: 128px; }
+.chan__fader .fader--v { /* V5 S4c : plus précis que la règle du studio (height: 100 %), quel que soit l’ordre des CSS */ --track: var(--deck); writing-mode: vertical-lr; direction: rtl; width: 22px; height: 128px; }
 .vu-v { --level: 0; position: relative; width: 8px; height: 128px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
 .vu-v i { position: absolute; inset: 0; transform-origin: bottom; transform: scaleY(var(--level)); background: linear-gradient(0deg, var(--vu-low) 0 60%, var(--vu-mid) 60% 85%, var(--vu-high) 85%); }
 .vu-v--master { align-self: end; width: 10px; }
@@ -199,3 +199,24 @@
   .pads8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .fxslots { grid-template-columns: 1fr; }
 }
+
+/* ——— V5 S4c : coupure d'EQ, pré-écoute casque, scratch ——— */
+.chan__band { position: relative; display: grid; justify-items: center; }
+.kill {
+  position: absolute; top: 14px; left: calc(50% + 24px);
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-faint);
+  cursor: pointer; transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.kill:hover { color: var(--text); border-color: var(--text-faint); }
+.kill:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+.kill.is-on { color: var(--danger); border-color: var(--danger); background: color-mix(in oklab, var(--danger) 16%, var(--surface-2)); }
+.chan__pfl { height: 30px; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+.chan__pfl.is-on { color: var(--deck); border-color: var(--deck); background: color-mix(in oklab, var(--deck) 14%, transparent); }
+.phones { display: grid; gap: var(--sp-1); justify-items: center; text-align: center; }
+.phones__pick { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-muted); }
+.phones__pick select { max-width: 210px; }
+.phones__hint { margin: 0; max-width: 34ch; font-size: var(--fs-xs); color: var(--text-faint); }
+.phones__hint.is-warn { color: var(--warning); }
+.jog.is-scratch { cursor: grabbing; box-shadow: 0 6px 18px rgb(0 0 0 / .45), 0 0 0 2px var(--deck); }
+.jog.is-scratch .jog__platter i { background: var(--text); }

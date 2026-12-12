@@ -1,7 +1,7 @@
 /** Moteur DJ : 2 platines (lecteur normal + lecteur « key lock »), EQ 3 bandes, filtre, effets, crossfader, VU, enregistrement. */
 import * as Tone from 'tone';
 import { outputFor } from '../audio/output.js';
-import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, bandPeaks, poolBands } from './math.js';
+import { positionAt, makeLoop, syncRate, alignPhase, beatPhase, bandPeaks, poolBands, eqDb, scratchRate } from './math.js';
 import { FX_SLOTS, activeFx } from './padModes.js';
 
 export const FX = [
@@ -22,27 +22,33 @@ function makeFx(kind, bpm) {
   return new Tone.Chorus({ frequency: 0.22, delayTime: 2.2, depth: 0.95, feedback: 0.72, spread: 0 }).start();
 }
 
-function createDeck(out) {
+function createDeck(out, cueBus) {
   const input = new Tone.Gain();
   const eq = new Tone.EQ3({ lowFrequency: 250, highFrequency: 2600 });
   const filter = new Tone.Filter({ type: 'lowpass', frequency: 20000, Q: 0.9 });
+  const pre = new Tone.Gain(); // V5 S4c : point d'écoute avant le volume (pré-écoute casque)
   const fader = new Tone.Gain(0.85);
   const meter = new Tone.Meter({ normalRange: true, smoothing: 0.8 });
-  input.chain(eq, filter, fader, out);
+  const cueTap = new Tone.Gain(0).connect(cueBus);
+  input.chain(eq, filter, pre, fader, out);
+  pre.connect(cueTap);
   fader.connect(meter);
   const player = new Tone.Player().connect(input);
   const grain = new Tone.GrainPlayer({ grainSize: 0.12, overlap: 0.06 }).connect(input);
   const fxNodes = Array(FX_SLOTS).fill(null); // 3 effets en chaîne : filtre → FX1 → FX2 → FX3 → volume
   let lastStart = 0;
   let bendTimer = null;
+  let scr = null; // V5 S4c : main posée sur le vinyle { was, pos, dir, node, t, idle }
+  let revBuf = null; // copie à l'envers du morceau (scratch en arrière), faite au premier scratch
+  const raw = () => Tone.getContext().rawContext;
   const st = {
     buffer: null, title: '', source: null, bpm: 120, firstBeat: 0, duration: 0, overview: null, detail: null,
     rate: 1, range: 0.08, keyLock: false, playing: false, cue: 0, hot: Array(8).fill(null), loop: null, bend: 0,
-    fx: Array.from({ length: FX_SLOTS }, () => ({ kind: null, amount: 0.5 })), slicer: false, pitch: 0, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', anchor: { pos: 0, time: 0, rate: 1 },
+    fx: Array.from({ length: FX_SLOTS }, () => ({ kind: null, amount: 0.5 })), kill: { low: false, mid: false, high: false }, vinyl: true, scratching: false, pfl: false, slicer: false, pitch: 0, eq: { low: 0, mid: 0, high: 0 }, filter: 0, volume: 0.85, gain: 0, key: '', style: '', anchor: { pos: 0, time: 0, rate: 1 },
   };
   const src = () => (st.keyLock ? grain : player);
   const eff = () => st.rate * (1 + st.bend);
-  const pos = () => (st.buffer ? positionAt(st.anchor, now(), st.playing, st.loop, st.duration) : 0);
+  const pos = () => (scr ? scr.pos : st.buffer ? positionAt(st.anchor, now(), st.playing, st.loop, st.duration) : 0);
   const reanchor = () => { st.anchor = { pos: pos(), time: now(), rate: eff() }; };
   const setLoopNodes = () => [player, grain].forEach((p) => {
     p.loop = !!st.loop;
@@ -63,7 +69,7 @@ function createDeck(out) {
     effBpm: () => st.bpm * eff(),
     load(buffer, { title, bpm, firstBeat = 0, source, key = '', style = '' }) {
       deck.pause();
-      player.buffer = buffer; grain.buffer = buffer; grain.detune = 0;
+      player.buffer = buffer; grain.buffer = buffer; grain.detune = 0; revBuf = null;
       // Onde en 3 bandes (graves / médiums / aigus) : 120 cases par seconde, et 900 pour la vue d'ensemble.
       const detail = bandPeaks(buffer.getChannelData(0), buffer.sampleRate, Math.ceil(buffer.duration * 120));
       Object.assign(st, {
@@ -142,7 +148,52 @@ function createDeck(out) {
       st.loop = beats ? makeLoop(pos(), beats, st.bpm, st.firstBeat) : null;
       setLoopNodes();
     },
-    setEq(band, db) { st.eq[band] = db; eq[band].value = db <= -24 ? -60 : db; },
+    setEq(band, db) { st.eq[band] = db; eq[band].value = eqDb(db, st.kill[band]); },
+    /** V5 S4c : coupe (ou rend) une bande d'un coup, sans toucher au bouton. */
+    setKill(band, on) { st.kill = { ...st.kill, [band]: on }; eq[band].value = eqDb(st.eq[band], on); },
+    setVinyl(on) { st.vinyl = on; },
+    /** V5 S4c : pré-écoute au casque (avant le volume de la voie). */
+    setPfl(on) { st.pfl = on; cueTap.gain.rampTo(on ? 1 : 0, 0.03); },
+    /** V5 S4c, scratch : la main se pose (le disque s'arrête), bouge (le son suit, dans les deux sens), se lève (la lecture reprend). */
+    scratchStart() {
+      if (!st.buffer || scr) return;
+      const was = st.playing;
+      if (was) deck.pause();
+      scr = { was, pos: pos(), dir: 0, node: null, t: now(), idle: null };
+      st.scratching = true;
+    },
+    scratchMove(deg) {
+      if (!scr) return;
+      const t = now();
+      const dt = Math.max(0.008, t - scr.t);
+      scr.t = t;
+      const before = scr.pos;
+      scr.pos = Math.max(0, Math.min(st.duration - 0.01, scr.pos + (deg / 360) * SPIN));
+      const rate = scratchRate(scr.pos - before, dt);
+      const dir = Math.sign(rate);
+      if (dir && dir !== scr.dir) {
+        scr.node?.stop();
+        if (dir < 0 && !revBuf) revBuf = reverseBuffer(raw(), st.buffer.get());
+        const n = raw().createBufferSource();
+        n.buffer = dir > 0 ? st.buffer.get() : revBuf;
+        n.playbackRate.value = Math.abs(rate);
+        Tone.connect(n, input);
+        n.start(0, dir > 0 ? scr.pos : st.duration - scr.pos);
+        scr.node = n; scr.dir = dir;
+      } else if (scr.node) scr.node.playbackRate.setTargetAtTime(Math.abs(rate), raw().currentTime, 0.012);
+      clearTimeout(scr.idle); // main immobile : le son s'arrête, comme un disque tenu
+      scr.idle = setTimeout(() => scr?.node?.playbackRate.setTargetAtTime(0, raw().currentTime, 0.02), 60);
+    },
+    scratchEnd() {
+      if (!scr) return;
+      const { was, pos: p, node, idle } = scr;
+      clearTimeout(idle);
+      node?.stop();
+      scr = null;
+      st.scratching = false;
+      deck.seek(p);
+      if (was) deck.play();
+    },
     /** Filtre bipolaire : à gauche on étouffe (passe-bas), à droite on amincit (passe-haut). */
     setFilter(v) {
       st.filter = v;
@@ -161,7 +212,7 @@ function createDeck(out) {
         fxNodes[slot]?.dispose();
         fxNodes[slot] = kind ? makeFx(kind, deck.effBpm()) : null;
         st.fx = st.fx.map((f, i) => (i === slot ? { ...f, kind } : f));
-        filter.chain(...activeFx(st.fx).map((i) => fxNodes[i]), fader);
+        filter.chain(...activeFx(st.fx).map((i) => fxNodes[i]), pre);
       }
       st.fx = st.fx.map((f, i) => (i === slot ? { kind, amount } : f));
       if (fxNodes[slot]) fxNodes[slot].wet.value = amount;
@@ -193,14 +244,72 @@ function createDeck(out) {
   return deck;
 }
 
+function reverseBuffer(ctx, b) {
+  const r = ctx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+  for (let c = 0; c < b.numberOfChannels; c += 1) {
+    const from = b.getChannelData(c); const to = r.getChannelData(c); const n = from.length;
+    for (let i = 0; i < n; i += 1) to[i] = from[n - 1 - i];
+  }
+  return r;
+}
+
+/** V5 S4c : une 2e sortie audio (casque) n'existe que si le navigateur sait choisir la sortie d'un son. */
+export const canPickOutput = () => typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
+export async function audioOutputs() {
+  const list = (await navigator.mediaDevices?.enumerateDevices?.()) ?? [];
+  return list.filter((d) => d.kind === 'audiooutput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+}
+
 let graph = null;
 export function dj() {
   if (graph) return graph;
-  const master = new Tone.Gain(0.9).connect(outputFor().input); // sortie protégée (output.js)
+  const out = outputFor().input; // sortie protégée (output.js)
+  const master = new Tone.Gain(0.9);
+  const room = new Tone.Gain(1).connect(out); // la salle : master → room → sortie
+  master.connect(room);
   const meter = new Tone.Meter({ normalRange: true, smoothing: 0.85 });
   master.connect(meter);
   const xfade = new Tone.CrossFade(0.5).connect(master);
-  graph = { master, meter, xfade, decks: { A: createDeck(xfade.a), B: createDeck(xfade.b) } };
+  const cueBus = new Tone.Gain(1); // pré-écoute : somme des voies avec le bouton casque allumé
+  const mono = () => { const g = new Tone.Gain(1); g.channelCount = 1; g.channelCountMode = 'explicit'; g.channelInterpretation = 'speakers'; return g; }; // stéréo → mono
+  const split = { left: mono(), right: mono(), merge: new Tone.Merge() };
+  split.left.connect(split.merge, 0, 0);
+  split.right.connect(split.merge, 0, 1);
+  let sink = null; // { el, dest } pour une 2e sortie
+  graph = {
+    master, meter, xfade, phones: 'off',
+    decks: { A: createDeck(xfade.a, cueBus), B: createDeck(xfade.b, cueBus) },
+    /**
+     * Sortie casque : 'off' ; 'split' = écouteurs séparés (gauche : pré-écoute, droite : la salle, en mono) ;
+     * ou l'identifiant d'une 2e sortie audio (casque branché à part).
+     */
+    async setPhones(mode) {
+      room.disconnect(); cueBus.disconnect(); split.merge.disconnect();
+      if (sink) { sink.el.pause(); sink.el.srcObject = null; sink = null; }
+      graph.phones = 'off';
+      if (mode === 'split') {
+        room.connect(split.right); cueBus.connect(split.left); split.merge.connect(out);
+        graph.phones = 'split';
+        return true;
+      }
+      room.connect(out);
+      if (mode === 'off' || !canPickOutput()) return mode === 'off';
+      try {
+        const dest = Tone.getContext().rawContext.createMediaStreamDestination();
+        Tone.connect(cueBus, dest);
+        const el = new Audio();
+        el.srcObject = dest.stream;
+        await el.setSinkId(mode);
+        await el.play();
+        sink = { el, dest };
+        graph.phones = mode;
+        return true;
+      } catch {
+        cueBus.disconnect();
+        return false;
+      }
+    },
+  };
   return graph;
 }
 export const level = (m) => { const v = m.getValue(); return Math.min(1, Array.isArray(v) ? Math.max(...v) : v); };

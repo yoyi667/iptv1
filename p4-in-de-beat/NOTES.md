@@ -3,8 +3,8 @@
 - Fait S1 (son) : sortie unique protégée `audio/output.js`, studio libéré hors page (`engine.release`), fuite Tone corrigée (`audio/toneFixes.js`). Contrôle : `npm run audio-check` (10 min vert).
 - Fait S2 (écran studio) : barre contrôle + `Lcd.jsx`, `Browser.jsx` (tiroir < 1100 px), `Arrangement.jsx` (régions, règle, tête de lecture), `Dock.jsx` (Éditeur / Mixage vertical dB / Info).
 - Fait S3/S3b (édition) : outils piano roll, aimantation, zoom, fantômes, vélocité, inspecteur, tap tempo, `Splitter.jsx` ; blocs par piste (Morceau), automation Volume/Filtre (`AutoLane.jsx`), Flanger + Phaser.
-- Fait S4/S4b (DJ) : ondes 3 bandes, tonalité + gain, bibliothèque tableau + historique (`dj/Library.jsx`), pads 4 modes (`dj/padModes.js`), 3 effets en chaîne.
+- Fait S4/S4b (DJ) : ondes 3 bandes, tonalité + gain, bibliothèque tableau + historique (`dj/Library.jsx`), pads 4 modes (`dj/padModes.js`), 3 effets en chaîne ; S4c : scratch en mode Vinyle, pré-écoute Casque (écouteurs séparés / 2e sortie), Couper par bande, tonalité des fichiers (`dj/keyDetect.js`).
 - Fait S5/S6 : barre Info au survol (`help/`, fiches `info.json`) ; instruments en grand (`instruments/BigPiano.jsx`, `keyboard.js` : 2-7 octaves, Do/C, pads 4×4, paysage).
 - Fait S7-S12 : leçons + 4 niveaux en JSON (`learn/data/`, moteur `learn/engine.js`) ; Débutant 13, Intermédiaire 13, Avancé 14, Expert 14 leçons ; entraînement piano `/apprendre/entrainement` (`train/`).
-- Reste : S4c (scratch, casque, coupure EQ), S3c (3/4, clips déplaçables, vocoder).
+- Reste : S3c (3/4, clips déplaçables, automation des effets et du tempo, vocoder).
 - Repères : dossier `p4-in-de-beat/`, tokens `src/styles/tokens.css`, état zustand (`store/projectOps.js`, UI `studio/uiStore.js`), sauvegarde idb-keyval ; audio : Tone.js, rig `audio/instruments.js`, moteur `audio/engine.js`, platines `dj/djEngine.js`.
