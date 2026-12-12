@@ -1,7 +1,8 @@
 import { useRef } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Scissors, Copy, Minus, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Scissors, Copy, Minus, Trash2, X, Play } from 'lucide-react';
+import * as engine from '../audio/engine.js';
 import { useProject } from '../store/projectStore.js';
-import { SECTION_TYPES, partOf, playsIn, songBars, lenOf, fromOf, sectionStartBar } from '../music/song.js';
+import { SECTION_TYPES, partOf, playsIn, songBars, lenOf, fromOf, sectionStartBar, loopRangeOf } from '../music/song.js';
 import { barSteps } from '../music/meter.js';
 import { usePlayPos } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
@@ -50,6 +51,35 @@ function Marker({ sec, i, left, width, label, selected, onPick, onDrop }) {
   );
 }
 
+/** Zone de boucle du morceau sur la règle : glisser ses bords (ou flèches du clavier), double-clic = tout le morceau. */
+function LoopBand({ range, bars, rulerRef, onChange }) {
+  const [from, to] = range;
+  const edge = useRef(null);
+  const barAt = (x) => { const r = rulerRef.current.getBoundingClientRect(); return Math.round(((x - r.left) / r.width) * bars); };
+  const move = (side, b) => (side === 0 ? onChange([Math.max(0, Math.min(to - 1, b)), to]) : onChange([from, Math.max(from + 1, Math.min(bars, b))]));
+  const grip = (side) => ({
+    role: 'slider', tabIndex: 0, className: `loopband__grip loopband__grip--${side ? 'end' : 'start'}`,
+    'aria-label': side ? 'Fin de la boucle' : 'Début de la boucle',
+    'aria-valuemin': side ? from + 1 : 1, 'aria-valuemax': side ? bars : to, 'aria-valuenow': side ? to : from + 1,
+    'aria-valuetext': side ? `fin de la mesure ${to}` : `mesure ${from + 1}`,
+    onPointerDown: (e) => { e.stopPropagation(); edge.current = side; e.currentTarget.setPointerCapture(e.pointerId); },
+    onPointerMove: (e) => { if (edge.current === side) move(side, barAt(e.clientX)); },
+    onPointerUp: () => { edge.current = null; },
+    onKeyDown: (e) => {
+      const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+      if (d) { e.preventDefault(); move(side, (side ? to : from) + d); }
+    },
+  });
+  return (
+    <div className="loopband" style={{ left: `${(from / bars) * 100}%`, width: `${((to - from) / bars) * 100}%` }} onDoubleClick={() => onChange(null)}
+      title={`Boucle : mesures ${from + 1} à ${to}. Glisse les bords pour la régler · double-clic = tout le morceau`}>
+      <span {...grip(0)} />
+      <span className="loopband__label" aria-hidden="true">Boucle</span>
+      <span {...grip(1)} />
+    </div>
+  );
+}
+
 /** Tête de lecture : seul élément redessiné à chaque pas. */
 function Playhead({ total }) {
   const raw = usePlayPos();
@@ -62,7 +92,7 @@ function Playhead({ total }) {
 export default function Arrangement() {
   const project = useProject((s) => s.project);
   const { apply, applyLive } = useProject();
-  const { editor, selectedTrack, drumsOpen, selSection, armed, set } = useUI();
+  const { editor, selectedTrack, drumsOpen, selSection, armed, launchQ, set } = useUI();
   const rulerRef = useRef(null);
   const song = project.song?.mode === 'song';
   const sections = song ? project.song.sections : [null];
@@ -110,12 +140,22 @@ export default function Arrangement() {
           <p>Chaque <b>ligne</b> est une piste, le temps avance de gauche à droite. Les blocs colorés (les <b>régions</b>) montrent où la piste joue.</p>
           <p>Clique sur une ligne pour l’ouvrir dans l’<b>éditeur</b> en bas. <b>M</b> coupe la piste, <b>S</b> n’écoute qu’elle.</p>
           <p>En mode <b>Morceau</b>, clique sur le nom d’un bloc dans la règle pour le <b>couper</b>, le <b>dupliquer</b> ou changer sa <b>longueur</b> ; glisse ce nom pour le <b>déplacer</b>.</p>
+          <p>Le bouton <b>Lancer</b> d’un bloc saute à ce bloc : tout de suite, au début de la mesure suivante ou des 2 suivantes (menu <b>Lancement</b>). Avec <b>Boucle</b> allumée, règle la zone qui se répète en glissant les bords de la bande turquoise sur la règle.</p>
           <p>Chaque bloc (intro, couplet, refrain…) dure 4 mesures au départ. Clique sur un bloc pour <b>éteindre</b> la piste à cet endroit, ou sur une case vide pour l’<b>allumer</b>.</p>
         </HelpButton>
       </header>
       {sel && (
         <div className="clipbar" role="toolbar" aria-label={`Bloc choisi : ${blockName(sel, si)}`}>
           <span className="clipbar__name">{blockName(sel, si)} · mesures {starts[si] + 1} à {starts[si] + lenOf(sel)}</span>
+          <button type="button" className="icon-btn" onClick={() => engine.jumpTo(starts[si] * barSteps(project), launchQ)} aria-label="Lancer ce bloc" title="Lancer : la lecture saute à ce bloc"><Play size={14} aria-hidden="true" /></button>
+          <label className="select select--sm arrange__q" title="Quand tu lances un bloc pendant la lecture, il démarre…">
+            <span className="sr-only">Lancement</span>
+            <select value={launchQ} onChange={(e) => set({ launchQ: Number(e.target.value) })} aria-label="Lancement du bloc">
+              <option value={0}>Tout de suite</option>
+              <option value={1}>À la mesure</option>
+              <option value={2}>Toutes les 2 mesures</option>
+            </select>
+          </label>
           <button type="button" className="icon-btn" disabled={si === 0} onClick={() => apply('placeSection', sel.id, si - 1)} aria-label="Déplacer le bloc vers la gauche" title="Vers la gauche"><ChevronLeft size={16} aria-hidden="true" /></button>
           <button type="button" className="icon-btn" disabled={si === sections.length - 1} onClick={() => apply('placeSection', sel.id, si + 1)} aria-label="Déplacer le bloc vers la droite" title="Vers la droite"><ChevronRight size={16} aria-hidden="true" /></button>
           <button type="button" className="btn btn--ghost btn--sm" disabled={lenOf(sel) < 2} onClick={() => apply('splitSection', sel.id, Math.floor(lenOf(sel) / 2))} title="Couper le bloc en deux : chaque moitié se déplace et s’allume à part"><Scissors size={14} aria-hidden="true" /> Couper</button>
@@ -130,10 +170,11 @@ export default function Arrangement() {
         </div>
       )}
       <div className="arrange__scroll">
-        <div className="arrange__grid" style={{ '--bars': bars, '--rows': rows.length }}>
+        <div className={`arrange__grid ${song ? 'is-song' : ''}`} style={{ '--bars': bars, '--rows': rows.length }}>
           <div className="arrange__corner">Pistes</div>
           <div className="arrange__ruler" ref={rulerRef}>
-            {project.loop && <span className="arrange__loop" title="Boucle" aria-hidden="true" />}
+            {project.loop && !song && <span className="arrange__loop" title="Boucle" aria-hidden="true" />}
+            {project.loop && song && <LoopBand range={loopRangeOf(project) ?? [0, bars]} bars={bars} rulerRef={rulerRef} onChange={(r) => applyLive('loop-range', 'setLoopRange', r && r[0] === 0 && r[1] === bars ? null : r)} />}
             {song && sections.map((sec, i) => (
               <Marker key={sec.id} sec={sec} i={i} left={span(sec, i).left} width={span(sec, i).width} label={SECTION_TYPES[sec.type]?.label ?? sec.type} selected={sec.id === selSection} onPick={(id) => set({ selSection: id === selSection ? null : id })} onDrop={dropAt} />
             ))}

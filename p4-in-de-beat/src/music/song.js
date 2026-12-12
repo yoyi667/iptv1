@@ -44,3 +44,23 @@ export const playsIn = (section, id, part) => (section ? (section.tracks?.[id] ?
 
 /** Partie d'une piste : batterie, basse ou mélodie. */
 export const partOf = (track, isDrum) => (isDrum ? 'drums' : track.instrument === 'bass' ? 'bass' : 'melody');
+
+/** Zone de boucle du mode Morceau, en mesures [début, fin[ ; null = tout le morceau. */
+export function loopRangeOf(p) {
+  if (p?.song?.mode !== 'song' || !Array.isArray(p.loopRange)) return null;
+  const bars = songBars(p.song);
+  const from = Math.min(bars - 1, Math.max(0, Math.round(p.loopRange[0])));
+  const to = Math.min(bars, Math.max(from + 1, Math.round(p.loopRange[1])));
+  return from === 0 && to === bars ? null : [from, to];
+}
+/** Lancement quantifié : pas où sauter après `raw` (q = 0 : tout de suite, 1 ou 2 : début de la prochaine mesure / des 2 prochaines). */
+export function launchAt(raw, q, bar, total) {
+  const at = q ? (Math.floor(raw / (q * bar)) + 1) * q * bar : raw + 1;
+  return at % total;
+}
+/** Pas suivant de la lecture : saut demandé, retour au début de la zone de boucle, sinon le pas d'après. */
+export function nextRaw(raw, { jump = null, range = null, bar = 16, total }) {
+  if (jump && raw === jump.at) return { raw: jump.to, jumped: true };
+  if (range && raw === (range[1] * bar) % total) return { raw: range[0] * bar, jumped: false };
+  return { raw, jumped: false };
+}

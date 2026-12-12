@@ -211,3 +211,6 @@ export const setMaster = (p, patch) => touch(p, {
   ...('masterVol' in patch ? { masterVol: Math.round(masterVolOf({ masterVol: patch.masterVol }) * 100) / 100 } : {}),
   ...('transpose' in patch ? { transpose: transposeOf({ transpose: patch.transpose }) } : {}),
 });
+
+/** Zone de boucle du mode Morceau en mesures [début, fin[ (null : tout le morceau). */
+export const setLoopRange = (p, range) => touch(p, { loopRange: range ? [Math.max(0, Math.round(range[0])), Math.max(Math.round(range[0]) + 1, Math.round(range[1]))] : null });

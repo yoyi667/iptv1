@@ -28,6 +28,7 @@ export const useUI = create((set) => ({
   chordExt: 'triad',
   cabin: false,
   fxTrack: null,
+  launchQ: 1, // lancement d'un bloc : 0 tout de suite, 1 prochaine mesure, 2 dans 2 mesures
   armed: null, // piste armée (R) : le clavier y enregistre pendant la lecture
   pendingTrack: null,
   keyLayout: guessLayout(),

@@ -46,7 +46,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris
 - ✓ Rack des instruments / séquenceur pas à pas
 - ✓ Playlist : chaque piste s'allume ou s'éteint bloc par bloc (S3b) ; blocs coupables, déplaçables (glisser), dupliqués, de 1 à 8 mesures (S3f)
-- ✗ Marqueurs nommés sur la règle (Début, Boucle…)
+- ✓ Marqueurs nommés sur la règle : blocs (Intro, Couplet…) et zone Boucle (S3f, S5e)
 - ✓ Courbes d'automation volume et filtre (S3b), reverb, écho et tempo (S3d)
 - ✓ Piano roll avec clavier vertical et noms de notes
 - ✓ Outils du piano roll : pinceau, gomme, découper, sélection, muet, zoom (S3), écouter (S5d)
@@ -70,8 +70,8 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Tap tempo (S3)
 - ✓ Tempo, métronome
 - ✓ Gamme et tonalité globales
-- ✗ Quantification de lancement (« 2 mesures »)
-- ✗ Début et longueur de boucle réglables sur la règle
+- ✓ Quantification de lancement : tout de suite, à la mesure, toutes les 2 mesures (S5e)
+- ✓ Début et longueur de boucle réglables sur la règle (S5e)
 - ✓ Overdub (R) et armer l'automation (A, curseur écrit en jouant) (S5a, S5b)
 - ✓ MIDI learn (platines seulement)
 - ✓ Vue Arrangement avec régions par piste (S2) ; blocs libres : couper, glisser, dupliquer, longueur (S3f)

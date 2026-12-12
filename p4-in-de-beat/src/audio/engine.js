@@ -1,8 +1,8 @@
 /** Moteur audio live (singleton) : lecture boucle ou morceau, métronome, VU, effets « Avant/Après », aperçu des notes. */
 import * as Tone from 'tone';
 import { createRig, playStep } from './instruments.js';
-import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
-import { loopSteps } from '../music/meter.js';
+import { songSteps, sectionAt, LOOP_STEPS, loopRangeOf, launchAt, nextRaw } from '../music/song.js';
+import { loopSteps, barSteps } from '../music/meter.js';
 import { bpmAt, tempoChange } from '../music/automation.js';
 import { mediaFor } from './media.js';
 
@@ -16,6 +16,10 @@ let pass = 0;
 let withVoice = true;
 let forceLoop = false;
 let mediaKey = '';
+// Décalage entre le pas du transport et le pas joué (sauts de lancement, zone de boucle du morceau).
+let offset = 0;
+let jump = null;
+let lastRaw = -1;
 const stepListeners = new Set();
 const stateListeners = new Set();
 const emitState = () => stateListeners.forEach((cb) => cb(isPlaying()));
@@ -56,7 +60,7 @@ export function sync(p) {
 export function reloadMedia() { mediaKey = ''; if (project) sync(project); }
 
 /** Lance la lecture. `at` : instant précis (Tone) ; `voice: false` : la prise de voix ne joue pas (enregistrement). */
-export async function play({ at = null, voice = true, loop = false } = {}) {
+export async function play({ at = null, voice = true, loop = false, from = null } = {}) {
   await startAudio();
   const tr = Tone.getTransport();
   if (isPlaying() || !project) return;
@@ -66,7 +70,12 @@ export async function play({ at = null, voice = true, loop = false } = {}) {
   repeatId = tr.scheduleRepeat((time) => {
     const loop = loopSteps(project);
     const total = songSteps(project.song, loop);
-    const raw = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
+    const t = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
+    const next = nextRaw((t + offset) % total, { jump, range: project.loop ? loopRangeOf(project) : null, bar: barSteps(project), total });
+    if (next.jumped) jump = null;
+    const raw = next.raw;
+    offset = (raw - t + total) % total;
+    lastRaw = raw;
     const { index, section, step } = sectionAt(project.song, raw, loop);
     const bpm = tempoChange(project, step);
     if (bpm !== null) tr.bpm.setValueAtTime(bpm, time);
@@ -76,6 +85,10 @@ export async function play({ at = null, voice = true, loop = false } = {}) {
     if (!project.loop && !forceLoop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / bpmAt(project, step) / 4);
   }, '16n', 0);
   tr.position = 0;
+  const range = project.loop ? loopRangeOf(project) : null;
+  offset = from ?? (range ? range[0] * barSteps(project) : 0);
+  jump = null;
+  lastRaw = -1;
   pass = 0;
   withVoice = voice;
   forceLoop = loop;
@@ -90,6 +103,7 @@ export function stop() {
   rig?.stopMedia();
   playingFlag = false;
   if (repeatId != null) { tr.clear(repeatId); repeatId = null; }
+  offset = 0; jump = null; lastRaw = -1;
   stepListeners.forEach((cb) => cb(-1, -1, -1));
   emitState();
 }
@@ -104,6 +118,21 @@ export function release() {
 
 export const toggle = () => (isPlaying() ? stop() : play());
 
+/**
+ * Lance la lecture à partir du pas `step` du morceau. En lecture, le saut attend la prochaine mesure (q = 1),
+ * les 2 prochaines (q = 2) ou se fait tout de suite (q = 0), comme un lancement de clip.
+ */
+export function jumpTo(step, q = 1) {
+  if (!project) return;
+  if (!isPlaying()) { play({ from: step }); return; }
+  const total = songSteps(project.song, loopSteps(project));
+  const range = project.loop ? loopRangeOf(project) : null;
+  let at = launchAt(Math.max(0, lastRaw), q, barSteps(project), total);
+  const end = range ? (range[1] * barSteps(project)) % total : null;
+  if (end != null && lastRaw < end && at > end) at = end; // la zone de boucle repartirait avant
+  jump = { at, to: step % total };
+}
+
 /** Position entendue à cet instant, en pas (avec décimales) dans la boucle : sert à enregistrer en jouant. */
 export function loopPos() {
   if (!isPlaying() || !project) return null;
@@ -111,7 +140,7 @@ export function loopPos() {
   const loop = loopSteps(project);
   const at = tr.getTicksAtTime(Tone.immediate()) / (tr.PPQ / 4);
   if (at < 0) return null;
-  const raw = at % songSteps(project.song, loop);
+  const raw = (at + offset) % songSteps(project.song, loop);
   const whole = Math.floor(raw);
   return { step: sectionAt(project.song, whole, loop).step + (raw - whole), loop };
 }
