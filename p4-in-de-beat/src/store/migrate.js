@@ -1,7 +1,7 @@
 /** Met à jour un projet ancien (V1) au format actuel, sans rien perdre. */
 import { defaultSong } from '../music/song.js';
 
-export const DEFAULT_FX = () => ({ filter: { on: false, type: 'lowpass', freq: 1200 }, eq: { low: 0, mid: 0, high: 0 }, drive: 0, flanger: 0, phaser: 0, comp: false, reverb: 0, delay: 0, sidechain: false });
+export const DEFAULT_FX = () => ({ filter: { on: false, type: 'lowpass', freq: 1200 }, eq: { low: 0, mid: 0, high: 0 }, drive: 0, flanger: 0, phaser: 0, vocoder: 0, comp: false, reverb: 0, delay: 0, sidechain: false });
 
 export function migrate(p) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.drums) || !Array.isArray(p.tracks)) return p;

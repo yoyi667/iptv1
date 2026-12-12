@@ -374,6 +374,18 @@ try {
   check('Cabine : prise enregistrée', (await page.$$('.takes li')).length === 1);
   await page.click('.dock__tab >> text=Mixage');
   check('Cabine : piste Voix au mixage', await page.isVisible('.strip:has-text("Voix")'));
+  // --- V5 S3e : vocoder sur la voix ---
+  await page.click('.strip:has-text("Voix") .ms--fx');
+  const voc = page.locator('.fx__row--voc input[type="range"]');
+  await voc.focus();
+  await page.keyboard.press('End');
+  check('S3e : vocoder réglé à fond, piste porteuse choisie', (await voc.inputValue()) === '1' && (await page.locator('.fx__row--voc option').count()) >= 1);
+  await page.click('.play-btn');
+  await page.waitForTimeout(1500);
+  await page.click('.play-btn');
+  await voc.focus();
+  await page.keyboard.press('Home');
+  await page.click('.strip:has-text("Voix") .ms--fx');
   await page.click('.dock__tab >> text=Éditeur');
   await page.click('text=Enregistrer mon tag');
   await page.waitForTimeout(1600);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useProject } from '../store/projectStore.js';
 import * as engine from '../audio/engine.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
+import { vocoderTrack } from '../audio/vocoderMath.js';
 import { trackColor } from './uiStore.js';
 
 // Fréquence du filtre : réglette 0-1 → 80 Hz-12 kHz (échelle « à l'oreille », logarithmique).
@@ -26,7 +27,7 @@ function Toggle({ on, onClick, children }) {
 
 /** Effets d'une piste, dans l'ordre où le son les traverse. « Avant / Après » compare sans et avec. */
 export default function FxPanel({ track, isKick }) {
-  const { apply, applyLive } = useProject();
+  const { apply, applyLive, project } = useProject();
   const [before, setBefore] = useState(engine.isBypassed(track.id));
   useEffect(() => () => engine.setBypass(track.id, false), [track.id]);
   const fx = track.fx;
@@ -80,6 +81,18 @@ export default function FxPanel({ track, isKick }) {
         <Slider label="Reverb" min={0} max={0.8} step={0.01} value={fx.reverb} show={pct(fx.reverb, 0.8)} onChange={(v) => live('reverb', { reverb: v })} reset={() => set({ reverb: 0 })} />
         <Slider label="Écho" min={0} max={0.6} step={0.01} value={fx.delay} show={pct(fx.delay, 0.6)} onChange={(v) => live('delay', { delay: v })} reset={() => set({ delay: 0 })} />
       </div>
+      {track.id === 'voice' && (
+        <div className="fx__row fx__row--voc">
+          <Slider label="Vocoder" min={0} max={1} step={0.01} value={fx.vocoder ?? 0} show={pct(fx.vocoder ?? 0, 1)} onChange={(v) => live('vocoder', { vocoder: v })} reset={() => set({ vocoder: 0 })} />
+          <label className="select select--sm">
+            Notes de
+            <select value={vocoderTrack(project) ?? ''} onChange={(e) => set({ vocoderTrack: e.target.value })} disabled={!project.tracks.length}>
+              {project.tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+          <p className="fx__hint">Ta voix « chante » les notes de cette piste, comme un robot. Coupe la piste au mixage pour n’entendre que la voix.</p>
+        </div>
+      )}
       {!isKick && (
         <div className="fx__row">
           <Toggle on={fx.sidechain} onClick={() => set({ sidechain: !fx.sidechain })}>Pompe sur le kick</Toggle>

@@ -53,7 +53,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Notes fantômes des autres pistes (S3)
 - ✓ Ligne de vélocité sous le piano roll (S3)
 - ✓ Effets : filtre, EQ, saturation, compresseur, reverb, écho
-- ✓ Effets en plus : flanger, phaser (S3b), saturation, reverb, écho ; ✗ vocoder
+- ✓ Effets en plus : flanger, phaser (S3b), saturation, reverb, écho, vocoder sur la voix (S3e)
 - ✓ Séparateur arrangement / éditeur redimensionnable (S3) ; ✗ fenêtres déplaçables
 
 ## Logic Pro

@@ -7,6 +7,8 @@ import { takeStart, voiceStartsAt } from './mediaMath.js';
 import { playsIn } from '../music/song.js';
 import { autoValue, filterHz, bpmAt } from '../music/automation.js';
 import { meterOf, clickAt } from '../music/meter.js';
+import { createVocoder } from './vocoder.js';
+import { vocoderTrack } from './vocoderMath.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
 
@@ -220,6 +222,7 @@ function createStrip(dest, buses) {
     filter: () => new Tone.Filter({ type: 'lowpass', frequency: 20000, rolloff: -24 }),
     eq: () => new Tone.EQ3(0, 0, 0),
     drive: () => new Tone.Distortion(0.2),
+    vocoder: () => createVocoder(),
     // Flanger : un chorus très court et réinjecté (le son « avion qui passe »).
     flanger: () => new Tone.Chorus({ frequency: 0.25, delayTime: 2.5, depth: 0.9, feedback: 0.6, spread: 0 }).start(),
     phaser: () => new Tone.Phaser({ frequency: 0.5, octaves: 3, baseFrequency: 500 }),
@@ -240,6 +243,7 @@ function createStrip(dest, buses) {
     setFx(fxv = DEFAULT_FX(), bypass = false, auto = null) {
       const f = bypass ? DEFAULT_FX() : fxv;
       const active = [];
+      if (f.vocoder > 0) { get('vocoder').wet = f.vocoder; active.push('vocoder'); }
       if (f.filter.on) { const n = get('filter'); n.type = f.filter.type; n.frequency.value = f.filter.freq; active.push('filter'); }
       if (f.eq.low || f.eq.mid || f.eq.high) { const n = get('eq'); n.low.value = f.eq.low; n.mid.value = f.eq.mid; n.high.value = f.eq.high; active.push('eq'); }
       if (f.drive > 0) { get('drive').distortion = f.drive; active.push('drive'); }
@@ -253,7 +257,9 @@ function createStrip(dest, buses) {
       const key = active.join();
       if (key !== chainKey) {
         [input, duck, autoGain, ...Object.values(fx)].forEach((n) => n.disconnect());
-        input.chain(...active.map(get), autoGain, ch);
+        // Le vocoder n'est pas un nœud Tone : on branche sa sortie à la main.
+        const seq = [input, ...active.map(get), autoGain, ch];
+        seq.slice(1).forEach((n, k) => (seq[k].isVocoder ? seq[k].output : seq[k]).connect(n.isVocoder ? n.input : n));
         chainKey = key;
       }
       if (!rOn && (f.reverb > 0 || auto?.reverb)) { ch.connect(sendR); sendR.connect(buses.reverb()); rOn = true; }
@@ -274,6 +280,8 @@ function createStrip(dest, buses) {
       const f = autoValue(auto?.filter, step, loop);
       if (f && fx.autoFilter) { const q = fx.autoFilter.frequency; q.cancelScheduledValues(time); q.setValueAtTime(filterHz(f.now), time); q.exponentialRampToValueAtTime(filterHz(f.next), time + beat); }
     },
+    /** Vocoder : le synthé joue une note de la piste choisie (rien si l'effet est coupé). */
+    vocode(pitch, dur, time) { if (chainKey?.startsWith('vocoder')) fx.vocoder.play(pitch, dur, time); },
     /** La « pompe » : le son baisse à chaque kick puis remonte. */
     duck(t) {
       const at = Math.max(t, duck.context.currentTime + 0.01, duckLast + 0.001);
@@ -407,7 +415,11 @@ function indexFor(project) {
   const ok = audibleIds(project);
   project.tracks.filter((t) => ok.has(t.id)).forEach((t) =>
     noteEvents(t).forEach((ev) => notes.set(ev.startStep, [...(notes.get(ev.startStep) ?? []), { id: t.id, part: t.instrument === 'bass' ? 'bass' : 'melody', ev }])));
-  idx = { drums, notes };
+  // Vocoder : les notes de la piste porteuse, même si elle est coupée (on peut n'entendre que la voix robot).
+  const voc = new Map();
+  const vt = project.voice?.fx?.vocoder > 0 ? project.tracks.find((t) => t.id === vocoderTrack(project)) : null;
+  if (vt) noteEvents(vt).forEach((ev) => voc.set(ev.startStep, [...(voc.get(ev.startStep) ?? []), ev]));
+  idx = { drums, notes, voc };
   cache.set(project, idx);
   return idx;
 }
@@ -430,6 +442,7 @@ export function playStep(rig, project, step, time, { metronome = false, section 
     if (!playsIn(section, id, part) || (only && !only.has(id))) return;
     rig.melodic[id]?.play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo);
   });
+  if (!only || only.has('voice')) (idx.voc.get(step) ?? []).forEach((ev) => rig.strips.voice?.vocode(ev.pitch, ev.lengthSteps * sixteenth, time));
   const per = meter.bar / 4; // pas entre deux points d'automation (16 points sur 4 mesures)
   if (step % per === 0) project.tracks.forEach((t) => t.auto && rig.strips[t.id]?.automate(t.auto, step, time, sixteenth * per, meter.bar * 4));
   const click = metronome && clickAt(step, meter);
