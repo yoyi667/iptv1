@@ -1,7 +1,7 @@
 /**
  * Séparation des pistes sur une platine (comme un « mix neuronal », sans IA) :
  * - instru P4 : les vraies pistes (batterie, basse, voix et mélodies) rendues à part et rangées dans un son à 6 canaux ;
- * - fichier : séparation approchée par fréquences (graves = basse, aigus = batterie, le reste = voix et mélodies).
+ * - fichier : séparation approchée par fréquences (graves = basse, aigus = batterie, médiums = voix et mélodies).
  */
 import * as Tone from 'tone';
 import { partOf } from '../music/song.js';
@@ -39,20 +39,27 @@ export function createStemRouter(output) {
     Tone.connect(m, gains[k]);
     return m;
   });
-  // Fichier : graves (< 150 Hz) → basse, aigus (> 3 kHz) → batterie, le reste (son − graves − aigus) → voix.
-  // Tout allumé, la somme redonne exactement le son d'origine.
+  // Fichier : filtres de séparation Linkwitz-Riley (24 dB/oct.) à 150 Hz et 3 kHz : graves → basse,
+  // médiums → voix et mélodies, aigus → batterie. Tout allumé, le volume de chaque fréquence reste le même.
+  const BW = -3.0103; // Q en dB d'un filtre Butterworth (2 à la suite = Linkwitz-Riley)
+  const biquads = [];
+  const f = (type, frequency) => {
+    const [a, b] = [0, 1].map(() => { const n = raw.createBiquadFilter(); n.type = type; n.frequency.value = frequency; n.Q.value = BW; biquads.push(n); return n; });
+    a.connect(b);
+    return { input: a, output: b };
+  };
   const plain = new Tone.Gain();
-  const low = new Tone.Filter({ type: 'lowpass', frequency: 150, rolloff: -24 });
-  const high = new Tone.Filter({ type: 'highpass', frequency: 3000, rolloff: -24 });
-  const minusLow = new Tone.Gain(-1); const minusHigh = new Tone.Gain(-1);
-  plain.connect(low); plain.connect(high); plain.connect(gains[2]);
-  low.connect(gains[1]); high.connect(gains[0]);
-  low.connect(minusLow); high.connect(minusHigh);
-  minusLow.connect(gains[2]); minusHigh.connect(gains[2]);
-  const nodes = [multi, plain, low, high, minusLow, minusHigh, ...gains];
+  const low = f('lowpass', 150); const rest = f('highpass', 150);
+  const mid = f('lowpass', 3000); const high = f('highpass', 3000);
+  const lowA = f('lowpass', 3000); const lowB = f('highpass', 3000); // même décalage de phase que les 2 autres bandes
+  const link = (from, to) => Tone.connect(from.output ?? from, to.input ?? to);
+  link(plain, low); link(plain, rest);
+  link(low, lowA); link(low, lowB); link(lowA, gains[1]); link(lowB, gains[1]);
+  link(rest, mid); link(rest, high); link(mid, gains[2]); link(high, gains[0]);
+  const nodes = [multi, plain, ...gains];
   return {
     multi, plain,
     set(k, on) { gains[k].gain.rampTo(on ? 1 : 0, 0.03); },
-    dispose() { split.disconnect(); merges.forEach((m) => m.disconnect()); nodes.forEach((n) => n.dispose()); },
+    dispose() { split.disconnect(); merges.forEach((m) => m.disconnect()); biquads.forEach((n) => n.disconnect()); nodes.forEach((n) => n.dispose()); },
   };
 }

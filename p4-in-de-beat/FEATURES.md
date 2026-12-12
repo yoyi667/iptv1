@@ -83,15 +83,15 @@ Pas de capture BandLab ni rekordbox : non listés.
 
 ## Serato DJ Pro
 - ✓ 2 platines : titre, BPM
-- ✓ Style, temps écoulé / restant (S4) ; ✗ artiste des fichiers
+- ✓ Style, temps écoulé / restant (S4), artiste des fichiers (S5h)
 - ✓ Jog virtuel
 - ✓ Vue d'ensemble du morceau par platine
 - ✓ Formes d'onde des 2 platines au centre, colorées par fréquence (S4)
 - ✓ Repères (hot cues) colorés, boucles auto, SYNC, tempo
-- ✓ Tonalité affichée pour les instrus P4 (S4) ; ✗ fichiers (S4b)
+- ✓ Tonalité affichée pour les instrus P4 (S4) et fichiers (S4c)
 - ✓ 3 effets en chaîne par platine (S4b)
 - ✓ Sampler
-- ✓ Bibliothèque : colonnes (titre, style, BPM, tonalité, durée), recherche, tri (S4) ; ✗ playlists
+- ✓ Bibliothèque : colonnes (titre, style, BPM, tonalité, durée), recherche, tri (S4), playlists (S5h)
 - ✓ Historique des morceaux joués (S4)
 - ✓ Enregistrer le mix
 
@@ -103,5 +103,5 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ SYNC, CUE, lecture / pause
 - ✓ Pads : repères, sampler
 - ✓ Pads : boucles, slicer, pitch play (S4b)
-- ✗ Séparation voix / batterie / basse (type « Neural Mix »)
+- ✓ Séparation voix / batterie / basse : vraies pistes pour les instrus P4, approchée par fréquences pour les fichiers (S5h)
 - ✓ Scratch au jog en mode Vinyle : le son suit la main, dans les deux sens (S4c)
