@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Magnet, Trash2, Spline, Plus, X, Minus, Pencil, Paintbrush, Eraser, Scissors, SquareDashed, VolumeX, ZoomIn, ZoomOut, MoveVertical, Ghost } from 'lucide-react';
+import { Magnet, Trash2, Spline, Plus, X, Minus, Pencil, Paintbrush, Eraser, Scissors, SquareDashed, VolumeX, ZoomIn, ZoomOut, MoveVertical, Ghost, Ear } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { fitNote } from '../store/projectOps.js';
 import { isInScale, snapToScale, midiToName, ROOTS, FR_NAMES, MODES } from '../music/theory.js';
@@ -23,6 +23,7 @@ export const TOOLS = [
   { id: 'cut', label: 'Découper', icon: Scissors, help: 'clique dans une note pour la couper en deux' },
   { id: 'select', label: 'Sélection', icon: SquareDashed, help: 'trace un cadre, puis déplace ou règle les notes' },
   { id: 'mute', label: 'Muet', icon: VolumeX, help: 'clique une note pour la rendre muette (ou la rallumer)' },
+  { id: 'listen', label: 'Écouter', icon: Ear, help: 'clique une note (ou une ligne vide) pour l’entendre, sans rien changer' },
 ];
 /** Lignes sous la grille : force des notes, puis les courbes d'automation (le tempo vaut pour tout le morceau). */
 const LANES = [['vel', 'Force', 'Force des notes'], ['volume', 'Vol.', 'Automation du volume'], ['filter', 'Filtre', 'Automation du filtre'], ['reverb', 'Reverb', 'Automation de la reverb'], ['delay', 'Écho', 'Automation de l’écho'], ['tempo', 'Tempo', 'Automation du tempo (tout le morceau)']];
@@ -57,6 +58,8 @@ export default function NoteGrid() {
   const lastPreview = useRef(null);
   const [drag, setDrag] = useState(null);
   const [sel, setSel] = useState(() => new Set());
+  const [heard, setHeard] = useState(null); // outil Écouter : note qui sonne
+  const heardT = useRef(0);
   const [lane, setLane] = useState('vel');
 
   // À chaque changement de piste, on fait défiler vers ses notes et on vide la sélection.
@@ -92,6 +95,12 @@ export default function NoteGrid() {
     laneRef.current.focus({ preventScroll: true });
     const at = pos(e);
     const n = noteAt(e);
+    if (tool === 'listen') {
+      const dur = n ? Math.min(2, (n.length * 15) / project.bpm) : 0.3;
+      engine.preview(track.id, n ? n.pitch : at.pitch, dur);
+      if (n) { setHeard(n.id); clearTimeout(heardT.current); heardT.current = setTimeout(() => setHeard(null), Math.max(200, dur * 1000)); }
+      return;
+    }
     if (tool === 'mute') {
       if (n) apply('updateNotes', track.id, sel.has(n.id) ? ids : [n.id], { mute: !n.mute });
       return;
@@ -378,7 +387,7 @@ export default function NoteGrid() {
             {notes.filter((n) => n.pitch >= lo && n.pitch <= hi).map((n) => (
               <div
                 key={n.id} data-note={n.id}
-                className={`note ${n.slide ? 'is-slide' : ''} ${n.mute ? 'is-muted' : ''} ${sel.has(n.id) ? 'is-selected' : ''} ${(drag?.id === n.id || moving?.has(n.id) || String(n.id).startsWith('draft')) ? 'is-drag' : ''}`}
+                className={`note ${n.slide ? 'is-slide' : ''} ${n.mute ? 'is-muted' : ''} ${sel.has(n.id) ? 'is-selected' : ''} ${heard === n.id ? 'is-heard' : ''} ${(drag?.id === n.id || moving?.has(n.id) || String(n.id).startsWith('draft')) ? 'is-drag' : ''}`}
                 style={{ top: (hi - n.pitch) * ROW + 1, left: `${(n.start / STEPS) * 100}%`, width: `calc(${(n.length / STEPS) * 100}% - 2px)`, height: ROW - 2, '--vel': n.velocity ?? 0.8 }}
                 title={`${midiToName(n.pitch)} · force ${Math.round((n.velocity ?? 0.8) * 100)}${n.slide ? ' · slide' : ''}${n.mute ? ' · muette' : ''}`}
                 onDoubleClick={(e) => tool === 'pencil' && remove(e, n.id)} onContextMenu={(e) => remove(e, n.id)}

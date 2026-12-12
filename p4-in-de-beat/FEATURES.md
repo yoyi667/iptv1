@@ -49,7 +49,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✗ Marqueurs nommés sur la règle (Début, Boucle…)
 - ✓ Courbes d'automation volume et filtre (S3b), reverb, écho et tempo (S3d)
 - ✓ Piano roll avec clavier vertical et noms de notes
-- ✓ Outils du piano roll : pinceau, gomme, découper, sélection, muet, zoom (S3) ; ✗ outil lecture
+- ✓ Outils du piano roll : pinceau, gomme, découper, sélection, muet, zoom (S3), écouter (S5d)
 - ✓ Notes fantômes des autres pistes (S3)
 - ✓ Ligne de vélocité sous le piano roll (S3)
 - ✓ Effets : filtre, EQ, saturation, compresseur, reverb, écho

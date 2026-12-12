@@ -444,12 +444,14 @@ input { caret-color: var(--accent-2); }
 .grid__lane.tool-brush { cursor: cell; }
 .grid__lane.tool-erase, .grid__lane.tool-erase .note { cursor: not-allowed; }
 .grid__lane.tool-cut .note { cursor: col-resize; }
+.grid__lane.tool-listen, .grid__lane.tool-listen .note { cursor: pointer; }
 .grid__lane.tool-select, .grid__lane.tool-select .note { cursor: default; }
 .grid__lane.tool-mute .note { cursor: pointer; }
 .grid__lane:not(.tool-pencil) .note::after { display: none; }
 .note { opacity: calc(.5 + .5 * var(--vel, .8)); }
 .note.is-drag { opacity: .85; }
 .note.is-selected { outline: 2px solid var(--text); outline-offset: -1px; z-index: 2; }
+.note.is-heard { box-shadow: 0 0 0 2px var(--text), 0 0 12px var(--track); z-index: 2; }
 .note.is-muted { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--track) 35%, transparent) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--track) 70%, transparent); opacity: 1; }
 .note--ghost { background: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--track) 55%, transparent); opacity: .5; pointer-events: none; }
 .grid__marquee { position: absolute; z-index: 3; border: 1px dashed var(--text); border-radius: 2px; background: color-mix(in oklab, var(--text) 8%, transparent); pointer-events: none; }

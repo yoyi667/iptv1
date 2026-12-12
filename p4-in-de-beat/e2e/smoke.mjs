@@ -82,6 +82,10 @@ try {
   const hb = await half.boundingBox();
   await page.mouse.click(hb.x + 4, hb.y + hb.height / 2);
   check('Muet : note rendue muette', (await page.$$('.note.is-muted')).length === 1);
+  const nBefore = await count();
+  await page.click('.tool[title^="Écouter"]');
+  await page.locator('.note[data-note]').first().click();
+  check('Outil Écouter : la note s’allume sans rien changer', (await page.locator('.note.is-heard').count()) === 1 && (await count()) === nBefore);
   await page.click('.tool[title^="Sélection"]');
   await page.focus('.grid__lane');
   await page.keyboard.press('Control+a');
