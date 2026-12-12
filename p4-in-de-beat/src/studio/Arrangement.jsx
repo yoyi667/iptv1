@@ -1,19 +1,21 @@
 import { ChevronRight, Plus } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
-import { LOOP_STEPS, SECTION_TYPES, partOf, playsIn } from '../music/song.js';
+import { SECTION_TYPES, partOf, playsIn } from '../music/song.js';
+import { barSteps } from '../music/meter.js';
 import { usePlayStep, usePlaySection } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import Timeline from './Timeline.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
 
-const BARS_PER_BLOCK = LOOP_STEPS / 16;
+const BARS_PER_BLOCK = 4;
 
 /** Mini-notes dans une région : la batterie en traits, les instruments en barres placées selon la hauteur. */
-function Minis({ drums, notes }) {
+function Minis({ drums, notes, bar }) {
+  const loop = bar * 4;
   if (drums) {
     return (
-      <svg className="region__minis" viewBox={`0 0 ${LOOP_STEPS} ${drums.length}`} preserveAspectRatio="none" aria-hidden="true">
-        {drums.flatMap((d, row) => Array.from({ length: BARS_PER_BLOCK }, (_, bar) => d.steps.map((on, i) => (on ? <rect key={`${d.id}-${bar}-${i}`} x={bar * 16 + i + 0.1} y={row + 0.15} width={0.7} height={0.7} /> : null))))}
+      <svg className="region__minis" viewBox={`0 0 ${loop} ${drums.length}`} preserveAspectRatio="none" aria-hidden="true">
+        {drums.flatMap((d, row) => Array.from({ length: BARS_PER_BLOCK }, (_, b) => d.steps.slice(0, bar).map((on, i) => (on ? <rect key={`${d.id}-${b}-${i}`} x={b * bar + i + 0.1} y={row + 0.15} width={0.7} height={0.7} /> : null))))}
       </svg>
     );
   }
@@ -21,18 +23,18 @@ function Minis({ drums, notes }) {
   const pitches = notes.map((n) => n.pitch);
   const lo = Math.min(...pitches); const hi = Math.max(lo + 11, Math.max(...pitches));
   return (
-    <svg className="region__minis" viewBox={`0 0 ${LOOP_STEPS} ${hi - lo + 3}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg className="region__minis" viewBox={`0 0 ${loop} ${hi - lo + 3}`} preserveAspectRatio="none" aria-hidden="true">
       {notes.map((n) => <rect key={n.id} x={n.start} y={hi - n.pitch} width={Math.max(0.6, n.length - 0.15)} height={3} />)}
     </svg>
   );
 }
 
 /** Tête de lecture : seul élément redessiné à chaque pas. */
-function Playhead({ blocks }) {
+function Playhead({ blocks, loop }) {
   const step = usePlayStep();
   const section = usePlaySection();
   if (step < 0) return null;
-  const at = (Math.max(0, section) * LOOP_STEPS + step) / (blocks * LOOP_STEPS);
+  const at = (Math.max(0, section) * loop + step) / (blocks * loop);
   return <i className="arrange__playhead" style={{ left: `${at * 100}%` }} aria-hidden="true" />;
 }
 
@@ -113,7 +115,7 @@ export default function Arrangement() {
                   const body = (
                     <>
                       <span className="region__name">{row.name}</span>
-                      {row.id === 'voice' ? <span className="region__voice">{voice.takes.length} prise{voice.takes.length > 1 ? 's' : ''}</span> : <Minis drums={row.drums} notes={row.notes ?? []} />}
+                      {row.id === 'voice' ? <span className="region__voice">{voice.takes.length} prise{voice.takes.length > 1 ? 's' : ''}</span> : <Minis drums={row.drums} notes={row.notes ?? []} bar={barSteps(project)} />}
                     </>
                   );
                   if (!song || row.id === 'voice') return on ? <div key={sec?.id ?? 'loop'} className="region" style={pos}>{body}</div> : null;
@@ -131,7 +133,7 @@ export default function Arrangement() {
             </div>
           ))}
           <div className="arrange__overlay" style={{ gridRow: `1 / span ${rows.length + 1}` }} aria-hidden="true">
-            <Playhead blocks={blocks} />
+            <Playhead blocks={blocks} loop={barSteps(project) * 4} />
           </div>
         </div>
       </div>

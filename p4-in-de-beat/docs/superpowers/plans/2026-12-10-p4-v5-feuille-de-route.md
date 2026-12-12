@@ -83,9 +83,15 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Effets en plus : Flanger, Phaser (la saturation = waveshaper, reverb + écho existent déjà).
 - [x] Vérif : vitest (125), e2e vert, `audio-check` 2 min vert, captures 1440 / 1024.
 
-## Session 3c : plus tard (gros changements)
-- [ ] Signature rythmique (3/4, 6/8…) : touche 17 fichiers (boucle de 64 pas en dur).
-- [ ] Clips déplaçables / coupables à n'importe quel endroit ; automation des effets et du tempo ; vocoder.
+## Session 3c : mesures 3/4 et 6/8
+- [x] Mesure au choix sur l'écran LCD (4/4, 3/4, 6/8) : `music/meter.js` (cases par mesure, position, métronome), `setMeter` (les notes gardent leur place dans la mesure, annulable). Boucle de 4 mesures = 64 ou 48 pas : moteur, automation, WAV, MIDI (signature écrite), cabine, boîte à rythmes (12 cases), grille, accords, arrangement.
+- [x] Vérif : vitest (213), e2e vert (12 cases, écran à 3 temps, retour 4/4), `audio-check` 2 min vert, captures 1440 / 390, détecteur `[]`.
+
+## Session 3d : automation des effets et du tempo ; vocoder
+- [ ] À faire.
+
+## Session 3e : blocs (clips) déplaçables et coupables
+- [ ] À faire.
 
 ## Session 4 : page DJ façon logiciel pro (l'écran)
 - [x] Ondes en 3 bandes (graves rose, médiums orange, aigus turquoise) : `bandPeaks` / `poolBands` (`dj/math.js`) + légende.

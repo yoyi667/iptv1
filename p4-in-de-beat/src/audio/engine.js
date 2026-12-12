@@ -2,6 +2,7 @@
 import * as Tone from 'tone';
 import { createRig, playStep } from './instruments.js';
 import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
+import { loopSteps } from '../music/meter.js';
 import { mediaFor } from './media.js';
 
 export { LOOP_STEPS };
@@ -42,7 +43,7 @@ export function sync(p) {
   tr.swingSubdivision = '16n';
   tr.loop = true;
   tr.loopStart = 0;
-  tr.loopEnd = `${(tr.PPQ / 4) * songSteps(p.song)}i`;
+  tr.loopEnd = `${(tr.PPQ / 4) * songSteps(p.song, loopSteps(p))}i`;
   rig.applyMix(p, bypass);
   const take = p.voice?.takes?.find((t) => t.id === p.voice.takeId);
   const key = `${take?.id}:${take?.trim}|${!!p.tag?.on}`;
@@ -61,9 +62,10 @@ export async function play({ at = null, voice = true, loop = false } = {}) {
   const ticksPer16 = tr.PPQ / 4;
   if (repeatId != null) tr.clear(repeatId);
   repeatId = tr.scheduleRepeat((time) => {
-    const total = songSteps(project.song);
+    const loop = loopSteps(project);
+    const total = songSteps(project.song, loop);
     const raw = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
-    const { index, section, step } = sectionAt(project.song, raw);
+    const { index, section, step } = sectionAt(project.song, raw, loop);
     if (raw === 0) { rig.startMedia(project, pass, time, { voice: withVoice }); pass++; }
     playStep(rig, project, step, time, { metronome: project.metronome, section });
     Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index)), time);

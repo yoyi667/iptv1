@@ -2,13 +2,14 @@
 import * as Tone from 'tone';
 import toWav from 'audiobuffer-to-wav';
 import { createRig, playStep } from './instruments.js';
-import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
+import { songSteps, sectionAt } from '../music/song.js';
+import { loopSteps } from '../music/meter.js';
 import { mediaFor } from './media.js';
 import { loopsToRender } from './mediaMath.js';
 const TAIL = 1.5; // secondes pour laisser sonner la fin
 
 /** Nombre de pas rendus : le morceau entier, ou `loops` boucles de 4 mesures. */
-export const renderSteps = (project, loops = 2) => (project.song?.mode === 'song' ? songSteps(project.song) : loops * LOOP_STEPS);
+export const renderSteps = (project, loops = 2) => (project.song?.mode === 'song' ? songSteps(project.song, loopSteps(project)) : loops * loopSteps(project));
 /** Durée musicale (s) du rendu. */
 export const songDuration = (project, loops = 2) => renderSteps(project, loops) * (60 / project.bpm / 4);
 
@@ -19,7 +20,7 @@ export const safeFileName = (name) =>
 export async function renderProject(project, { loops = 2, media = null, only = null, bare = false } = {}) {
   const m = media ?? (await mediaFor(project).catch(() => ({ voice: null, tag: null })));
   const n = project.song?.mode === 'song' ? loops : loopsToRender(project, loops);
-  const wrap = songSteps(project.song);
+  const wrap = songSteps(project.song, loopSteps(project));
   return Tone.Offline(({ transport }) => {
     const rig = createRig({ preview: false, bare });
     rig.applyMix(project);
@@ -32,7 +33,7 @@ export async function renderProject(project, { loops = 2, media = null, only = n
       const raw = Math.round(transport.getTicksAtTime(time) / ticksPer16);
       if (raw >= renderSteps(project, n)) return;
       if (raw % wrap === 0) rig.startMedia(project, raw / wrap, time, only ? { voice: only.has('voice'), tag: only.has('tag') } : {});
-      const { section, step } = sectionAt(project.song, raw);
+      const { section, step } = sectionAt(project.song, raw, loopSteps(project));
       playStep(rig, project, step, time, { section, only });
     }, '16n', 0);
     transport.start(0);
@@ -43,7 +44,7 @@ export async function renderProject(project, { loops = 2, media = null, only = n
 export async function renderForDJ(project, loops = 4) {
   if (project.song?.mode === 'song' || loopsToRender(project, 2) > 2) return renderProject(project, { loops });
   const buf = await renderProject(project, { loops: 2 });
-  const L = Math.round(LOOP_STEPS * (60 / project.bpm / 4) * buf.sampleRate);
+  const L = Math.round(loopSteps(project) * (60 / project.bpm / 4) * buf.sampleRate);
   const channels = [0, 1].map((c) => {
     const src = buf.getChannelData(c);
     const out = new Float32Array(L * loops + (src.length - 2 * L));

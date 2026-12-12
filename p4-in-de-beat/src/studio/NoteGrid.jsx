@@ -9,8 +9,8 @@ import { usePlaying, usePlayStep, useSelectedTrack } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
 import AutoLane from './AutoLane.jsx';
+import { meterOf } from '../music/meter.js';
 
-const STEPS = 64;
 const BLACK = [1, 3, 6, 8, 10];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const BASE_W = 768;
@@ -22,17 +22,20 @@ export const TOOLS = [
   { id: 'select', label: 'Sélection', icon: SquareDashed, help: 'trace un cadre, puis déplace ou règle les notes' },
   { id: 'mute', label: 'Muet', icon: VolumeX, help: 'clique une note pour la rendre muette (ou la rallumer)' },
 ];
-export const SNAPS = [[1, '1 pas'], [2, '½ temps'], [4, 'Temps'], [16, 'Mesure']];
+/** Aimantation : en 6/8 le temps dure 6 cases (3 croches). */
+export const snapsFor = (m) => [[1, '1 pas'], [2, m.beat === 6 ? 'Croche' : '½ temps'], [m.beat, 'Temps'], [m.bar, 'Mesure']];
 
-function Playhead() {
+function Playhead({ steps }) {
   const playing = usePlaying();
   const step = usePlayStep();
   if (!playing || step < 0) return null;
-  return <div className="grid__playhead" style={{ left: `${(step / STEPS) * 100}%` }} aria-hidden="true" />;
+  return <div className="grid__playhead" style={{ left: `${(step / steps) * 100}%` }} aria-hidden="true" />;
 }
 
 export default function NoteGrid() {
   const project = useProject((s) => s.project);
+  const meter = meterOf(project);
+  const STEPS = meter.bar * 4;
   const apply = useProject((s) => s.apply);
   const applyLive = useProject((s) => s.applyLive);
   const { magnet, slideTool, advanced, tool, gridSnap, zoomX, rowH: ROW, ghosts, set } = useUI();
@@ -119,7 +122,7 @@ export default function NoteGrid() {
     const pitch = snap(at.pitch);
     const start = snapStep(at.step);
     const len = tool === 'brush' ? Math.max(gridSnap, lastLen.current) : Math.max(gridSnap, roundSteps(lastLen.current));
-    const draft = fitNote({ id: 'draft', pitch, start, length: len, velocity: 0.8, slide: false });
+    const draft = fitNote({ id: 'draft', pitch, start, length: len, velocity: 0.8, slide: false }, STEPS);
     capture(e);
     hear(pitch);
     setDrag(tool === 'brush' ? { mode: 'brush', drafts: [draft], len } : { mode: 'create', origin: at, base: draft, draft });
@@ -142,7 +145,7 @@ export default function NoteGrid() {
       if (at.step >= next && next < STEPS) {
         const pitch = snap(at.pitch);
         hear(pitch);
-        setDrag({ ...drag, drafts: [...drag.drafts, fitNote({ ...last, id: `draft-${next}`, start: next, pitch })] });
+        setDrag({ ...drag, drafts: [...drag.drafts, fitNote({ ...last, id: `draft-${next}`, start: next, pitch }, STEPS)] });
       }
       return;
     }
@@ -150,11 +153,11 @@ export default function NoteGrid() {
       const dStep = roundSteps(at.step - drag.origin.step);
       const dPitch = snap(drag.base.pitch + at.pitch - drag.origin.pitch) - drag.base.pitch;
       hear(drag.base.pitch + dPitch);
-      setDrag({ ...drag, dStep, dPitch, draft: fitNote({ ...drag.base, start: drag.base.start + dStep, pitch: drag.base.pitch + dPitch }) });
+      setDrag({ ...drag, dStep, dPitch, draft: fitNote({ ...drag.base, start: drag.base.start + dStep, pitch: drag.base.pitch + dPitch }, STEPS) });
       return;
     }
     const length = Math.max(gridSnap, roundSteps(at.step - drag.base.start + 1));
-    setDrag({ ...drag, draft: fitNote({ ...drag.base, length: drag.mode === 'create' && gridSnap === 1 ? Math.max(1, at.step - drag.base.start + 1) : length }) });
+    setDrag({ ...drag, draft: fitNote({ ...drag.base, length: drag.mode === 'create' && gridSnap === 1 ? Math.max(1, at.step - drag.base.start + 1) : length }, STEPS) });
   };
 
   const onPointerUp = () => {
@@ -218,7 +221,7 @@ export default function NoteGrid() {
   const notes = track.notes
     .filter((n) => !(drag?.mode === 'erase' && drag.gone.has(n.id)))
     .map((n) => {
-      if (moving?.has(n.id)) return n.id === drag.id ? drag.draft : fitNote({ ...n, start: n.start + drag.dStep, pitch: n.pitch + drag.dPitch });
+      if (moving?.has(n.id)) return n.id === drag.id ? drag.draft : fitNote({ ...n, start: n.start + drag.dStep, pitch: n.pitch + drag.dPitch }, STEPS);
       if (drag?.mode === 'resize' && drag.id === n.id) return drag.draft;
       if (drag?.mode === 'vel' && drag.ids.includes(n.id)) return { ...n, velocity: drag.velocity };
       return n;
@@ -308,7 +311,7 @@ export default function NoteGrid() {
         <label className="select select--sm" title="Aimantation : où se calent le début et la longueur des notes">
           <span>Grille</span>
           <select value={gridSnap} onChange={(e) => set({ gridSnap: Number(e.target.value) })} aria-label="Aimantation du temps">
-            {SNAPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            {snapsFor(meter).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
         <div className="zoom" role="group" aria-label="Zoom">
@@ -364,7 +367,7 @@ export default function NoteGrid() {
             {pitches.map((p, i) => (
               <div key={p} className={`row ${isInScale(p, root, mode) ? 'in-scale' : ''} ${p % 12 === ROOTS.indexOf(root) ? 'is-root' : ''}`} style={{ top: i * ROW, height: ROW }} />
             ))}
-            <div className="grid__bars" aria-hidden="true" />
+            <div className="grid__bars" aria-hidden="true" style={{ '--beat-w': `${(meter.beat / STEPS) * 100}%`, '--step-w': `${100 / STEPS}%` }} />
             {ghostNotes.map((n) => (
               <div key={n.key} className="note note--ghost" aria-hidden="true" style={{ '--track': n.color, top: (hi - n.pitch) * ROW + 1, left: `${(n.start / STEPS) * 100}%`, width: `calc(${(n.length / STEPS) * 100}% - 2px)`, height: ROW - 2 }} />
             ))}
@@ -378,7 +381,7 @@ export default function NoteGrid() {
               />
             ))}
             {mq && <div className="grid__marquee" aria-hidden="true" style={{ left: `${(mq.left / STEPS) * 100}%`, width: `${((mq.right - mq.left) / STEPS) * 100}%`, top: mq.top * ROW, height: (mq.bottom - mq.top) * ROW }} />}
-            <Playhead />
+            <Playhead steps={STEPS} />
           </div>
         </div>
       </div>

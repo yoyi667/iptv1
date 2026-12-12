@@ -67,8 +67,8 @@ input { caret-color: var(--accent-2); }
 .drum__row.is-muted { opacity: .45; }
 .drum__name { text-align: left; background: transparent; border: 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .drum__name:hover { color: var(--text); background: var(--surface-2); }
-.drum__steps { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
-.drum__steps .pad:nth-child(4n+1):not(:first-child) { margin-left: 6px; }
+.drum__steps { display: grid; grid-template-columns: repeat(var(--steps, 16), minmax(0, 1fr)); gap: 4px; }
+.drum__steps .pad.is-group { margin-left: 6px; }
 .pad { position: relative; height: 34px; border: 0; border-radius: var(--r-sm); background: var(--pad-off); transition: background var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out), transform var(--dur-fast); }
 .pad.is-beat { background: var(--pad-beat); }
 .pad:hover { background: color-mix(in oklab, var(--pad-off) 70%, var(--accent)); }
@@ -103,7 +103,7 @@ input { caret-color: var(--accent-2); }
 .row.is-root { background: color-mix(in oklab, var(--track) 16%, transparent); }
 .grid__bars { position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(90deg, color-mix(in oklab, var(--text-faint) 70%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--border) 90%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--border) 35%, transparent) 1px, transparent 1px);
-  background-size: 25% 100%, 6.25% 100%, 1.5625% 100%; }
+  background-size: 25% 100%, var(--beat-w, 6.25%) 100%, var(--step-w, 1.5625%) 100%; }
 .note { position: absolute; border-radius: 3px; background: var(--track); box-shadow: 0 0 10px color-mix(in oklab, var(--track) 45%, transparent); cursor: grab; }
 .note::after { content: ""; position: absolute; top: 2px; bottom: 2px; right: 2px; width: 3px; border-radius: 2px; background: color-mix(in oklab, #12021a 45%, transparent); cursor: ew-resize; }
 .note.is-drag { cursor: grabbing; opacity: .85; z-index: 3; }
@@ -163,7 +163,7 @@ input { caret-color: var(--accent-2); }
   .toggle__label { display: none; }
   .drum__row { grid-template-columns: 76px minmax(0, 1fr); gap: var(--sp-2); }
   .drum__steps { gap: 2px; }
-  .drum__steps .pad:nth-child(4n+1):not(:first-child) { margin-left: 3px; }
+  .drum__steps .pad.is-group { margin-left: 3px; }
 }
 
 /* V2 : ajout d'instrument */
@@ -263,6 +263,10 @@ input { caret-color: var(--accent-2); }
 .lcd__step { display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-faint); cursor: pointer; }
 .lcd__step:hover { color: var(--text); background: var(--surface-2); }
 .lcd__cell--key .lcd__value { color: var(--text); font-family: var(--f-body); }
+.lcd__select { height: 22px; padding: 0 2px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); cursor: pointer; }
+.lcd__select:hover { border-color: var(--accent-2); }
+.lcd__select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.lcd__select option { background: var(--bg); color: var(--text); }
 .lcd__cell--load { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 6px; max-width: 120px; }
 .lcd__cell--load .lcd__label { flex-basis: 100%; }
 .lcd__meter { width: 44px; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }

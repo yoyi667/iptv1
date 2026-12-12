@@ -5,6 +5,7 @@ import * as engine from '../audio/engine.js';
 import { getInstrument } from '../music/catalog.js';
 import { useUI, trackColor } from './uiStore.js';
 import { useSelectedTrack } from './hooks.js';
+import { barSteps } from '../music/meter.js';
 import Tip from '../onboarding/Tip.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
 
@@ -25,7 +26,8 @@ export default function ChordPad() {
       const r = bassRoots[ch.degree].notes[0];
       notes = [r > 43 ? r - 12 : r];
     }
-    apply('addChord', track.id, notes, chordBar * 16, 16);
+    const bar = barSteps(project);
+    apply('addChord', track.id, notes, chordBar * bar, bar);
     notes.forEach((p) => engine.preview(track.id, p, 0.9));
     useOnboarding.getState().complete('chord');
     set({ chordBar: (chordBar + 1) % 4 });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { ROOTS, FR_NAMES, MODES } from '../music/theory.js';
+import { METERS, meterOf, position } from '../music/meter.js';
 import { usePlayStep, usePlaySection } from './hooks.js';
 
 /** Charge estimée : part des images en retard (> 25 ms) sur la dernière seconde. */
@@ -39,16 +40,17 @@ function useTap(onBpm) {
 /** Écran « LCD » de la barre de contrôle : position, tempo, mesure, tonalité, charge. */
 export default function Lcd() {
   const project = useProject((s) => s.project);
-  const { applyLive } = useProject();
+  const { applyLive, apply } = useProject();
   const step = usePlayStep();
   const section = usePlaySection();
   const load = useLoad();
   const tap = useTap((bpm) => applyLive('bpm', 'setBpm', bpm));
   const song = project.song?.mode === 'song';
   const s = Math.max(0, step);
-  const bar = (song ? Math.max(0, section) * 4 : 0) + Math.floor(s / 16) + 1;
-  const beat = Math.floor((s % 16) / 4) + 1;
-  const tick = (s % 4) + 1;
+  const meter = meterOf(project);
+  const pos = position(s, meter);
+  const bar = (song ? Math.max(0, section) * 4 : 0) + pos.bar;
+  const { beat, tick } = pos;
   const { root, mode } = project.scale;
   const key = `${FR_NAMES[ROOTS.indexOf(root)] ?? root} ${(MODES[mode]?.label ?? mode).split(' (')[0].toLowerCase()}`;
   const loadLevel = load > 30 ? 'high' : load > 10 ? 'mid' : 'low';
@@ -67,9 +69,11 @@ export default function Lcd() {
           <button type="button" className="lcd__tap" onClick={tap} title="Tap tempo : tape ce bouton en rythme (au moins 2 fois), le tempo suit">Tap</button>
         </div>
       </div>
-      <div className="lcd__cell" title="Mesure : 4 temps par mesure">
-        <span className="lcd__label">Mesure</span>
-        <span className="lcd__value">4/4</span>
+      <div className="lcd__cell" title={`Mesure : ${meter.hint}`}>
+        <label className="lcd__label" htmlFor="lcd-meter">Mesure</label>
+        <select id="lcd-meter" className="lcd__value lcd__select" value={meter.id} onChange={(e) => apply('setMeter', e.target.value)}>
+          {Object.values(METERS).map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+        </select>
       </div>
       <div className="lcd__cell lcd__cell--key" title="Tonalité : la gamme de tes notes (à changer dans la grille de notes)">
         <span className="lcd__label">Tonalité</span>

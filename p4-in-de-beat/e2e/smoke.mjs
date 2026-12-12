@@ -456,6 +456,23 @@ try {
   await page.waitForTimeout(200);
   check('DJ : MIDI learn (touche → lecture A)', (await page.getAttribute('.deck--A .deck-play', 'aria-pressed')) === 'false');
 
+  // --- V5 S3c : mesures 3/4 et 6/8 ---
+  await page.goto(`${URL}/studio`);
+  await page.waitForSelector('.transport');
+  await page.selectOption('#lcd-meter', '3/4');
+  await page.click('[data-tool="drums"]').catch(() => {});
+  const padsIn = () => page.locator('.drum__row').first().locator('.pad').count();
+  check('S3c : 3/4 = 12 cases par mesure', (await padsIn()) === 12);
+  await page.click('.play-btn');
+  const beats = [];
+  for (let i = 0; i < 10; i++) { await page.waitForTimeout(140); beats.push(Number(((await page.textContent('.lcd__cell--pos output')) || '').split('.')[1])); }
+  await page.click('.play-btn');
+  check('S3c : l’écran compte 3 temps', beats.some((b) => b === 3) && beats.every((b) => b >= 1 && b <= 3), beats.join(' '));
+  await page.selectOption('#lcd-meter', '6/8');
+  check('S3c : 6/8 = 12 cases, 2 temps', (await padsIn()) === 12 && (await page.locator('.drum__row').first().locator('.pad.is-beat').count()) === 2);
+  await page.selectOption('#lcd-meter', '4/4');
+  check('S3c : retour en 4/4 = 16 cases', (await padsIn()) === 16);
+
   check('Aucune erreur JS', errors.length === 0, errors.join(' | '));
 
   // V4 : appli installable, utilisable hors ligne

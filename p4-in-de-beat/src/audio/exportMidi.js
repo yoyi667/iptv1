@@ -2,6 +2,7 @@
 import { Midi } from '@tonejs/midi';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { songSteps, sectionAt, partOf, playsIn } from '../music/song.js';
+import { meterOf } from '../music/meter.js';
 
 const STEP = 120; // ticks par double-croche (480 par noire)
 /** Batterie General MIDI (canal 10). */
@@ -13,10 +14,12 @@ export const GM_PROGRAM = { piano: 0, synth: 81, bass: 38, guitar: 25, harp: 46,
 export function buildMidi(project) {
   const midi = new Midi();
   midi.header.setTempo(project.bpm);
-  midi.header.timeSignatures.push({ ticks: 0, timeSignature: [4, 4] });
+  const meter = meterOf(project);
+  const loop = meter.bar * 4;
+  midi.header.timeSignatures.push({ ticks: 0, timeSignature: meter.id.split('/').map(Number) });
   midi.header.name = project.name;
-  const total = songSteps(project.song);
-  const sec = (raw) => sectionAt(project.song, raw).section;
+  const total = songSteps(project.song, loop);
+  const sec = (raw) => sectionAt(project.song, raw, loop).section;
 
   const drumsByStep = new Map();
   drumEvents(project).forEach((e) => drumsByStep.set(e.step, [...(drumsByStep.get(e.step) ?? []), e]));
@@ -25,7 +28,7 @@ export function buildMidi(project) {
     drums.name = 'Batterie';
     drums.channel = 9;
     for (let raw = 0; raw < total; raw++) {
-      (drumsByStep.get(raw % 16) ?? []).forEach(({ trackId, hits }) => {
+      (drumsByStep.get(raw % meter.bar) ?? []).forEach(({ trackId, hits }) => {
         if (!playsIn(sec(raw), trackId, 'drums')) return;
         for (let h = 0; h < hits; h++) {
           drums.addNote({ midi: GM_DRUMS[trackId] ?? 37, ticks: raw * STEP + Math.round((h * STEP) / hits), durationTicks: Math.round(STEP / hits), velocity: h ? 0.75 : 1 });
@@ -44,9 +47,9 @@ export function buildMidi(project) {
     track.instrument.number = GM_PROGRAM[t.instrument] ?? 0;
     const part = partOf(t, false);
     const events = noteEvents(t);
-    for (let loop = 0; loop * 64 < total; loop++) {
+    for (let pass = 0; pass * loop < total; pass++) {
       events.forEach((ev) => {
-        const raw = loop * 64 + ev.startStep;
+        const raw = pass * loop + ev.startStep;
         if (raw >= total || !playsIn(sec(raw), t.id, part)) return;
         track.addNote({ midi: ev.pitch, ticks: raw * STEP, durationTicks: ev.lengthSteps * STEP, velocity: ev.velocity });
       });

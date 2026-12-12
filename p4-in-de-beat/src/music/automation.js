@@ -5,10 +5,10 @@ export const AUTO_PARAMS = [
   { id: 'filter', label: 'Filtre', hint: 'Bas = son étouffé, haut = son clair. Parfait pour une montée.' },
 ];
 
-/** Valeur au temps du pas `step` (0-63) et valeur du temps suivant (pour glisser de l'une à l'autre). */
-export function autoValue(values, step) {
+/** Valeur au point du pas `step` et valeur du point suivant (pour glisser de l'une à l'autre). Les points couvrent toute la boucle. */
+export function autoValue(values, step, loop = 64) {
   if (!values?.length) return null;
-  const beat = Math.floor(step / 4) % values.length;
+  const beat = Math.floor(((step % loop) * values.length) / loop);
   return { now: values[beat], next: values[(beat + 1) % values.length] };
 }
 

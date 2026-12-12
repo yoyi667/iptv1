@@ -4,8 +4,8 @@ import { DEFAULT_FX } from './migrate.js';
 import { getInstrument } from '../music/catalog.js';
 import { newSection } from '../music/song.js';
 import { AUTO_POINTS } from '../music/automation.js';
+import { METERS, barSteps, loopSteps, remapStart } from '../music/meter.js';
 
-const STEPS = 64;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const touch = (p, patch) => ({ ...p, ...patch, updatedAt: Date.now() });
 
@@ -19,23 +19,23 @@ export const toggleStep = (p, trackId, step) => mapDrum(p, trackId, (d) => setSt
 export const setRoll = (p, trackId, step, n) => mapDrum(p, trackId, (d) => setStep(d, step, clamp(Math.round(n), 1, 4)));
 export const clearDrum = (p, trackId) => mapDrum(p, trackId, (d) => ({ ...d, steps: d.steps.map(() => 0) }));
 
-/** Remet une note dans la grille (hauteur 24-96, 64 pas). */
-export function fitNote(n) {
-  const start = clamp(Math.round(n.start), 0, STEPS - 1);
-  return { ...n, pitch: clamp(Math.round(n.pitch), 24, 96), start, length: clamp(Math.round(n.length), 1, STEPS - start) };
+/** Remet une note dans la grille (hauteur 24-96, `steps` pas : 64 en 4/4, 48 en 3/4 et 6/8). */
+export function fitNote(n, steps = 64) {
+  const start = clamp(Math.round(n.start), 0, steps - 1);
+  return { ...n, pitch: clamp(Math.round(n.pitch), 24, 96), start, length: clamp(Math.round(n.length), 1, steps - start) };
 }
 
 export const addNote = (p, trackId, note) =>
-  mapTrack(p, trackId, (t) => ({ ...t, notes: [...t.notes, fitNote({ velocity: 0.8, slide: false, ...note, id: uid() })] }));
+  mapTrack(p, trackId, (t) => ({ ...t, notes: [...t.notes, fitNote({ velocity: 0.8, slide: false, ...note, id: uid() }, loopSteps(p))] }));
 export const updateNote = (p, trackId, noteId, patch) =>
-  mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.map((n) => (n.id === noteId ? fitNote({ ...n, ...patch }) : n)) }));
+  mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.map((n) => (n.id === noteId ? fitNote({ ...n, ...patch }, loopSteps(p)) : n)) }));
 export const removeNote = (p, trackId, noteId) =>
   mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.filter((n) => n.id !== noteId) }));
 /* Édition de plusieurs notes à la fois (outils et inspecteur de la grille). */
 export const addNotes = (p, trackId, notes) => notes.reduce((acc, n) => addNote(acc, trackId, n), p);
 export const updateNotes = (p, trackId, ids, patch) => {
   const set = new Set(ids);
-  return mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.map((n) => (set.has(n.id) ? fitNote({ ...n, ...(typeof patch === 'function' ? patch(n) : patch) }) : n)) }));
+  return mapTrack(p, trackId, (t) => ({ ...t, notes: t.notes.map((n) => (set.has(n.id) ? fitNote({ ...n, ...(typeof patch === 'function' ? patch(n) : patch) }, loopSteps(p)) : n)) }));
 };
 export const removeNotes = (p, trackId, ids) => {
   const set = new Set(ids);
@@ -45,7 +45,7 @@ export const removeNotes = (p, trackId, ids) => {
 export const splitNote = (p, trackId, noteId, at) => mapTrack(p, trackId, (t) => {
   const n = t.notes.find((x) => x.id === noteId);
   if (!n || at <= n.start || at >= n.start + n.length) return t;
-  return { ...t, notes: [...t.notes.map((x) => (x.id === noteId ? { ...x, length: at - n.start } : x)), fitNote({ ...n, id: uid(), start: at, length: n.start + n.length - at })] };
+  return { ...t, notes: [...t.notes.map((x) => (x.id === noteId ? { ...x, length: at - n.start } : x)), fitNote({ ...n, id: uid(), start: at, length: n.start + n.length - at }, loopSteps(p))] };
 });
 export const quantizeNotes = (p, trackId, ids, grid) => updateNotes(p, trackId, ids, (n) => ({ start: Math.round(n.start / grid) * grid }));
 export const transposeNotes = (p, trackId, ids, semitones) => updateNotes(p, trackId, ids, (n) => ({ pitch: n.pitch + semitones }));
@@ -67,7 +67,7 @@ export const setFlag = (p, key, value) => touch(p, { [key]: !!value });
 export function addTrack(p, instrument, notes = []) {
   const base = getInstrument(instrument).name;
   const same = p.tracks.filter((t) => t.instrument === instrument).length;
-  const track = { id: uid(), instrument, name: same ? `${base} ${same + 1}` : base, notes: notes.map((n) => fitNote({ velocity: 0.8, slide: false, ...n, id: uid() })), volume: 0.8, pan: 0, mute: false, solo: false, fx: DEFAULT_FX() };
+  const track = { id: uid(), instrument, name: same ? `${base} ${same + 1}` : base, notes: notes.map((n) => fitNote({ velocity: 0.8, slide: false, ...n, id: uid() }, loopSteps(p))), volume: 0.8, pan: 0, mute: false, solo: false, fx: DEFAULT_FX() };
   return touch(p, { tracks: [...p.tracks, track] });
 }
 export const removeTrack = (p, trackId) => (p.tracks.length <= 1 ? p : touch(p, { tracks: p.tracks.filter((t) => t.id !== trackId) }));
@@ -85,9 +85,33 @@ export function setFx(p, trackId, patch) {
 /** Remplace tout le rythme de batterie : { kick: [16], snare: [16]… }. */
 export const applyDrums = (p, map) => touch(p, { drums: p.drums.map((d) => (map[d.id] ? { ...d, steps: [...map[d.id]] } : d)) });
 
-/** Remplace les notes d'une piste par des accords : [{ notes, start, length }]. */
+/** Remplace les notes d'une piste par des accords : [{ notes, start, length }] écrits en 4/4, rangés dans la mesure du projet. */
 export function applyChords(p, trackId, events) {
-  return events.reduce((acc, e) => addChord(acc, trackId, e.notes, e.start, e.length), clearTrack(p, trackId));
+  const bar = barSteps(p);
+  return events.reduce((acc, e) => {
+    const start = remapStart(e.start, 16, bar);
+    if (start === null) return acc;
+    const off = e.start % 16;
+    const length = off + e.length >= 16 ? bar - (start % bar) : Math.min(e.length, bar - (start % bar));
+    return addChord(acc, trackId, e.notes, start, length);
+  }, clearTrack(p, trackId));
+}
+
+/** Change la mesure : chaque note garde sa place dans sa mesure (celles qui ne rentrent plus sont retirées). La batterie garde ses 16 cases. */
+export function setMeter(p, meter) {
+  if (!METERS[meter] || (p.meter ?? '4/4') === meter) return p;
+  const from = barSteps(p);
+  const to = METERS[meter].bar;
+  const loop = to * 4;
+  const move = (n) => {
+    const start = remapStart(n.start, from, to);
+    if (start === null) return null;
+    const off = n.start % from;
+    const end = off + n.length;
+    const length = end === from ? to - off : end < from ? Math.min(n.length, to - off) : Math.min(n.length, loop - start);
+    return { ...n, start, length: Math.max(1, length) };
+  };
+  return touch(p, { meter, tracks: p.tracks.map((t) => ({ ...t, notes: t.notes.map(move).filter(Boolean) })) });
 }
 
 const mapSong = (p, fn) => touch(p, { song: fn(p.song) });

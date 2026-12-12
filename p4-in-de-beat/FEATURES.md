@@ -59,7 +59,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 ## Logic Pro
 - ✗ Boutons de vue : bibliothèque, inspecteur, aide rapide, éditeurs
 - ✓ Tempo et tonalité affichés
-- ✗ Signature rythmique (4/4 fixe) → S3c
+- ✓ Signature rythmique : 4/4, 3/4, 6/8 au choix sur l'écran (S3c)
 - ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; ✗ boucle de région
 - ✓ Tranche de piste avec effets et envois
 - ✗ Pistes numérotées et colorées avec M / S / R et pan rond

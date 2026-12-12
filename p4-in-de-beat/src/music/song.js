@@ -15,13 +15,13 @@ export const newSection = (type) => ({ id: uid(), type, parts: { ...SECTION_TYPE
 export const defaultSong = () => ({ mode: 'loop', sections: ['intro', 'couplet', 'refrain', 'couplet', 'refrain', 'outro'].map(newSection) });
 
 /** Nombre de pas joués : la boucle seule, ou tous les blocs. */
-export const songSteps = (song) => (song?.mode === 'song' ? Math.max(1, song.sections.length) * LOOP_STEPS : LOOP_STEPS);
+export const songSteps = (song, loop = LOOP_STEPS) => (song?.mode === 'song' ? Math.max(1, song.sections.length) * loop : loop);
 
 /** Où en est-on au pas `raw` (compté depuis le début) ? */
-export function sectionAt(song, raw) {
-  const step = raw % LOOP_STEPS;
+export function sectionAt(song, raw, loop = LOOP_STEPS) {
+  const step = raw % loop;
   if (song?.mode !== 'song') return { index: -1, section: null, step };
-  const index = Math.floor(raw / LOOP_STEPS) % song.sections.length;
+  const index = Math.floor(raw / loop) % song.sections.length;
   return { index, section: song.sections[index], step };
 }
 

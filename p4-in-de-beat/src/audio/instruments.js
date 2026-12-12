@@ -6,6 +6,7 @@ import { DEFAULT_FX } from '../store/migrate.js';
 import { takeStart, voiceStartsAt } from './mediaMath.js';
 import { playsIn } from '../music/song.js';
 import { autoValue, filterHz } from '../music/automation.js';
+import { meterOf, clickAt } from '../music/meter.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
 
@@ -261,10 +262,10 @@ function createStrip(dest, buses) {
       this.sidechain = !!f.sidechain;
     },
     /** Automation : au début de chaque temps, glisse du point de ce temps vers celui du suivant. */
-    automate(auto, step, time, beat) {
-      const v = autoValue(auto?.volume, step);
+    automate(auto, step, time, beat, loop = 64) {
+      const v = autoValue(auto?.volume, step, loop);
       if (v) { const g = autoGain.gain; g.cancelScheduledValues(time); g.setValueAtTime(v.now, time); g.linearRampToValueAtTime(v.next, time + beat); }
-      const f = autoValue(auto?.filter, step);
+      const f = autoValue(auto?.filter, step, loop);
       if (f && fx.autoFilter) { const q = fx.autoFilter.frequency; q.cancelScheduledValues(time); q.setValueAtTime(filterHz(f.now), time); q.exponentialRampToValueAtTime(filterHz(f.next), time + beat); }
     },
     /** La « pompe » : le son baisse à chaque kick puis remonte. */
@@ -405,12 +406,13 @@ function indexFor(project) {
   return idx;
 }
 
-/** Joue un pas (0-63) à l'instant `time`. `section` : bloc du morceau en cours (null = boucle, tout joue).
+/** Joue un pas (0 à la fin de la boucle : 63 en 4/4, 47 en 3/4 et 6/8) à l'instant `time`. `section` : bloc du morceau en cours (null = boucle, tout joue).
  * `only` : ids des seules pistes à jouer (export des pistes séparées) ; le kick déclenche quand même la « pompe ». */
 export function playStep(rig, project, step, time, { metronome = false, section = null, only = null } = {}) {
   const sixteenth = 60 / project.bpm / 4;
   const idx = indexFor(project);
-  (idx.drums.get(step % 16) ?? []).forEach(({ trackId, hits }) => {
+  const meter = meterOf(project);
+  (idx.drums.get(step % meter.bar) ?? []).forEach(({ trackId, hits }) => {
     if (!playsIn(section, trackId, 'drums')) return;
     const gap = sixteenth / hits;
     for (let h = 0; h < hits; h++) {
@@ -422,6 +424,8 @@ export function playStep(rig, project, step, time, { metronome = false, section 
     if (!playsIn(section, id, part) || (only && !only.has(id))) return;
     rig.melodic[id]?.play(ev.pitch, ev.lengthSteps * sixteenth, time, ev.velocity, ev.slideTo);
   });
-  if (step % 4 === 0) project.tracks.forEach((t) => t.auto && rig.strips[t.id]?.automate(t.auto, step, time, sixteenth * 4));
-  if (metronome && step % 4 === 0) rig.click.triggerAttackRelease(step % 16 === 0 ? 'C6' : 'G5', 0.03, time);
+  const per = meter.bar / 4; // pas entre deux points d'automation (16 points sur 4 mesures)
+  if (step % per === 0) project.tracks.forEach((t) => t.auto && rig.strips[t.id]?.automate(t.auto, step, time, sixteenth * per, meter.bar * 4));
+  const click = metronome && clickAt(step, meter);
+  if (click) rig.click.triggerAttackRelease(click, 0.03, time, click === 'D5' ? 0.45 : 1);
 }
