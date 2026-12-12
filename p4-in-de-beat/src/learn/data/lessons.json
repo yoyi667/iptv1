@@ -564,8 +564,268 @@
   },
   {
    "id": "gammes",
-   "title": "Les gammes",
+   "title": "Les notes et les gammes",
    "lessons": [
+    {
+     "id": "notes-piano",
+     "title": "Les notes du piano",
+     "minutes": 3,
+     "body": [
+      "Il n’y a que **7 notes** : Do, Ré, Mi, Fa, Sol, La, Si. Ce sont les touches **blanches** du piano. Après Si, ça recommence à Do, une [[octave|octave]] plus haut.",
+      "Les touches **noires** sont les notes « entre deux » : Do# (dièse) est juste au-dessus de Do. En anglais, les notes s’appellent C D E F G A B (Do = C).",
+      "Dans la grille de notes, chaque ligne est une [[note|note]] : plus la ligne est haute, plus la note est aiguë."
+     ],
+     "demo": {
+      "text": "Les touches blanches de Do à Do, puis les touches noires seules.",
+      "variants": [
+       {
+        "label": "Touches blanches",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "piano"
+           ]
+          ],
+          [
+           "notes",
+           "piano",
+           [
+            [
+             60,
+             0,
+             4
+            ],
+            [
+             62,
+             4,
+             4
+            ],
+            [
+             64,
+             8,
+             4
+            ],
+            [
+             65,
+             12,
+             4
+            ],
+            [
+             67,
+             16,
+             4
+            ],
+            [
+             69,
+             20,
+             4
+            ],
+            [
+             71,
+             24,
+             4
+            ],
+            [
+             72,
+             28,
+             4
+            ],
+            [
+             72,
+             32,
+             4
+            ],
+            [
+             71,
+             36,
+             4
+            ],
+            [
+             69,
+             40,
+             4
+            ],
+            [
+             67,
+             44,
+             4
+            ],
+            [
+             65,
+             48,
+             4
+            ],
+            [
+             64,
+             52,
+             4
+            ],
+            [
+             62,
+             56,
+             4
+            ],
+            [
+             60,
+             60,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Touches noires",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "piano"
+           ]
+          ],
+          [
+           "notes",
+           "piano",
+           [
+            [
+             61,
+             0,
+             4
+            ],
+            [
+             63,
+             4,
+             4
+            ],
+            [
+             66,
+             8,
+             4
+            ],
+            [
+             68,
+             12,
+             4
+            ],
+            [
+             70,
+             16,
+             4
+            ],
+            [
+             73,
+             20,
+             4
+            ],
+            [
+             75,
+             24,
+             4
+            ],
+            [
+             78,
+             28,
+             4
+            ],
+            [
+             78,
+             32,
+             4
+            ],
+            [
+             75,
+             36,
+             4
+            ],
+            [
+             73,
+             40,
+             4
+            ],
+            [
+             70,
+             44,
+             4
+            ],
+            [
+             68,
+             48,
+             4
+            ],
+            [
+             66,
+             52,
+             4
+            ],
+            [
+             63,
+             56,
+             4
+            ],
+            [
+             61,
+             60,
+             4
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "piece": "gamme-do"
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "piano"
+       ]
+      ],
+      "text": "Dans le Piano, pose 5 notes différentes qui montent, une après l’autre.",
+      "steps": [
+       {
+        "text": "Dans le Piano, pose 5 notes différentes.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "piano",
+          "min": 5,
+          "distinct": 5
+         }
+        ]
+       },
+       {
+        "text": "Range-les pour qu’elles montent : chacune plus aiguë que la précédente, une après l’autre.",
+        "tool": [
+         ".grid__lane"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "piano",
+          "min": 5,
+          "distinct": 5,
+          "rising": true
+         }
+        ]
+       }
+      ]
+     }
+    },
     {
      "id": "gamme",
      "title": "Rester dans la gamme",
@@ -632,6 +892,9 @@
         ]
        }
       ]
+     },
+     "practice": {
+      "piece": "piano-rap"
      }
     },
     {
@@ -752,6 +1015,9 @@
         ]
        }
       ]
+     },
+     "practice": {
+      "piece": "accords-4"
      }
     },
     {
@@ -943,14 +1209,282 @@
         ]
        }
       ]
+     },
+     "practice": {
+      "piece": "accords-mineurs"
      }
     }
    ]
   },
   {
    "id": "melodies",
-   "title": "Les mélodies",
+   "title": "Mélodies et basses",
    "lessons": [
+    {
+     "id": "basse-808",
+     "title": "Ta première basse 808",
+     "minutes": 4,
+     "body": [
+      "La [[808|808]], c’est la basse grave du rap et de la trap : on la sent dans le ventre plus qu’on ne l’entend.",
+      "Règle simple : la 808 joue **avec le kick**. Pose une note de basse là où tape le kick, surtout sur la case 1.",
+      "Prends des notes de la [[gamme|gamme]] (lignes éclairées), le plus souvent la [[tonique|tonique]] : la basse donne la « maison » du morceau."
+     ],
+     "demo": {
+      "text": "Le même beat sans 808, puis avec.",
+      "variants": [
+       {
+        "label": "Sans 808",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "clearTrack",
+           "bass"
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Avec 808",
+        "recipe": {
+         "style": "rapfr"
+        }
+       }
+      ]
+     },
+     "practice": {
+      "piece": "basse-rap"
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "bass"
+       ]
+      ],
+      "text": "Dans la Basse 808, pose au moins 4 notes dans la gamme, dont une sur la case 1.",
+      "steps": [
+       {
+        "text": "Dans la Basse 808, pose au moins 4 notes.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "bass",
+          "min": 4
+         }
+        ]
+       },
+       {
+        "text": "Mets-en une sur la case 1, avec le premier kick.",
+        "tool": [
+         ".grid__lane"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "bass",
+          "min": 4,
+          "at": [
+           0
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Toutes sur des lignes éclairées (dans la gamme).",
+        "tool": [
+         ".grid__lane"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "bass",
+          "min": 4,
+          "at": [
+           0
+          ],
+          "inScale": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "melodie-maison",
+     "title": "Ta première mélodie",
+     "minutes": 4,
+     "body": [
+      "Une [[melodie|mélodie]], c’est une suite de notes qu’on peut chanter. Pour commencer : **4 à 8 notes**, pas plus.",
+      "Reste dans la [[gamme|gamme]] et laisse des silences : une mélodie respire.",
+      "Finis sur la [[tonique|tonique]] (la ligne la plus éclairée) : la mélodie sonne terminée, comme le point à la fin d’une phrase."
+     ],
+     "demo": {
+      "text": "La même mélodie, finie sur la tonique puis « en l’air ».",
+      "variants": [
+       {
+        "label": "Finit sur la tonique",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "notes",
+           "synth",
+           [
+            [
+             76,
+             0,
+             4
+            ],
+            [
+             74,
+             4,
+             4
+            ],
+            [
+             72,
+             8,
+             4
+            ],
+            [
+             69,
+             12,
+             8
+            ],
+            [
+             72,
+             32,
+             4
+            ],
+            [
+             74,
+             36,
+             4
+            ],
+            [
+             72,
+             40,
+             4
+            ],
+            [
+             69,
+             44,
+             12
+            ]
+           ]
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Finit en l’air",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "notes",
+           "synth",
+           [
+            [
+             76,
+             0,
+             4
+            ],
+            [
+             74,
+             4,
+             4
+            ],
+            [
+             72,
+             8,
+             4
+            ],
+            [
+             71,
+             12,
+             8
+            ],
+            [
+             72,
+             32,
+             4
+            ],
+            [
+             74,
+             36,
+             4
+            ],
+            [
+             72,
+             40,
+             4
+            ],
+            [
+             71,
+             44,
+             12
+            ]
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "piece": "clair-de-lune"
+     },
+     "exercise": {
+      "style": "rapfr",
+      "prepare": [
+       [
+        "clearTrack",
+        "synth"
+       ]
+      ],
+      "text": "Dans le Synthé, pose de 4 à 8 notes dans la gamme et finis sur la tonique (La).",
+      "steps": [
+       {
+        "text": "Dans le Synthé, pose de 4 à 8 notes sur des lignes éclairées.",
+        "tool": [
+         ".grid__lane",
+         "[data-tool=\"editor\"]"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 4,
+          "max": 8,
+          "inScale": true
+         }
+        ]
+       },
+       {
+        "text": "Fais finir ta mélodie sur la tonique : un La, la ligne la plus éclairée.",
+        "tool": [
+         ".grid__lane"
+        ],
+        "check": [
+         {
+          "t": "notes",
+          "track": "synth",
+          "min": 4,
+          "max": 8,
+          "inScale": true,
+          "lastTonic": true
+         }
+        ]
+       }
+      ]
+     }
+    },
     {
      "id": "melodie",
      "title": "Écrire une mélodie",
@@ -1012,6 +1546,9 @@
         ]
        }
       ]
+     },
+     "practice": {
+      "piece": "reggaeton"
      }
     },
     {
@@ -1093,6 +1630,9 @@
         ]
        }
       ]
+     },
+     "practice": {
+      "piece": "basse-drill"
      }
     }
    ]
@@ -1558,6 +2098,171 @@
    "title": "Le mixage",
    "lessons": [
     {
+     "id": "muet-solo",
+     "title": "Couper ou écouter seul (M et S)",
+     "minutes": 3,
+     "body": [
+      "Chaque [[piste|piste]] a deux petits boutons : **M** (muet) la coupe, **S** (solo) la fait jouer seule.",
+      "Muet sert à tester : « et si j’enlevais la basse ? ». Solo sert à écouter une piste de près pour la corriger.",
+      "Ces boutons ne changent rien à tes notes : rallume la piste et tout revient. Voir [[solo|muet et solo]]."
+     ],
+     "demo": {
+      "text": "Le beat entier, sans la basse, puis le piano seul.",
+      "variants": [
+       {
+        "label": "Tout le beat",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Basse muette (M)",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "mix",
+           "bass",
+           {
+            "mute": true
+           }
+          ]
+         ]
+        }
+       },
+       {
+        "label": "Piano seul (S)",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "only",
+           [
+            "piano"
+           ]
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "exercise": {
+      "style": "rapfr",
+      "text": "Coupe la Basse 808 avec M, puis écoute le Piano seul avec S.",
+      "steps": [
+       {
+        "text": "Coupe la Basse 808 : bouton M sur sa ligne.",
+        "tool": [
+         "[aria-label=\"Muet Basse 808\"]"
+        ],
+        "check": [
+         {
+          "t": "prop",
+          "id": "bass",
+          "key": "mute",
+          "is": true
+         }
+        ]
+       },
+       {
+        "text": "Écoute le Piano seul : bouton S sur sa ligne.",
+        "tool": [
+         "[aria-label=\"Solo Piano\"]"
+        ],
+        "check": [
+         {
+          "t": "prop",
+          "id": "piano",
+          "key": "solo",
+          "is": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "mastering-base",
+     "title": "Le mastering : le son final",
+     "minutes": 3,
+     "body": [
+      "Le [[mastering|mastering]], c’est la **dernière étape** : on règle le son final, toutes les pistes ensemble (le [[master|master]]), pour qu’il sonne fort et propre partout.",
+      "Dans P4, regarde le VU **Master** dans la table de mixage : il doit bouger dans le vert et l’orange. S’il reste dans le rouge, baisse un peu les pistes les plus fortes.",
+      "P4 protège ta sortie : pas de grésillement. Quand c’est bon, exporte en [[wav|WAV]] : c’est ton morceau fini."
+     ],
+     "demo": {
+      "text": "Un mix équilibré, puis tout à fond : le second est écrasé, il ne respire plus.",
+      "variants": [
+       {
+        "label": "Équilibré",
+        "recipe": {
+         "style": "rapfr"
+        }
+       },
+       {
+        "label": "Tout à fond",
+        "recipe": {
+         "style": "rapfr",
+         "ops": [
+          [
+           "mix",
+           "piano",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "synth",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "bass",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "kick",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "snare",
+           {
+            "volume": 1
+           }
+          ],
+          [
+           "mix",
+           "hat",
+           {
+            "volume": 1
+           }
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "quiz": {
+      "question": "Le VU Master reste dans le rouge. Que fais-tu ?",
+      "options": [
+       "Je monte encore toutes les pistes",
+       "Je baisse un peu les pistes les plus fortes",
+       "J’ajoute de la réverb partout"
+      ],
+      "answer": 1,
+      "why": "Le rouge, c’est trop fort : on baisse ce qui dépasse, le mix respire et l’export sonne propre."
+     }
+    },
+    {
      "id": "mixage-volumes",
      "title": "Volumes et panoramique",
      "minutes": 4,
@@ -1741,6 +2446,53 @@
    "id": "dj",
    "title": "Le DJing",
    "lessons": [
+    {
+     "id": "dj-platines",
+     "title": "Les platines et le crossfader",
+     "minutes": 3,
+     "body": [
+      "Un [[dj|DJ]] a **deux [[platine|platines]]**, A et B : chacune lit un morceau. Pendant que l’une joue pour le public, tu prépares l’autre au casque.",
+      "Le [[crossfader|crossfader]], au milieu, passe de A à B : à gauche on entend A, à droite B, au centre les deux.",
+      "Avant de mélanger, les deux morceaux doivent avoir le même [[bpm|BPM]] : le bouton **Sync** les cale pour toi. Ensuite, bouge le crossfader doucement."
+     ],
+     "demo": {
+      "text": "Une drill à 142 BPM, puis la même calée à 92 BPM, le tempo du rap FR : c’est ce que fait Sync.",
+      "variants": [
+       {
+        "label": "Drill à 142",
+        "recipe": {
+         "style": "drill"
+        }
+       },
+       {
+        "label": "Calée à 92 (Sync)",
+        "recipe": {
+         "style": "drill",
+         "ops": [
+          [
+           "bpm",
+           92
+          ]
+         ]
+        }
+       }
+      ]
+     },
+     "practice": {
+      "to": "/dj",
+      "label": "Ouvrir les platines"
+     },
+     "quiz": {
+      "question": "Le crossfader est tout à gauche. Qu’entend le public ?",
+      "options": [
+       "Les deux platines",
+       "La platine A seulement",
+       "La platine B seulement"
+      ],
+      "answer": 1,
+      "why": "À gauche = platine A, à droite = platine B, au centre = les deux."
+     }
+    },
     {
      "id": "dj-bpm",
      "title": "Caler deux morceaux",

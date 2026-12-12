@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, X, Dumbbell } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, X, Dumbbell, Music, Disc3 } from 'lucide-react';
+import { getPiece } from '../train/pieces.js';
 import SiteHeader from '../components/SiteHeader.jsx';
 import { getLesson, nextLesson, exerciseProject } from './lessons.js';
 import { useProgress } from './progress.js';
@@ -68,6 +69,7 @@ export default function LessonPage() {
             ) : (
               <Quiz lesson={lesson} onSuccess={() => markDone(lesson.id)} />
             )}
+            {lesson.practice && <Practice practice={lesson.practice} />}
           </div>
         </div>
         {next && (
@@ -77,5 +79,21 @@ export default function LessonPage() {
         )}
       </main>
     </div>
+  );
+}
+
+/** V5 S9 : prolonger la leçon au piano (mode entraînement) ou sur les platines. */
+function Practice({ practice }) {
+  const piece = practice.piece ? getPiece(practice.piece) : null;
+  if (practice.piece && !piece) return null;
+  const Icon = piece ? Music : Disc3;
+  return (
+    <section className="learn-box" aria-labelledby="practice-title">
+      <h2 id="practice-title"><Icon size={18} aria-hidden="true" /> {piece ? 'À jouer au piano' : 'À essayer'}</h2>
+      <p>{piece ? `« ${piece.title} » : les notes descendent vers les touches, joue-les au bon moment.` : 'Mets en pratique tout de suite, sur les vraies platines.'}</p>
+      <Link to={piece ? `/apprendre/entrainement/${piece.id}` : practice.to} className="btn btn--ghost btn--sm">
+        {piece ? 'S’entraîner' : practice.label} <ArrowRight size={14} aria-hidden="true" />
+      </Link>
+    </section>
   );
 }

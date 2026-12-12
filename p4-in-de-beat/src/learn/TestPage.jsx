@@ -13,7 +13,7 @@ const keyOf = (id) => `p4:test-answers-${id}`;
 const loadAnswers = (id) => { try { return JSON.parse(sessionStorage.getItem(keyOf(id))) ?? []; } catch { return []; } };
 const saveAnswers = (id, a) => { try { sessionStorage.setItem(keyOf(id), JSON.stringify(a)); } catch { /* stockage refusé */ } };
 
-/** Test d'un niveau : 4 questions + 1 exercice dans le studio. 80 % ouvre le niveau suivant. */
+/** Test d'un niveau : des questions + 1 exercice dans le studio. 80 % ouvre le niveau suivant. */
 export default function TestPage() {
   const { level: id } = useParams();
   const level = getLevel(id);
@@ -53,7 +53,7 @@ export default function TestPage() {
       <main className="page__main test-page">
         <Link to="/apprendre" className="back"><ArrowLeft size={16} aria-hidden="true" /> Tous les niveaux</Link>
         <h1 className="page__title">Test · {level.title}</h1>
-        <p className="page__lead">4 questions + 1 exercice dans le studio. Il faut <b>{PASS} %</b> (4 bonnes réponses sur 5) pour {next ? <>ouvrir le niveau <b>{next.title}</b></> : 'valider le dernier niveau'}.{tests[level.id] && ` Meilleur score : ${tests[level.id].pct} %.`}</p>
+        <p className="page__lead">{level.test.questions.length} questions + 1 exercice dans le studio. Il faut <b>{PASS} %</b> ({Math.ceil((PASS / 100) * (level.test.questions.length + 1))} bonnes réponses sur {level.test.questions.length + 1}) pour {next ? <>ouvrir le niveau <b>{next.title}</b></> : 'valider le dernier niveau'}.{tests[level.id] && ` Meilleur score : ${tests[level.id].pct} %.`}</p>
 
         <div className="test__grid">
           <section className="learn-box test__quiz" aria-labelledby="tq-title">

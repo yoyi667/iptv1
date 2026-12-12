@@ -63,7 +63,7 @@ export default function LearnPage() {
                   <footer className="level__test">
                     {passed
                       ? <p className="level__score"><Trophy size={16} aria-hidden="true" /> Test réussi · {best} %</p>
-                      : <p className="level__hint">{best != null ? `Dernier essai : ${best} %. Il faut 80 %.` : 'Le test : 4 questions + 1 exercice dans le studio.'}</p>}
+                      : <p className="level__hint">{best != null ? `Dernier essai : ${best} %. Il faut 80 %.` : `Le test : ${lv.test.questions.length} questions + 1 exercice dans le studio.`}</p>}
                     {open && <Link to={`/apprendre/test/${lv.id}`} className={`btn btn--sm ${passed ? 'btn--ghost' : 'btn--primary'}`}><ClipboardCheck size={15} aria-hidden="true" /> {passed ? 'Refaire le test' : 'Passer le test'}</Link>}
                   </footer>
                 </section>

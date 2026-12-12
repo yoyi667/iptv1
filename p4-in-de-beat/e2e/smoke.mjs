@@ -231,10 +231,10 @@ try {
   check('Apprendre : 4 niveaux, le 2e verrouillé', (await page.locator('.level').count()) === 4 && (await page.locator('.level >> nth=1').getAttribute('class')).includes('is-locked'));
   await page.goto(`${URL}/apprendre/test/debutant`);
   await page.waitForSelector('.test__questions');
-  for (const [q, a] of [[1, 3], [2, 2], [3, 2], [4, 2]]) await page.click(`.test__questions > li:nth-child(${q}) .quiz__opt:nth-child(${a})`);
+  for (const [q, a] of [[1, 3], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 1]]) await page.click(`.test__questions > li:nth-child(${q}) .quiz__opt:nth-child(${a})`);
   await page.click('text=Voir ma note');
   const pct = await page.textContent('.test__pct');
-  check('Test Débutant : 4/4 sans l’exercice = 80 %, réussi', pct.includes('80 %'), pct.trim());
+  check('Test Débutant : 7/7 sans l’exercice = 88 %, réussi', pct.includes('88 %'), pct.trim());
   await page.click('text=Voir les niveaux');
   await page.waitForSelector('.level');
   check('Test réussi : niveau 2 ouvert', !(await page.locator('.level >> nth=1').getAttribute('class')).includes('is-locked'));
@@ -266,6 +266,22 @@ try {
   const res = (await page.locator('.train-result').textContent().catch(() => '')) ?? '';
   check('Entraînement : mode attente joué juste = 100 %', res.includes('100 %') && res.includes('22 notes justes sur 22'), res.slice(0, 90));
   check('Entraînement : pas de record en mode attente', res.includes('Pour un record'));
+
+  // --- V5 S9 : leçons du niveau Débutant (données) ---
+  await page.goto(`${URL}/apprendre/notes-piano`);
+  await page.waitForSelector('.lesson__body');
+  check('Leçon notes du piano : lien vers l’entraînement', (await page.locator('a[href="/apprendre/entrainement/gamme-do"]').count()) === 1);
+  await page.goto(`${URL}/apprendre/muet-solo`);
+  await page.click('text=Faire l’exercice dans le studio');
+  await page.waitForSelector('.lesson-steps');
+  await page.waitForTimeout(900);
+  check('Muet / solo : le bouton M de la basse est allumé', (await page.locator('[aria-label="Muet Basse 808"].is-guide').count()) === 1);
+  await page.click('[aria-label="Muet Basse 808"]');
+  await page.waitForTimeout(900);
+  check('Muet / solo : étape 1 cochée, puis le S du piano allumé', (await page.locator('.lesson-steps li.is-ok').count()) === 1 && (await page.locator('[aria-label="Solo Piano"].is-guide').count()) === 1);
+  await page.click('[aria-label="Solo Piano"]');
+  await page.waitForTimeout(600);
+  check('Muet / solo : exercice réussi', (await page.locator('.lesson-banner__ok').count()) === 1);
   await page.goto(`${URL}/decortiquer/drill`);
   await page.click('.layer__play >> nth=0');
   await page.waitForTimeout(600);

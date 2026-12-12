@@ -124,3 +124,9 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Notes qui descendent vers le grand piano (`train/FallingNotes.jsx`, même défilement que les touches), décompte de 4 temps, démo animée.
 - [x] Vitesse 50-100 %, mode attente (la musique attend la bonne note, à ton rythme), passage de 2 mesures en boucle.
 - [x] Score justesse + rythme en %, 1 à 3 étoiles, record gardé (morceau entier, 100 %, sans attente). Souris, doigt, clavier PC, MIDI.
+
+## Session 9 : leçons Débutant
+- [x] 6 nouvelles leçons en données : notes du piano, première basse 808, première mélodie, muet / solo, mastering, platines et crossfader (niveau Débutant : 13 leçons).
+- [x] Moteur : notes écrites dans le JSON, contrôles « notes différentes », « qui montent », « sur la case 1 », « finit sur la tonique », « muet / solo ».
+- [x] Lien « À jouer au piano » (mode entraînement) ou « Ouvrir les platines » sous les leçons ; 4 mots ajoutés au lexique.
+- [x] Test Débutant : 7 questions + 1 exercice (7 bonnes sur 8 pour passer).

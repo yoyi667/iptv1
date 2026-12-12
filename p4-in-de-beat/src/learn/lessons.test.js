@@ -61,6 +61,7 @@ import { RULES, OPS, testScore, levelOpen, stepStates, PASS } from './engine.js'
 import lessonsData from './data/lessons.json';
 import levelsData from './data/levels.json';
 import { scaleNotes } from '../music/theory.js';
+import { getPiece } from '../train/pieces.js';
 
 const solve = {
   debutant: (p) => [4, 12].reduce((a, s) => ops.toggleStep(a, 'snare', s), [0, 8].reduce((a, s) => ops.toggleStep(a, 'kick', s), ops.setBpm(p, 90))),
@@ -90,9 +91,9 @@ describe('S7 : moteur de leçons en données', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBe(MODULES.flatMap((m) => m.lessons).length);
   });
-  it('chaque test : 4 questions valides, exercice pas réussi au départ mais faisable', () => {
+  it('chaque test : au moins 4 questions valides, exercice pas réussi au départ mais faisable', () => {
     LEVELS.forEach((lv) => {
-      expect(lv.test.questions).toHaveLength(4);
+      expect(lv.test.questions.length).toBeGreaterThanOrEqual(4);
       lv.test.questions.forEach((q) => { expect(q.answer).toBeLessThan(q.options.length); expect(q.why).toBeTruthy(); });
       const src = getExerciseSource(`test-${lv.id}`);
       expect(src.isTest).toBe(true);
@@ -104,9 +105,13 @@ describe('S7 : moteur de leçons en données', () => {
     });
   });
   it('note du test : 80 % pour passer, niveaux ouverts un par un', () => {
-    const qs = LEVELS[0].test.questions;
+    const qs = LEVELS[1].test.questions; // 4 questions + l'exercice
     const right = qs.map((q) => q.answer);
     expect(testScore(qs, right, true)).toEqual({ good: 5, total: 5, pct: 100, passed: true });
+    const deb = LEVELS[0].test.questions; // Débutant : 7 questions + l'exercice
+    const debRight = deb.map((q) => q.answer);
+    expect(testScore(deb, debRight, false)).toEqual({ good: 7, total: 8, pct: 88, passed: true });
+    expect(testScore(deb, [...debRight.slice(0, 5), -1, -1], true).passed).toBe(false);
     expect(testScore(qs, [...right.slice(0, 3), -1], true).passed).toBe(true);
     expect(testScore(qs, right, false).pct).toBe(PASS);
     expect(testScore(qs, [...right.slice(0, 3), -1], false).passed).toBe(false);
@@ -118,5 +123,47 @@ describe('S7 : moteur de leçons en données', () => {
   it('étapes cochées une à une (mesure)', () => {
     const l = getLesson('mesure'); const p = exerciseProject(l);
     expect(stepStates(ops.setFlag(p, 'metronome', true), l.exercise.steps, p)).toEqual([true, false]);
+  });
+});
+
+describe('S9 : leçons du niveau Débutant', () => {
+  const withNotes = (p, track, list) => ({ ...p, tracks: p.tracks.map((t) => (t.id === track ? { ...t, notes: list.map(([pitch, start, length = 2], i) => ({ id: `n${i}`, pitch, start, length, velocity: 0.8, slide: false })) } : t)) });
+  const ex = (id) => { const l = getLesson(id); const p = exerciseProject(l); return { l, p }; };
+
+  it('13 leçons Débutant : notes, basse, mélodie, mixage, mastering, DJ', () => {
+    const deb = LEVELS[0].lessons.map((l) => l.id);
+    expect(deb).toHaveLength(13);
+    ['notes-piano', 'basse-808', 'melodie-maison', 'muet-solo', 'mastering-base', 'dj-platines'].forEach((id) => expect(deb).toContain(id));
+    expect(LEVELS[0].test.questions).toHaveLength(7);
+  });
+  it('notes du piano : 5 notes différentes qui montent', () => {
+    const { l, p } = ex('notes-piano');
+    expect(l.exercise.check(withNotes(p, 'piano', [[60, 0], [62, 2], [64, 4], [65, 6], [67, 8]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'piano', [[67, 0], [65, 2], [64, 4], [62, 6], [60, 8]]), p)).toBe(false); // descend
+    expect(l.exercise.check(withNotes(p, 'piano', [[60, 0], [62, 0], [64, 4], [65, 6], [67, 8]]), p)).toBe(false); // deux en même temps
+    expect(stepStates(withNotes(p, 'piano', [[67, 0], [65, 2], [64, 4], [62, 6], [60, 8]]), l.exercise.steps, p)).toEqual([true, false]);
+  });
+  it('basse 808 : 4 notes dans la gamme, dont une sur la case 1', () => {
+    const { l, p } = ex('basse-808');
+    expect(l.exercise.check(withNotes(p, 'bass', [[45, 0], [45, 6], [41, 16], [43, 32]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'bass', [[45, 2], [45, 6], [41, 16], [43, 32]]), p)).toBe(false); // rien sur la case 1
+    expect(l.exercise.check(withNotes(p, 'bass', [[46, 0], [45, 6], [41, 16], [43, 32]]), p)).toBe(false); // La# hors gamme
+  });
+  it('première mélodie : 4 à 8 notes, finit sur la tonique', () => {
+    const { l, p } = ex('melodie-maison');
+    expect(l.exercise.check(withNotes(p, 'synth', [[76, 0], [74, 4], [72, 8], [69, 12]]), p)).toBe(true);
+    expect(l.exercise.check(withNotes(p, 'synth', [[76, 0], [74, 4], [72, 8], [71, 12]]), p)).toBe(false); // finit sur Si
+    expect(l.exercise.check(withNotes(p, 'synth', [[72, 0], [74, 2], [76, 4], [74, 6], [72, 8], [71, 10], [72, 12], [74, 14], [69, 16]]), p)).toBe(false); // 9 notes
+  });
+  it('muet / solo : basse muette + piano en solo', () => {
+    const { l, p } = ex('muet-solo');
+    const muted = ops.setMixer(p, 'bass', { mute: true });
+    expect(stepStates(muted, l.exercise.steps, p)).toEqual([true, false]);
+    expect(l.exercise.check(ops.setMixer(muted, 'piano', { solo: true }), p)).toBe(true);
+  });
+  it('liens « S’entraîner » : morceaux existants ; platines pour le DJ', () => {
+    const withPractice = LESSONS.filter((l) => l.practice);
+    expect(withPractice.length).toBeGreaterThanOrEqual(8);
+    withPractice.forEach((l) => (l.practice.piece ? expect(getPiece(l.practice.piece), l.id).toBeTruthy() : expect(l.practice.to).toBe('/dj')));
   });
 });

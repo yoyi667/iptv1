@@ -47,6 +47,10 @@ export const TERMS = {
   dj: { term: 'DJ', def: 'Celle ou celui qui enchaîne les morceaux sans couper la danse.' },
   calage: { term: 'Calage', def: 'Mettre deux morceaux au même tempo et sur le même temps pour les mélanger.' },
   phrase: { term: 'Phrase', def: 'Un bloc de 8, 16 ou 32 temps. Les morceaux changent de partie au début d’une phrase.' },
+  platine: { term: 'Platine', def: 'Le lecteur du DJ : une platine lit un morceau. On en a deux, A et B.' },
+  crossfader: { term: 'Crossfader', def: 'Le curseur entre les deux platines : à gauche la A, à droite la B, au centre les deux.' },
+  mastering: { term: 'Mastering', def: 'La dernière étape : régler le son final pour qu’il sonne fort et propre partout.' },
+  solo: { term: 'Muet et solo', def: 'M coupe une piste, S la fait jouer seule. Tes notes ne changent pas.' },
   wav: { term: 'WAV', def: 'Un fichier audio sans perte de qualité, lisible partout.' },
 };
 

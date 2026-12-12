@@ -4,7 +4,7 @@
  * - une « règle » vérifie le projet de l'élève : { t: type, ...réglages } ;
  * - un exercice = des étapes { text, tool?, check: [règles] }, cochées une à une.
  */
-import { isInScale } from '../music/theory.js';
+import { isInScale, ROOTS } from '../music/theory.js';
 import { only, drumsOnly, starter, setDrum, clearDrums, setNotes, fx, mix, pianoChords, pianoRoots, styleChords, MELODY_AM, MELODY_WRONG } from './demos.js';
 
 const MELODIES = { MELODY_AM, MELODY_WRONG };
@@ -20,7 +20,7 @@ export const OPS = {
   setDrum: (p, id, steps) => setDrum(p, id, steps),
   clearDrums: (p, ids) => clearDrums(p, ids),
   clearTrack: (p, id) => setNotes(p, id, []),
-  notes: (p, id, melody) => setNotes(p, id, MELODIES[melody]),
+  notes: (p, id, melody) => setNotes(p, id, Array.isArray(melody) ? melody.map(([pitch, start, length]) => ({ pitch, start, length })) : MELODIES[melody]), // nom connu ou [[note, case, durée]]
   fx: (p, id, patch) => fx(p, id, patch),
   mix: (p, id, patch) => mix(p, id, patch),
   pianoChords: (p, ext) => pianoChords(p, ext),
@@ -68,10 +68,15 @@ export const RULES = {
   song: (p, r) => p.song.mode === 'song' && p.song.sections.length >= (r.sections ?? 1) && p.song.sections.filter((s) => s.type === 'refrain').length >= (r.refrains ?? 0),
   notes: (p, r) => {
     const t = p.tracks.find((x) => x.id === r.track);
-    if (!t || t.notes.length < (r.min ?? 1)) return false;
+    if (!t || t.notes.length < (r.min ?? 1) || t.notes.length > (r.max ?? Infinity)) return false;
     const starts = t.notes.map((n) => n.start);
     if (r.mono && new Set(starts).size !== starts.length) return false;
     if (r.span && Math.max(...starts) - Math.min(...starts) < r.span) return false;
+    if (r.distinct && new Set(t.notes.map((n) => n.pitch)).size < r.distinct) return false; // V5 S9
+    if (r.at && !r.at.every((s) => starts.includes(s))) return false;
+    const seq = [...t.notes].sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+    if (r.rising && seq.some((n, i) => i > 0 && (n.start === seq[i - 1].start || n.pitch <= seq[i - 1].pitch))) return false;
+    if (r.lastTonic && (((seq.at(-1).pitch - ROOTS.indexOf(p.scale.root)) % 12) + 12) % 12 !== 0) return false;
     return !r.inScale || t.notes.every((n) => isInScale(n.pitch, p.scale.root, p.scale.mode));
   },
   scaleChanged: (p, r, start) => p.scale.mode !== start.scale.mode,
@@ -80,6 +85,7 @@ export const RULES = {
   fx: (p, r) => TARGETS[r.on ?? 'any'](p).some((t) => { const v = t.fx?.[r.key]; return r.gt != null ? v > r.gt : r.is != null ? matches(v, r.is) : !!v; }),
   eq: (p) => all(p).some((t) => t.fx?.eq && (t.fx.eq.low || t.fx.eq.mid || t.fx.eq.high)),
   pan: (p, r) => all(p).some((t) => t.pan <= -r.min) && all(p).some((t) => t.pan >= r.min),
+  prop: (p, r) => (r.id ? all(p).filter((t) => t.id === r.id) : TARGETS[r.on ?? 'any'](p)).some((t) => matches(t[r.key], r.is ?? true)), // ex. muet / solo
   bassBelowKick: (p) => p.tracks.some((t) => t.instrument === 'bass' && t.volume < (p.drums.find((d) => d.id === 'kick')?.volume ?? 0)),
 };
 
