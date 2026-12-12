@@ -18,6 +18,7 @@ import Splitter from './Splitter.jsx';
 import ExerciseBanner from '../learn/ExerciseBanner.jsx';
 import StylePicker from '../onboarding/StylePicker.jsx';
 import Celebration from '../onboarding/Celebration.jsx';
+import InfoBar from '../help/InfoBar.jsx';
 import './studio.css';
 
 const CabinPanel = lazy(() => import('../cabin/CabinPanel.jsx'));
@@ -25,7 +26,7 @@ import '../onboarding/onboarding.css';
 
 export default function Studio() {
   const project = useProject((s) => s.project);
-  const { picker, toast, cabin, browserOpen, arrangeH, set, notify } = useUI();
+  const { picker, advanced, toast, cabin, browserOpen, arrangeH, set, notify } = useUI();
   const centerRef = useRef(null);
   const [booting, setBooting] = useState(true);
   const [backupReminder, setBackupReminder] = useState(false);
@@ -135,6 +136,7 @@ export default function Studio() {
           <Dock />
         </div>
       </main>
+      {!advanced && <InfoBar />}
       {allDone && <Celebration onClose={() => useOnboarding.getState().markCelebrated()} onLesson={startLesson} />}
       {toast && <p key={toast.id} className={`toast toast--${toast.kind}`} role="status">{toast.text}</p>}
     </div>

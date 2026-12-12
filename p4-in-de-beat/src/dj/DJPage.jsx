@@ -5,6 +5,7 @@ import { guess } from 'web-audio-beat-detector';
 import { Circle, Square, Upload, Cable, Loader2, Eraser } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
+import InfoBar from '../help/InfoBar.jsx';
 import * as db from '../store/persistence.js';
 import * as studio from '../audio/engine.js';
 import { renderForDJ, downloadBlob } from '../audio/exportWav.js';
@@ -291,6 +292,7 @@ export default function DJPage() {
         </section>
         {msg && <p key={msg.at} className={`toast toast--${msg.kind}`} role="status">{msg.text}</p>}
       </main>
+      <InfoBar sticky />
     </div>
   );
 }

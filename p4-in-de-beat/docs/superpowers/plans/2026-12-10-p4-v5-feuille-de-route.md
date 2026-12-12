@@ -100,3 +100,8 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 
 ## Session 4c : plus tard
 - [ ] Scratch au jog ; pré-écoute casque (2e sortie si le navigateur le permet) ; coupure des bandes d'EQ ; tonalité des fichiers.
+
+## Session 5 : panneau Info
+- [x] Barre Info en bas (studio en mode Débutant + page DJ) : rôle de l'élément survolé ou focalisé au clavier, lien « Leçon : … » vers la leçon liée.
+- [x] Fiches = données (`help/info.json`, ~75 fiches) lues par un seul moteur (`help/info.js`) ; priorité `data-info`, sinon sélecteur, sinon libellé du bouton.
+- [x] Cachée sur écran tactile / < 720 px et en mode Avancé.

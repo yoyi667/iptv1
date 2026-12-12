@@ -4,7 +4,7 @@
 - Fait S2 (écran studio) : barre contrôle + `Lcd.jsx`, `Browser.jsx` (tiroir < 1100 px), `Arrangement.jsx` (régions, règle, tête de lecture), `Dock.jsx` (Éditeur / Mixage vertical dB / Info).
 - Fait S3/S3b (édition) : outils piano roll, aimantation, zoom, fantômes, vélocité, inspecteur, tap tempo, `Splitter.jsx` ; blocs par piste (Morceau), automation Volume/Filtre (`AutoLane.jsx`), Flanger + Phaser.
 - Fait S4/S4b (DJ) : ondes 3 bandes, tonalité + gain, bibliothèque tableau + historique (`dj/Library.jsx`), pads 4 modes (`dj/padModes.js`), 3 effets en chaîne.
-- Reste : S5 Info au survol ; plus tard S4c (scratch, casque, coupure EQ) et S3c (signature 3/4, clips déplaçables, vocoder).
+- Fait S5 (aide) : barre Info en bas (`help/InfoBar.jsx`), fiches en données `help/info.json`.
+- Reste plus tard : S4c (scratch, casque, coupure EQ) et S3c (signature 3/4, clips déplaçables, vocoder).
 - Reste : S6 instruments en grand + paysage téléphone → S7 leçons JSON + niveaux → S8 entraînement + score → S9-S12 leçons.
-- Repères : dossier `p4-in-de-beat/`, tokens `src/styles/tokens.css`, état zustand (`store/projectOps.js`, UI `studio/uiStore.js`), sauvegarde idb-keyval.
-- Repères audio : Tone.js, rig `audio/instruments.js`, moteur `audio/engine.js`, platines `dj/djEngine.js`.
+- Repères : dossier `p4-in-de-beat/`, tokens `src/styles/tokens.css`, état zustand (`store/projectOps.js`, UI `studio/uiStore.js`), sauvegarde idb-keyval ; audio : Tone.js, rig `audio/instruments.js`, moteur `audio/engine.js`, platines `dj/djEngine.js`.

@@ -9,7 +9,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Régions colorées par piste sur la ligne de temps (mini-notes dedans)
 - ✓ Table de mixage verticale en bas (tranches, VU vertical gradué en dB, numéro de piste) ; ✗ pan rond
 - ✓ Panneau gauche : navigateur (sons, instruments, effets, projets) ; ✗ favoris
-- ✗ Panneau Info / aide rapide en bas qui explique l'élément survolé
+- ✓ Panneau Info / aide rapide en bas qui explique l'élément survolé (S5)
 
 ## GarageBand iPad
 - ✓ Projets (ouvrir / nouveau)
@@ -32,7 +32,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Tempo à décimales (S3)
 - ✓ Compteur de position (mesure:temps:pas) en grand (S2)
 - ✓ Moniteur de charge (S2) ; ✗ mémoire
-- ✗ Barre d'indice (texte d'aide de l'élément survolé)
+- ✓ Barre d'indice (texte d'aide de l'élément survolé) (S5)
 - ✗ Volume général et hauteur générale (boutons ronds)
 - ✓ Décompte avant enregistrement
 - ✓ Aimantation réglable (1 pas, 1/2 temps, temps, mesure) (S3)

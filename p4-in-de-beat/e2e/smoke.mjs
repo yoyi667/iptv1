@@ -96,6 +96,16 @@ try {
   const tapped = Number(await page.inputValue('.lcd__bpm input'));
   check('Tap tempo : suit le rythme tapé', Math.abs(tapped - expected) < 6, `${tapped} pour ~${expected.toFixed(1)}`);
 
+  // --- V5 S5 : panneau Info au survol ---
+  await page.hover('.lcd__tap');
+  const infoTap = await page.textContent('.infobar');
+  check('Info : explique le bouton survolé + leçon liée', infoTap.includes('Tap tempo') && infoTap.includes('Leçon : Le tempo'), infoTap.slice(0, 80));
+  await page.hover('.transport [aria-label^="Annuler"]');
+  check('Info : bouton sans fiche → son libellé', (await page.textContent('.infobar')).includes('Annuler'));
+  await page.click('[aria-label="Niveau d’affichage"] button:has-text("Avancé")');
+  check('Info : cachée en mode Avancé', (await page.locator('.infobar').count()) === 0);
+  await page.click('[aria-label="Niveau d’affichage"] button:has-text("Débutant")');
+
   // --- V5 S3b : automation ---
   await page.click('.vel__pick button[aria-label="Automation du volume"]');
   check('Automation : ligne vide expliquée', await page.isVisible('.auto__empty'));
@@ -248,6 +258,8 @@ try {
   await page.click('.deck--B .sync-btn');
   const [ta, tb] = [await page.textContent('.deck--A .deck__bpm'), await page.textContent('.deck--B .deck__bpm')];
   check('DJ : SYNC', ta === tb, `${ta} / ${tb}`);
+  await page.hover('.deck--B .sync-btn');
+  check('DJ : panneau Info au survol', (await page.textContent('.infobar')).includes('SYNC'));
   await page.click('.deck--A [aria-label^="Mode des pads"] button:has-text("Boucles")');
   await page.click('.deck--A .pads8 button[aria-label="Boucle de 4 temps"]');
   check('DJ : boucle 4 temps (pads Boucles)', (await page.getAttribute('.deck--A .pads8 button[aria-label="Boucle de 4 temps"]', 'aria-pressed')) === 'true');
