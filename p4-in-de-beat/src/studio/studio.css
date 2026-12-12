@@ -126,11 +126,9 @@ input { caret-color: var(--accent-2); }
 
 /* Clavier */
 .keys__oct { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); color: var(--text-muted); font-size: var(--fs-xs); }
-.piano { position: relative; display: flex; height: 112px; user-select: none; touch-action: none; }
-.piano__white { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; margin-right: 2px; border: 0; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #d9d2ef, #f4efff); color: #4a3a7a; font: 700 11px var(--f-mono); transition: background var(--dur-fast); }
-.piano__black { position: absolute; top: 0; width: 6.4%; height: 62%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; border: 0; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #221642, #0d0820); color: var(--text-muted); font: 700 10px var(--f-mono); z-index: 1; }
-.piano__white:active, .piano__white.is-down { background: var(--track); color: #12021a; box-shadow: 0 0 16px color-mix(in oklab, var(--track) 60%, transparent); }
-.piano__black:active, .piano__black.is-down { background: var(--track); color: #12021a; }
+.keys__big { display: inline-flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2); color: var(--accent-2); font-size: var(--fs-xs); text-decoration: none; border-radius: var(--r-sm); }
+.keys__big:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.keys__big:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* Mixage */
 .vu { --level: 0; height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }

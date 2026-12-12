@@ -182,12 +182,33 @@ try {
   check('Instrument ajouté', (await page.getAttribute('.grid__lane', 'aria-label')).includes('Violoncelle'));
 
   await page.goto(`${URL}/instruments/piano`);
-  await page.waitForSelector(".piano");
+  await page.waitForSelector('.bigpiano');
+  // --- V5 S6 : instruments en grand ---
+  check('Piano en grand : 3 octaves par défaut', (await page.locator('.bigpiano__white').count()) === 22);
+  await page.click('[aria-label="Nombre d’octaves affichées"] button:has-text("7 oct.")');
+  check('Piano en grand : 7 octaves', (await page.locator('.bigpiano__white').count()) === 50);
+  await page.click('[aria-label="Noms des notes"] button:has-text("C D E")');
+  check('Noms des notes : C D E', (await page.getAttribute('.bigpiano__white >> nth=0', 'aria-label')) === 'C1');
+  await page.click('[aria-label="Noms des notes"] button:has-text("Do Ré Mi")');
+  const zone0 = await page.textContent('.keys__oct span');
+  await page.keyboard.press('KeyX');
+  check('Touche X : octave plus aiguë', zone0.includes('Do4') && (await page.textContent('.keys__oct span')).includes('Do5'), await page.textContent('.keys__oct span'));
+  await page.keyboard.press('KeyZ');
   for (const k of ['KeyA', 'KeyD', 'KeyG']) { await page.keyboard.press(k); await page.waitForTimeout(80); }
   check('Instrument : exercice réussi au clavier', await page.isVisible('.ex__done'));
   await page.click('text=Utiliser dans le studio');
   await page.waitForSelector('.grid__lane');
   check('Instrument envoyé au studio', (await page.getAttribute('.grid__lane', 'aria-label')).includes('Piano'));
+  check('Studio : clavier avec lettres du PC', (await page.locator('.keys .bigpiano kbd').count()) === 17);
+  await page.goto(`${URL}/instruments/drums`);
+  await page.waitForSelector('.pads--16');
+  check('Pads 4×4 : 16 pads', (await page.locator('.pads--16 .drum-pad').count()) === 16);
+  await page.keyboard.press('Digit1');
+  await page.waitForTimeout(150);
+  check('Pads 4×4 : touche 1 = Kick (exercice avance)', await page.isVisible('.ex__steps li.is-ok'));
+  await page.goto(`${URL}/instruments/violin`);
+  await page.waitForSelector('.neck', { timeout: 10000 }).catch(() => {});
+  check('Violon : manche sans frettes', await page.isVisible('.neck--fretless'));
 
   await page.goto(`${URL}/apprendre/tempo`);
   await page.click('text=Faire l’exercice dans le studio');

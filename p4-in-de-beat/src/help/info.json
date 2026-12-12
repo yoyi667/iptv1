@@ -46,6 +46,7 @@
   { "id": "chordbar", "sel": ".bars", "title": "Mesure de l’accord", "text": "Choisis sur quelle mesure (1 à 4) l’accord va se poser.", "lesson": "accords" },
   { "id": "keys", "sel": ".keys", "title": "Clavier", "text": "Joue des notes à la souris ou avec les lettres de ton clavier d’ordinateur.", "lesson": "melodie" },
   { "id": "midi", "sel": ".midi-btn", "title": "Clavier MIDI", "text": "Branche un clavier MIDI en USB pour jouer avec de vraies touches." },
+  { "id": "bigkeys", "sel": ".keys__big", "title": "Jouer en grand", "text": "Ouvre l’instrument en grand : jusqu’à 7 octaves, noms des notes, pads 4×4, téléphone à l’horizontale.", "lesson": "melodie" },
   { "id": "fader", "sel": ".strip__fader", "title": "Volume (fader)", "text": "Monte ou baisse la piste. 0 dB = son d’origine, plus bas = plus doux.", "lesson": "mixage-volumes" },
   { "id": "pan", "sel": ".strip__pan", "title": "Panoramique", "text": "Place la piste plus à gauche ou plus à droite dans le casque.", "lesson": "mixage-place" },
   { "id": "fxslider", "sel": ".fx__slider", "title": "Réglage d’effet", "text": "Glisse pour doser l’effet. Double-clic pour revenir à zéro.", "lesson": "reverb-echo" },

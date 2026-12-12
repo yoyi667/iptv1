@@ -7,30 +7,41 @@ export const WHITE = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'K
 export const WHITE_OFFSETS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
 export const BLACK = { KeyW: 1, KeyE: 3, KeyT: 6, KeyY: 8, KeyU: 10, KeyO: 13, KeyP: 15 };
 export const LABELS = {
-  azerty: { KeyA: 'Q', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G', KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L', Semicolon: 'M', KeyW: 'Z', KeyE: 'E', KeyT: 'T', KeyY: 'Y', KeyU: 'U', KeyO: 'O', KeyP: 'P' },
-  qwerty: { KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G', KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L', Semicolon: ';', KeyW: 'W', KeyE: 'E', KeyT: 'T', KeyY: 'Y', KeyU: 'U', KeyO: 'O', KeyP: 'P' },
+  azerty: { KeyA: 'Q', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G', KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L', Semicolon: 'M', KeyW: 'Z', KeyE: 'E', KeyT: 'T', KeyY: 'Y', KeyU: 'U', KeyO: 'O', KeyP: 'P', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', KeyQ: 'A', KeyR: 'R', KeyZ: 'W', KeyX: 'X', KeyC: 'C', KeyV: 'V' },
+  qwerty: { KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G', KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L', Semicolon: ';', KeyW: 'W', KeyE: 'E', KeyT: 'T', KeyY: 'Y', KeyU: 'U', KeyO: 'O', KeyP: 'P', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', KeyQ: 'Q', KeyR: 'R', KeyZ: 'Z', KeyX: 'X', KeyC: 'C', KeyV: 'V' },
 };
 export const offsetOf = (code) => (WHITE.includes(code) ? WHITE_OFFSETS[WHITE.indexOf(code)] : BLACK[code]);
 
-/** Touches du PC → notes, à partir de la note `base`. Renvoie les touches enfoncées. */
-export function useComputerKeys(base, onOn, onOff) {
+/** Touches physiques W / X (AZERTY ; Z / X en QWERTY) : octave plus grave / plus aiguë. */
+export const octaveShift = (code) => (code === 'KeyZ' ? -1 : code === 'KeyX' ? 1 : 0);
+
+/**
+ * Touches du PC → notes, à partir de la note `base`. Renvoie les touches enfoncées.
+ * `onShift(±1)` (facultatif) : W / X changent d'octave. Chaque touche relâche la note qu'elle a lancée.
+ */
+export function useComputerKeys(base, onOn, onOff, onShift) {
   const [down, setDown] = useState(() => new Set());
-  const cb = useRef({ onOn, onOff });
-  cb.current = { onOn, onOff };
+  const cb = useRef({ onOn, onOff, onShift });
+  cb.current = { onOn, onOff, onShift };
+  const held = useRef(new Map());
   useEffect(() => {
     if (base == null) return undefined; // désactivé (ex. batterie : les pads gèrent leurs touches)
     const kd = (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
+      const shift = octaveShift(e.code);
+      if (shift && cb.current.onShift) { e.preventDefault(); cb.current.onShift(shift); return; }
       const off = offsetOf(e.code);
-      if (off == null) return;
+      if (off == null || held.current.has(e.code)) return;
       e.preventDefault();
+      held.current.set(e.code, base + off);
       cb.current.onOn(base + off, 0.8);
       setDown((s) => new Set(s).add(e.code));
     };
     const ku = (e) => {
-      const off = offsetOf(e.code);
-      if (off == null) return;
-      cb.current.onOff(base + off);
+      const pitch = held.current.get(e.code);
+      if (pitch == null) return;
+      held.current.delete(e.code);
+      cb.current.onOff(pitch);
       setDown((s) => { const n = new Set(s); n.delete(e.code); return n; });
     };
     window.addEventListener('keydown', kd);

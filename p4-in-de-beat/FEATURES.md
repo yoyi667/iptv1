@@ -13,7 +13,8 @@ Pas de capture BandLab ni rekordbox : non listés.
 
 ## GarageBand iPad
 - ✓ Projets (ouvrir / nouveau)
-- ✗ Choix de vue (pistes ↔ instrument en grand)
+- ✓ Choix de vue : clavier du studio → « Jouer en grand » (S6)
+- ✓ Instruments en grand : piano 2 à 7 octaves, noms Do Ré Mi / C D E, manches, pads 4×4, téléphone en paysage (S6)
 - ✓ Entrée micro / enregistrement (Cabine)
 - ✓ Bouton table de mixage, bouton FX
 - ✓ Stop, lecture, enregistrement

@@ -15,17 +15,15 @@
 .inst-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-5); }
 .inst-head .page__title { color: var(--text); }
 .inst-meta { margin: 0; color: var(--text-muted); }
-.inst-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: var(--sp-5); align-items: start; }
+.inst-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
 .inst-play { display: flex; flex-direction: column; gap: var(--sp-4); }
 .inst-visual { display: grid; place-items: center; min-height: 240px; padding: var(--sp-4); border-radius: var(--r-md); background: radial-gradient(120% 90% at 50% 100%, color-mix(in oklab, var(--track) 10%, transparent), transparent 70%), var(--bg); }
 .inst-visual > * { width: 100%; }
-.inst-visual .piano { height: 200px; }
-.piano__white.is-lit, .piano__black.is-lit { outline: 2px solid var(--accent-5); outline-offset: -4px; }
 .inst-play__tools { display: flex; flex-direction: column; gap: var(--sp-2); }
 .inst-play__how { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
 .inst-page kbd { display: inline-block; min-width: 1.6em; padding: 0 4px; border-radius: 4px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--surface-2); font: 600 var(--fs-xs)/1.5 var(--f-mono); text-align: center; color: var(--text); }
 .choir-voices { align-self: flex-start; }
-.inst-side { display: flex; flex-direction: column; gap: var(--sp-4); }
+.inst-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-4); align-items: start; }
 .inst-sheet { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; }
 .inst-sheet dt { margin-bottom: 2px; color: var(--text-faint); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .inst-sheet dd { margin: 0; color: var(--text); line-height: 1.5; }
@@ -95,4 +93,31 @@
   .inst-row { grid-template-columns: 12px 1fr 20px; }
   .inst-row__family { display: none; }
   .inst-row__sound { grid-column: 2 / 3; }
+}
+
+/* V5 S6 : instruments en grand */
+.inst-play__tools .keys__oct { flex-wrap: wrap; justify-content: flex-start; gap: var(--sp-2); }
+.inst-octaves { margin-left: auto; }
+.inst-octaves button { white-space: nowrap; }
+.inst-rotate { display: none; margin: 0; align-items: center; gap: var(--sp-2); color: var(--text-muted); font-size: var(--fs-sm); }
+.neck-scroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.neck-scroll .neck { min-width: 620px; }
+.neck-scroll .neck__fret { height: 40px; }
+.neck__fret span { position: relative; z-index: 1; padding: 1px 4px; border-radius: 4px; background: color-mix(in oklab, var(--bg) 88%, transparent); pointer-events: none; color: var(--text-muted); font: 500 10px var(--f-mono); }
+.neck__fret.is-open span { color: var(--text); font-weight: 600; }
+.neck--fretless .neck__fret:not(.is-open) { border-right-color: transparent; }
+.neck--fretless .neck__marks span { visibility: hidden; }
+.pads--16 { grid-template-columns: repeat(4, 1fr); max-width: 640px; gap: var(--sp-2); }
+.pads--16 .drum-pad { aspect-ratio: 1.25; gap: var(--sp-1); font-size: var(--fs-xs); }
+.drum-pad--soft { --pad-off: color-mix(in oklab, var(--surface-2) 55%, var(--bg)); color: var(--text-muted); }
+.drum-pad--plus { --pad-off: color-mix(in oklab, var(--accent-6) 12%, var(--surface-2)); }
+@media (hover: none) and (orientation: portrait) and (max-width: 720px) { .inst-rotate { display: flex; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .inst-page .page__main { padding-top: var(--sp-2); }
+  .inst-head { margin-bottom: var(--sp-2); }
+  .inst-visual { min-height: 0; padding: var(--sp-2); }
+  .inst-play { scroll-margin-top: 0; }
+  .inst-page .bigpiano { --piano-h: calc(100dvh - 130px); }
+  .pads--16 { max-width: none; }
+  .pads--16 .drum-pad { aspect-ratio: auto; height: calc((100dvh - 190px) / 4); }
 }

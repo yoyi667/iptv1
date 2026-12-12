@@ -150,6 +150,31 @@ export function createInstrument(kind) {
   }
 }
 
+/** Sons des pads en plus (page Instruments) : toms, rim, cloche, shaker, crash. */
+function padSound(id, out) {
+  if (id === 'tomlo' || id === 'tomhi') {
+    const s = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 2.5, envelope: { attack: 0.001, decay: 0.32, sustain: 0, release: 0.05 }, volume: -4 }).connect(out);
+    return { nodes: [s], hit: monotonic(s, (t, v) => s.triggerAttackRelease(id === 'tomlo' ? 'G2' : 'D3', 0.3, t, v)) };
+  }
+  if (id === 'rim') {
+    const f = new Tone.Filter(2600, 'bandpass').connect(out);
+    const s = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.035, sustain: 0 }, volume: -2 }).connect(f);
+    return { nodes: [s, f], hit: monotonic(s, (t, v) => s.triggerAttackRelease(0.035, t, v)) };
+  }
+  if (id === 'cowbell') {
+    const f = new Tone.Filter(900, 'bandpass').connect(out);
+    const s = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'square' }, envelope: { attack: 0.001, decay: 0.22, sustain: 0, release: 0.05 }, volume: -16 }).connect(f);
+    return { nodes: [s, f], hit: monotonic(s, (t, v) => s.triggerAttackRelease([540, 800], 0.2, t, v)) };
+  }
+  if (id === 'shaker') {
+    const f = new Tone.Filter(6500, 'highpass').connect(out);
+    const s = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.012, decay: 0.08, sustain: 0 }, volume: -8 }).connect(f);
+    return { nodes: [s, f], hit: monotonic(s, (t, v) => s.triggerAttackRelease(0.08, t, v)) };
+  }
+  const s = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 1.2, release: 0.2 }, harmonicity: 5.1, modulationIndex: 40, resonance: 5200, octaves: 1.5, volume: -20 }).connect(out);
+  return { nodes: [s], hit: monotonic(s, (t, v) => s.triggerAttackRelease(300, 1.2, t, v * 0.7)) };
+}
+
 /** Joueur autonome pour la page d'un instrument (sans projet). */
 export function createPlayer(kind) {
   const limiter = new Tone.Gain(1).connect(outputFor().input); // vers la sortie protégée (output.js)
@@ -160,7 +185,10 @@ export function createPlayer(kind) {
   if (kind === 'drums') {
     const kit = drumKit();
     DRUM_IDS.forEach((id) => [kit[id].out].flat().forEach((o) => o.connect(verb)));
-    return { ...common, hit: (id, t = Tone.now() + 0.01) => kit[id].hit(t, 1), dispose: () => [...kit.nodes, clickSynth, verb, limiter].forEach((n) => n.dispose()) };
+    const extra = {}; // V5 S6 : sons en plus des pads 4×4, créés au premier coup (jamais dans le studio)
+    const more = (id) => (extra[id] ??= padSound(id, verb));
+    const hit = (id, t = Tone.now() + 0.01, v = 1) => (kit[id] ?? more(id)).hit(t, v);
+    return { ...common, hit, dispose: () => [...kit.nodes, ...Object.values(extra).flatMap((x) => x.nodes), clickSynth, verb, limiter].forEach((n) => n.dispose()) };
   }
   const inst = createInstrument(kind);
   inst.out.connect(verb);

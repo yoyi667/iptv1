@@ -105,3 +105,10 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Barre Info en bas (studio en mode Débutant + page DJ) : rôle de l'élément survolé ou focalisé au clavier, lien « Leçon : … » vers la leçon liée.
 - [x] Fiches = données (`help/info.json`, ~75 fiches) lues par un seul moteur (`help/info.js`) ; priorité `data-info`, sinon sélecteur, sinon libellé du bouton.
 - [x] Cachée sur écran tactile / < 720 px et en mode Avancé.
+
+## Session 6 : instruments en grand
+- [x] Piano pleine largeur de 2 à 7 octaves (`instruments/BigPiano.jsx`, logique `instruments/keyboard.js`), zone « Clavier PC » visible, W / X = octave, chaque touche relâche sa propre note.
+- [x] Noms des notes Do Ré Mi ou C D E (gardé d'une visite à l'autre) sur piano, manches, harpe, timbales.
+- [x] Manches plus grands avec le nom de chaque case ; violon, alto, violoncelle, contrebasse sans frettes.
+- [x] Pads 4×4 (16 sons dont toms, rim, cloche, shaker, crash ; touches 1-4 / A-R / Q-F / W-V).
+- [x] Téléphone : défilement horizontal ; en paysage l'instrument remplit l'écran. Studio : lien « Jouer en grand ».

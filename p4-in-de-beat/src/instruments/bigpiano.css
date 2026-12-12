@@ -1,0 +1,21 @@
+/* V5 S6 : piano en grand (pleine largeur, 2 à 7 octaves, défilement horizontal sur petit écran) */
+.bigpiano { --wk-min: 22px; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.bigpiano__inner { position: relative; min-width: calc(var(--whites) * var(--wk-min)); padding-top: 22px; }
+.bigpiano__zone { position: absolute; top: 0; height: 16px; display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in oklab, var(--track) 60%, transparent); border-bottom: 0; border-radius: var(--r-sm) var(--r-sm) 0 0; background: color-mix(in oklab, var(--track) 14%, transparent); color: var(--text); font: 600 10px/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; transition: left var(--dur) var(--ease-out); pointer-events: none; }
+.bigpiano__keys { position: relative; display: flex; height: var(--piano-h, clamp(170px, 30vh, 260px)); user-select: none; touch-action: none; }
+.bigpiano__white { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 0 8px; margin-right: 2px; border: 0; border-radius: 0 0 var(--r-sm) var(--r-sm); background: linear-gradient(180deg, #d9d2ef, #f4efff); color: #4a3a7a; font: 600 11px/1 var(--f-body); transition: background var(--dur-fast), box-shadow var(--dur-fast); }
+.bigpiano__white span { white-space: nowrap; }
+.bigpiano__white small { font-size: 9px; opacity: .75; }
+.bigpiano__black { position: absolute; top: 0; left: calc(var(--x) - 100% / var(--whites) * .31); width: calc(100% / var(--whites) * .62); height: 60%; z-index: 1; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 6px; border: 0; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #221642, #0d0820); color: var(--text-muted); transition: background var(--dur-fast); }
+.bigpiano .bigpiano__keys kbd { min-width: 1.5em; padding: 2px 3px; border: 0; border-radius: 4px; font: 700 10px/1 var(--f-mono); text-align: center; }
+.bigpiano__keys .bigpiano__white kbd { background: color-mix(in oklab, #4a3a7a 14%, transparent); color: #3a2a66; }
+.bigpiano__keys .bigpiano__black kbd { background: color-mix(in oklab, var(--track) 30%, transparent); color: var(--text); }
+.bigpiano__white:active, .bigpiano__white.is-down { background: var(--track); color: #12021a; box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--track) 60%, transparent); }
+.bigpiano__black:active, .bigpiano__black.is-down { background: var(--track); color: #12021a; }
+.bigpiano__white.is-lit, .bigpiano__black.is-lit { outline: 2px solid var(--accent-5); outline-offset: -4px; }
+.bigpiano button:focus-visible { outline: none; box-shadow: var(--focus-ring); z-index: 2; }
+.bigpiano button:disabled { opacity: .3; cursor: not-allowed; }
+.bigpiano--compact { --piano-h: 112px; }
+.bigpiano--compact .bigpiano__inner { padding-top: 0; }
+.bigpiano--compact .bigpiano__zone { display: none; }
+@media (pointer: coarse) { .bigpiano { --wk-min: 34px; } }

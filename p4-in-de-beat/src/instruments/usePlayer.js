@@ -15,6 +15,6 @@ export function usePlayer(kind) {
     get,
     on: async (p, v) => (await get()).on?.(p, v),
     off: (p) => ref.current?.off?.(p),
-    hit: async (id, t) => (await get()).hit?.(id, t),
+    hit: async (id, t, v) => (await get()).hit?.(id, t, v),
   };
 }

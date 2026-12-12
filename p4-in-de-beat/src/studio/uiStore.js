@@ -6,6 +6,9 @@ import { getInstrument } from '../music/catalog.js';
 export const trackColor = (t) => (t?.id === 'voice' ? 'var(--accent-5)' : t?.instrument ? getInstrument(t.instrument).color : 'var(--accent)');
 const guessLayout = () => (typeof navigator !== 'undefined' && /^fr|^be/i.test(navigator.language || '') ? 'azerty' : 'qwerty');
 
+const NAMES_KEY = 'p4:note-names'; // V5 S6 : Do Ré Mi ou C D E, gardé d'une visite à l'autre
+const savedNames = () => { try { return localStorage.getItem(NAMES_KEY) === 'en' ? 'en' : 'fr'; } catch { return 'fr'; } };
+
 export const useUI = create((set) => ({
   advanced: false,
   selectedTrack: 'synth',
@@ -27,6 +30,8 @@ export const useUI = create((set) => ({
   fxTrack: null,
   pendingTrack: null,
   keyLayout: guessLayout(),
+  noteNames: savedNames(),
+  setNoteNames: (noteNames) => { try { localStorage.setItem(NAMES_KEY, noteNames); } catch { /* stockage refusé */ } set({ noteNames }); },
   savedAt: 0,
   toast: null,
   picker: false,
