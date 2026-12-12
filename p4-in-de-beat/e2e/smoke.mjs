@@ -122,6 +122,27 @@ try {
   check('Automation : flèche haut monte le point', Number(await page.getAttribute('.auto', 'aria-valuenow')) > v0);
   await page.click('.vel__clear');
   check('Automation : courbe effacée', await page.isVisible('.auto__empty'));
+  // --- V5 S3d : automation des effets et du tempo ---
+  await page.click('.vel__pick button[aria-label="Automation de la reverb"]');
+  const rl = await page.locator('.auto').boundingBox();
+  await page.mouse.move(rl.x + 4, rl.y + rl.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(rl.x + rl.width * 0.9, rl.y + rl.height * 0.1, { steps: 8 });
+  await page.mouse.up();
+  check('S3d : courbe de reverb dessinée', await page.isVisible('.vel__pick button[aria-label="Automation de la reverb"].has-curve'));
+  await page.click('.vel__pick button[aria-label="Automation du tempo (tout le morceau)"]');
+  const base = Number(await page.inputValue('[aria-label="BPM (vitesse)"]'));
+  await page.focus('.auto');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp');
+  const tempoTxt = (await page.getAttribute('.auto', 'aria-valuetext')) || '';
+  check('S3d : courbe de tempo en BPM, plus vite', tempoTxt.endsWith('BPM') && parseFloat(tempoTxt) > base, `${base} → ${tempoTxt}`);
+  await page.click('.play-btn');
+  await page.waitForTimeout(1200);
+  await page.click('.play-btn');
+  await page.click('.vel__clear');
+  check('S3d : courbe de tempo effacée', await page.isVisible('.auto__empty'));
+  await page.click('.vel__pick button[aria-label="Automation de la reverb"]');
+  await page.click('.vel__clear');
   await page.click('.vel__pick button[aria-label="Force des notes"]');
 
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('text=Exporter en WAV')]);

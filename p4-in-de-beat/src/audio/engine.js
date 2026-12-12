@@ -3,6 +3,7 @@ import * as Tone from 'tone';
 import { createRig, playStep } from './instruments.js';
 import { songSteps, sectionAt, LOOP_STEPS } from '../music/song.js';
 import { loopSteps } from '../music/meter.js';
+import { bpmAt, tempoChange } from '../music/automation.js';
 import { mediaFor } from './media.js';
 
 export { LOOP_STEPS };
@@ -38,7 +39,8 @@ export function sync(p) {
   project = p;
   if (!rig || !p) return;
   const tr = Tone.getTransport();
-  tr.bpm.value = p.bpm;
+  // Avec une courbe de tempo, c'est la lecture qui pose le tempo point par point.
+  if (!p.auto?.tempo?.length || !isPlaying()) tr.bpm.value = bpmAt(p, 0);
   tr.swing = p.swing;
   tr.swingSubdivision = '16n';
   tr.loop = true;
@@ -66,10 +68,12 @@ export async function play({ at = null, voice = true, loop = false } = {}) {
     const total = songSteps(project.song, loop);
     const raw = Math.round(tr.getTicksAtTime(time) / ticksPer16) % total;
     const { index, section, step } = sectionAt(project.song, raw, loop);
+    const bpm = tempoChange(project, step);
+    if (bpm !== null) tr.bpm.setValueAtTime(bpm, time);
     if (raw === 0) { rig.startMedia(project, pass, time, { voice: withVoice }); pass++; }
     playStep(rig, project, step, time, { metronome: project.metronome, section });
     Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index)), time);
-    if (!project.loop && !forceLoop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / project.bpm / 4);
+    if (!project.loop && !forceLoop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / bpmAt(project, step) / 4);
   }, '16n', 0);
   tr.position = 0;
   pass = 0;

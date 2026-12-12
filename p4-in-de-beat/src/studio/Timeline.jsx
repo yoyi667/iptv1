@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { SECTION_TYPES, PARTS } from '../music/song.js';
 import { usePlaySection } from './hooks.js';
-import { loopSteps } from '../music/meter.js';
+import { loopSeconds } from '../music/automation.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
 
 const SHORT = { drums: 'Batt.', bass: 'Basse', melody: 'Mélo' };
@@ -14,7 +14,7 @@ export default function Timeline() {
   const apply = useProject((s) => s.apply);
   const now = usePlaySection();
   const { mode, sections } = project.song;
-  const duration = sections.length * (loopSteps(project) / 4) * (60 / project.bpm);
+  const duration = sections.length * loopSeconds(project);
 
   return (
     <section className="timeline" aria-labelledby="timeline-title">

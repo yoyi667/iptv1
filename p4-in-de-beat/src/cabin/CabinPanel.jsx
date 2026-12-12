@@ -8,6 +8,7 @@ import * as engine from '../audio/engine.js';
 import { saveTakeAudio, deleteTakeAudio, saveTag, tagInfo, tagBuffer, deleteTag } from '../audio/media.js';
 import { songSteps } from '../music/song.js';
 import { loopSteps } from '../music/meter.js';
+import { bpmAt, loopSeconds } from '../music/automation.js';
 import { fmtTime } from '../dj/math.js';
 import { useUI } from '../studio/uiStore.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
@@ -56,16 +57,16 @@ export default function CabinPanel() {
     engine.stop();
     const p = useProject.getState().project;
     const n = song ? 1 : passes;
-    const length = songSteps(p.song, loopSteps(p)) * n * (60 / p.bpm / 4);
+    const length = (songSteps(p.song, loopSteps(p)) / loopSteps(p)) * n * loopSeconds(p);
     const take = await recordMic();
     const at = await engine.countIn(4);
     await engine.play({ at, voice: false, loop: true });
-    const beat = 60 / p.bpm;
+    const beat = 60 / bpmAt(p, 0);
     const ms = (t) => Math.max(0, (t - Tone.now()) * 1000);
     const timers = [0, 1, 2, 3].map((i) => setTimeout(() => setRec({ phase: 'count', count: 4 - i }), ms(at - (4 - i) * beat)));
     timers.push(setTimeout(() => setRec({ phase: 'rec', length }), ms(at)));
     timers.push(setTimeout(() => finish(false), ms(at + length) + 250));
-    session.current = { take, at, length, n, timers, bpm: p.bpm, loopDur: loopSteps(p) * (60 / p.bpm / 4) };
+    session.current = { take, at, length, n, timers, bpm: p.bpm, loopDur: loopSeconds(p) };
     setRec({ phase: 'count', count: 4 });
   };
 
@@ -189,7 +190,7 @@ export default function CabinPanel() {
         <div className="cabin__block">
           <h3>Prise de voix</h3>
           <div className="cabin__row">
-            {song ? <span className="cabin__note">Tout le morceau ({fmtTime(songSteps(project.song, loopSteps(project)) * 15 / project.bpm)})</span> : (
+            {song ? <span className="cabin__note">Tout le morceau ({fmtTime((songSteps(project.song, loopSteps(project)) / loopSteps(project)) * loopSeconds(project))})</span> : (
               <div className="segmented segmented--sm" role="group" aria-label="Durée de la prise">
                 {[1, 2, 4].map((n) => <button key={n} type="button" aria-pressed={passes === n} onClick={() => setPasses(n)} disabled={busy}>{n} boucle{n > 1 ? 's' : ''}</button>)}
               </div>

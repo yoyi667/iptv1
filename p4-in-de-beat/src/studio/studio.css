@@ -469,10 +469,10 @@ input { caret-color: var(--accent-2); }
 .region--clip:focus-visible, .slot:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (hover: none) { .slot { color: color-mix(in oklab, var(--track) 55%, transparent); } }
 .vel { position: relative; height: 72px; }
-.vel__pick { flex: none; width: 52px; display: grid; grid-template-rows: repeat(3, 1fr); gap: 2px; padding: 2px; border-right: 1px solid var(--border); background: var(--surface-2); }
-.vel__pick button { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--text-faint); font: inherit; font-size: .6875rem; font-weight: 600; cursor: pointer; }
+.vel__pick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--sp-2); }
+.vel__pick button { position: relative; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font: inherit; font-size: .6875rem; font-weight: 600; cursor: pointer; }
 .vel__pick button:hover { color: var(--text); background: color-mix(in oklab, var(--text) 6%, transparent); }
-.vel__pick button[aria-pressed="true"] { color: var(--text); background: color-mix(in oklab, var(--track) 28%, transparent); }
+.vel__pick button[aria-pressed="true"] { color: var(--text); border-color: var(--track); background: color-mix(in oklab, var(--track) 28%, transparent); }
 .vel__pick button.has-curve::after { content: ""; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--track); }
 .vel__pick button:focus-visible, .auto:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .vel__clear { position: absolute; top: 4px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font: inherit; font-size: .6875rem; cursor: pointer; }
@@ -484,6 +484,7 @@ input { caret-color: var(--accent-2); }
 .auto__dot { position: absolute; width: 9px; height: 9px; translate: -50% 50%; border-radius: 50%; background: var(--track); border: 2px solid var(--bg); pointer-events: none; }
 .auto:focus-visible .auto__dot.is-focus, .auto.is-drawing .auto__dot.is-focus { background: var(--text); }
 .auto__read { position: absolute; top: 4px; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-family: var(--f-mono); font-size: .6875rem; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
-.auto__empty { margin: 0; height: 100%; display: grid; place-items: center; padding-inline: var(--sp-4); font-size: var(--fs-xs); color: var(--text-faint); text-align: center; pointer-events: none; }
+.auto__empty { margin: 0; height: 100%; display: grid; place-items: center start; padding-inline: var(--sp-4); font-size: var(--fs-xs); color: var(--text-faint); pointer-events: none; }
+.auto__empty span { max-width: 36ch; }
 /* V5 S7 : rien ne déborde sur téléphone */
 .dock__tabs { flex-wrap: wrap; row-gap: var(--sp-1); }

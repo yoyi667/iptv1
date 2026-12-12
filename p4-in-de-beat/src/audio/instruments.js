@@ -5,7 +5,7 @@ import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { DEFAULT_FX } from '../store/migrate.js';
 import { takeStart, voiceStartsAt } from './mediaMath.js';
 import { playsIn } from '../music/song.js';
-import { autoValue, filterHz } from '../music/automation.js';
+import { autoValue, filterHz, bpmAt } from '../music/automation.js';
 import { meterOf, clickAt } from '../music/meter.js';
 
 const midiHz = (m) => Tone.Frequency(m, 'midi').toFrequency();
@@ -256,15 +256,21 @@ function createStrip(dest, buses) {
         input.chain(...active.map(get), autoGain, ch);
         chainKey = key;
       }
-      if (!rOn && f.reverb > 0) { ch.connect(sendR); sendR.connect(buses.reverb()); rOn = true; }
-      if (!dOn && f.delay > 0) { ch.connect(sendD); sendD.connect(buses.delay()); dOn = true; }
-      sendR.gain.value = f.reverb; sendD.gain.value = f.delay;
+      if (!rOn && (f.reverb > 0 || auto?.reverb)) { ch.connect(sendR); sendR.connect(buses.reverb()); rOn = true; }
+      if (!dOn && (f.delay > 0 || auto?.delay)) { ch.connect(sendD); sendD.connect(buses.delay()); dOn = true; }
+      // Une courbe de reverb / d'écho pilote l'envoi ; sinon c'est le bouton de l'effet.
+      if (!auto?.reverb) { sendR.gain.cancelScheduledValues(0); sendR.gain.value = f.reverb; }
+      if (!auto?.delay) { sendD.gain.cancelScheduledValues(0); sendD.gain.value = f.delay; }
       this.sidechain = !!f.sidechain;
     },
     /** Automation : au début de chaque temps, glisse du point de ce temps vers celui du suivant. */
     automate(auto, step, time, beat, loop = 64) {
       const v = autoValue(auto?.volume, step, loop);
       if (v) { const g = autoGain.gain; g.cancelScheduledValues(time); g.setValueAtTime(v.now, time); g.linearRampToValueAtTime(v.next, time + beat); }
+      [[auto?.reverb, sendR], [auto?.delay, sendD]].forEach(([c, send]) => {
+        const s = autoValue(c, step, loop);
+        if (s) { const g = send.gain; g.cancelScheduledValues(time); g.setValueAtTime(s.now, time); g.linearRampToValueAtTime(s.next, time + beat); }
+      });
       const f = autoValue(auto?.filter, step, loop);
       if (f && fx.autoFilter) { const q = fx.autoFilter.frequency; q.cancelScheduledValues(time); q.setValueAtTime(filterHz(f.now), time); q.exponentialRampToValueAtTime(filterHz(f.next), time + beat); }
     },
@@ -409,7 +415,7 @@ function indexFor(project) {
 /** Joue un pas (0 à la fin de la boucle : 63 en 4/4, 47 en 3/4 et 6/8) à l'instant `time`. `section` : bloc du morceau en cours (null = boucle, tout joue).
  * `only` : ids des seules pistes à jouer (export des pistes séparées) ; le kick déclenche quand même la « pompe ». */
 export function playStep(rig, project, step, time, { metronome = false, section = null, only = null } = {}) {
-  const sixteenth = 60 / project.bpm / 4;
+  const sixteenth = 60 / bpmAt(project, step) / 4;
   const idx = indexFor(project);
   const meter = meterOf(project);
   (idx.drums.get(step % meter.bar) ?? []).forEach(({ trackId, hits }) => {

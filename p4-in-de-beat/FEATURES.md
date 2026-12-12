@@ -47,7 +47,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Rack des instruments / séquenceur pas à pas
 - ✓ Playlist : chaque piste s'allume ou s'éteint bloc par bloc (S3b) ; ✗ clips déplaçables n'importe où
 - ✗ Marqueurs nommés sur la règle (Début, Boucle…)
-- ✓ Courbes d'automation volume et filtre (S3b) ; ✗ effets, tempo
+- ✓ Courbes d'automation volume et filtre (S3b), reverb, écho et tempo (S3d)
 - ✓ Piano roll avec clavier vertical et noms de notes
 - ✓ Outils du piano roll : pinceau, gomme, découper, sélection, muet, zoom (S3) ; ✗ outil lecture
 - ✓ Notes fantômes des autres pistes (S3)

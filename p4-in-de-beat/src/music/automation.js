@@ -1,9 +1,37 @@
-/** Automation : 16 points (1 par temps) sur la boucle de 4 mesures, valeurs 0 à 1. */
+/** Automation : 16 points sur la boucle de 4 mesures, valeurs 0 à 1. Le tempo est une courbe du projet, les autres sont par piste. */
+import { meterOf } from './meter.js';
+
 export const AUTO_POINTS = 16;
 export const AUTO_PARAMS = [
   { id: 'volume', label: 'Volume', hint: 'Le volume de la piste monte et descend au fil de la boucle.' },
   { id: 'filter', label: 'Filtre', hint: 'Bas = son étouffé, haut = son clair. Parfait pour une montée.' },
+  { id: 'reverb', label: 'Reverb', hint: 'Haut = le son part dans une grande salle. Monte-la sur la dernière note d’une phrase.' },
+  { id: 'delay', label: 'Écho', hint: 'Haut = le son se répète. Parfait sur un mot ou une note à faire résonner.' },
+  { id: 'tempo', label: 'Tempo', hint: 'Pour tout le morceau : milieu = ton tempo, haut = plus vite, bas = ralenti.' },
 ];
+
+/** Valeur de départ d'une nouvelle courbe : le réglage actuel de la piste (reverb, écho), le tempo du projet (milieu), sinon le maximum. */
+export const autoStart = (param, track) => (param === 'tempo' ? 0.5 : param === 'reverb' || param === 'delay' ? (track?.fx?.[param] ?? 0) : 1);
+/** La courbe affichée : celle du projet pour le tempo, celle de la piste sinon. */
+export const autoOf = (p, track, param) => (param === 'tempo' ? p?.auto?.tempo : track?.auto?.[param]);
+
+/** 0 → 75 %, 0,5 → le tempo du projet, 1 → 125 % (entre 40 et 200 BPM). */
+export const tempoAt = (bpm, v) => Math.min(200, Math.max(40, Math.round(bpm * (0.75 + 0.5 * v) * 10) / 10));
+const pointSteps = (p) => meterOf(p).bar / 4;
+/** Tempo joué au pas `step` de la boucle. */
+export function bpmAt(p, step) {
+  const c = p.auto?.tempo;
+  return c?.length ? tempoAt(p.bpm, c[Math.floor(step / pointSteps(p)) % c.length]) : p.bpm;
+}
+/** Nouveau tempo à poser à ce pas (début d'un point de la courbe), sinon null. */
+export const tempoChange = (p, step) => (p.auto?.tempo?.length && step % pointSteps(p) === 0 ? bpmAt(p, step) : null);
+/** Durée (s) d'une boucle de 4 mesures, courbe de tempo comprise. */
+export function loopSeconds(p) {
+  const per = pointSteps(p);
+  let s = 0;
+  for (let i = 0; i < AUTO_POINTS; i++) s += (per * 15) / bpmAt(p, i * per);
+  return s;
+}
 
 /** Valeur au point du pas `step` et valeur du point suivant (pour glisser de l'une à l'autre). Les points couvrent toute la boucle. */
 export function autoValue(values, step, loop = 64) {

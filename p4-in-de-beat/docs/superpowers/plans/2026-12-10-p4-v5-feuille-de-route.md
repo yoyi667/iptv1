@@ -87,10 +87,14 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Mesure au choix sur l'écran LCD (4/4, 3/4, 6/8) : `music/meter.js` (cases par mesure, position, métronome), `setMeter` (les notes gardent leur place dans la mesure, annulable). Boucle de 4 mesures = 64 ou 48 pas : moteur, automation, WAV, MIDI (signature écrite), cabine, boîte à rythmes (12 cases), grille, accords, arrangement.
 - [x] Vérif : vitest (213), e2e vert (12 cases, écran à 3 temps, retour 4/4), `audio-check` 2 min vert, captures 1440 / 390, détecteur `[]`.
 
-## Session 3d : automation des effets et du tempo ; vocoder
+## Session 3d : automation des effets et du tempo
+- [x] Courbes Reverb et Écho par piste (envois pilotés, `instruments.js`) ; courbe Tempo du projet (`p.auto.tempo`, 75 à 125 % du tempo, un changement par point) : lecture, WAV, MIDI (changements écrits), durées (`loopSeconds`), cabine. Choix des lignes en pastilles au-dessus de la courbe.
+- [x] Vérif : vitest (219), e2e vert, lecture mesurée 1,25× avec la courbe au max, `audio-check` 2 min vert, captures 1440 / 390, détecteur `[]`.
+
+## Session 3e : vocoder
 - [ ] À faire.
 
-## Session 3e : blocs (clips) déplaçables et coupables
+## Session 3f : blocs (clips) déplaçables et coupables
 - [ ] À faire.
 
 ## Session 4 : page DJ façon logiciel pro (l'écran)

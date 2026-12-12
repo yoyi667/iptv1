@@ -3,7 +3,7 @@ import { uid } from './uid.js';
 import { DEFAULT_FX } from './migrate.js';
 import { getInstrument } from '../music/catalog.js';
 import { newSection } from '../music/song.js';
-import { AUTO_POINTS } from '../music/automation.js';
+import { AUTO_POINTS, autoStart } from '../music/automation.js';
 import { METERS, barSteps, loopSteps, remapStart } from '../music/meter.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -145,16 +145,18 @@ export function setSectionGroup(p, sectionId, part, ids, on) {
 }
 
 // --- Automation : une courbe de 16 points (1 par temps) par réglage, sur la boucle ---
-export const setAutoPoint = (p, trackId, param, i, v) => mapTrack(p, trackId, (t) => {
-  const cur = t.auto?.[param] ?? Array(AUTO_POINTS).fill(1);
-  const values = cur.map((x, k) => (k === clamp(Math.round(i), 0, AUTO_POINTS - 1) ? Math.round(clamp(v, 0, 1) * 100) / 100 : x));
-  return { ...t, auto: { ...t.auto, [param]: values } };
+// Le tempo est une courbe du projet (p.auto.tempo) ; les autres réglages sont rangés dans la piste.
+const mapAuto = (p, trackId, param, fn) => (param === 'tempo'
+  ? touch(p, { auto: fn({ ...p.auto }, null) })
+  : mapTrack(p, trackId, (t) => ({ ...t, auto: fn({ ...t.auto }, t) })));
+export const setAutoPoint = (p, trackId, param, i, v) => mapAuto(p, trackId, param, (auto, t) => {
+  const cur = auto[param] ?? Array(AUTO_POINTS).fill(autoStart(param, t));
+  return { ...auto, [param]: cur.map((x, k) => (k === clamp(Math.round(i), 0, AUTO_POINTS - 1) ? Math.round(clamp(v, 0, 1) * 100) / 100 : x)) };
 });
-export const setAuto = (p, trackId, param, values) => mapTrack(p, trackId, (t) => ({ ...t, auto: { ...t.auto, [param]: values.map((v) => clamp(v, 0, 1)) } }));
-export const clearAuto = (p, trackId, param) => mapTrack(p, trackId, (t) => {
-  const auto = { ...t.auto };
+export const setAuto = (p, trackId, param, values) => mapAuto(p, trackId, param, (auto) => ({ ...auto, [param]: values.map((v) => clamp(v, 0, 1)) }));
+export const clearAuto = (p, trackId, param) => mapAuto(p, trackId, param, (auto) => {
   delete auto[param];
-  return { ...t, auto };
+  return auto;
 });
 
 // --- Mode cabine : prises de voix et tag producteur ---

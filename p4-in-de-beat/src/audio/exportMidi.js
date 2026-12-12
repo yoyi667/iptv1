@@ -3,6 +3,7 @@ import { Midi } from '@tonejs/midi';
 import { drumEvents, noteEvents, audibleIds } from './schedule.js';
 import { songSteps, sectionAt, partOf, playsIn } from '../music/song.js';
 import { meterOf } from '../music/meter.js';
+import { tempoChange, bpmAt } from '../music/automation.js';
 
 const STEP = 120; // ticks par double-croche (480 par noire)
 /** Batterie General MIDI (canal 10). */
@@ -13,13 +14,18 @@ export const GM_PROGRAM = { piano: 0, synth: 81, bass: 38, guitar: 25, harp: 46,
 /** Construit le fichier MIDI : boucle de 4 mesures, ou le morceau entier avec les parties de chaque bloc. */
 export function buildMidi(project) {
   const midi = new Midi();
-  midi.header.setTempo(project.bpm);
+  midi.header.setTempo(bpmAt(project, 0));
   const meter = meterOf(project);
   const loop = meter.bar * 4;
   midi.header.timeSignatures.push({ ticks: 0, timeSignature: meter.id.split('/').map(Number) });
   midi.header.name = project.name;
   const total = songSteps(project.song, loop);
   const sec = (raw) => sectionAt(project.song, raw, loop).section;
+  for (let raw = 0; raw < total; raw++) {
+    const bpm = tempoChange(project, raw % loop);
+    if (bpm !== null && raw > 0 && bpm !== midi.header.tempos.at(-1).bpm) midi.header.tempos.push({ ticks: raw * STEP, bpm });
+  }
+  if (midi.header.tempos.length > 1) midi.header.update();
 
   const drumsByStep = new Map();
   drumEvents(project).forEach((e) => drumsByStep.set(e.step, [...(drumsByStep.get(e.step) ?? []), e]));

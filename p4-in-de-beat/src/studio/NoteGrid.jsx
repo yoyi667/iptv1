@@ -10,6 +10,7 @@ import { useUI, trackColor } from './uiStore.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
 import AutoLane from './AutoLane.jsx';
 import { meterOf } from '../music/meter.js';
+import { autoOf } from '../music/automation.js';
 
 const BLACK = [1, 3, 6, 8, 10];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -22,6 +23,8 @@ export const TOOLS = [
   { id: 'select', label: 'Sélection', icon: SquareDashed, help: 'trace un cadre, puis déplace ou règle les notes' },
   { id: 'mute', label: 'Muet', icon: VolumeX, help: 'clique une note pour la rendre muette (ou la rallumer)' },
 ];
+/** Lignes sous la grille : force des notes, puis les courbes d'automation (le tempo vaut pour tout le morceau). */
+const LANES = [['vel', 'Force', 'Force des notes'], ['volume', 'Vol.', 'Automation du volume'], ['filter', 'Filtre', 'Automation du filtre'], ['reverb', 'Reverb', 'Automation de la reverb'], ['delay', 'Écho', 'Automation de l’écho'], ['tempo', 'Tempo', 'Automation du tempo (tout le morceau)']];
 /** Aimantation : en 6/8 le temps dure 6 cases (3 croches). */
 export const snapsFor = (m) => [[1, '1 pas'], [2, m.beat === 6 ? 'Croche' : '½ temps'], [m.beat, 'Temps'], [m.bar, 'Mesure']];
 
@@ -385,14 +388,15 @@ export default function NoteGrid() {
           </div>
         </div>
       </div>
+      <div className="vel__pick" role="group" aria-label="Ligne sous la grille">
+        {LANES.map(([id, short, full]) => (
+          <button key={id} type="button" aria-pressed={lane === id} aria-label={full} title={full} className={autoOf(project, track, id) ? 'has-curve' : ''} onClick={() => setLane(id)}>{short}</button>
+        ))}
+      </div>
       <div className="vel">
-        <div className="vel__pick" role="group" aria-label="Ligne sous la grille">
-          {[['vel', 'Force', 'Force des notes'], ['volume', 'Vol.', 'Automation du volume'], ['filter', 'Filtre', 'Automation du filtre']].map(([id, short, full]) => (
-            <button key={id} type="button" aria-pressed={lane === id} aria-label={full} title={full} className={track.auto?.[id] ? 'has-curve' : ''} onClick={() => setLane(id)}>{short}</button>
-          ))}
-        </div>
-        {lane !== 'vel' && track.auto?.[lane] && (
-          <button type="button" className="vel__clear" onClick={() => apply('clearAuto', track.id, lane)} title="Effacer la courbe : la piste revient à la normale">
+        <span className="vel__label" aria-hidden="true">{LANES.find(([id]) => id === lane)[1]}</span>
+        {lane !== 'vel' && autoOf(project, track, lane) && (
+          <button type="button" className="vel__clear" onClick={() => apply('clearAuto', track.id, lane)} title={lane === 'tempo' ? 'Effacer la courbe : le tempo reste fixe' : 'Effacer la courbe : la piste revient à la normale'}>
             <X size={12} aria-hidden="true" /> Effacer
           </button>
         )}
