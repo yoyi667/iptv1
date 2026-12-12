@@ -17,7 +17,6 @@ button { cursor: pointer; }
 .btn--ghost:hover { border-color: var(--accent-2); box-shadow: var(--glow-accent-2); }
 .btn--sm { min-height: 32px; padding: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); }
 .btn--icon { min-height: 36px; width: 36px; padding: 0; }
-.chrome-text { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .script { font-family: var(--f-script); color: var(--accent); text-shadow: var(--text-glow); }
 
 @media (prefers-reduced-motion: reduce) {
