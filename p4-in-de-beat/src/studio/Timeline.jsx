@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
-import { SECTION_TYPES, PARTS } from '../music/song.js';
+import { SECTION_TYPES, PARTS, MAX_SECTIONS, lenOf } from '../music/song.js';
 import { usePlaySection } from './hooks.js';
-import { loopSeconds } from '../music/automation.js';
+import { playSeconds } from '../music/automation.js';
 import HelpButton from '../onboarding/HelpButton.jsx';
 
 const SHORT = { drums: 'Batt.', bass: 'Basse', melody: 'Mélo' };
@@ -14,7 +14,7 @@ export default function Timeline() {
   const apply = useProject((s) => s.apply);
   const now = usePlaySection();
   const { mode, sections } = project.song;
-  const duration = sections.length * loopSeconds(project);
+  const duration = playSeconds(project);
 
   return (
     <section className="timeline" aria-labelledby="timeline-title">
@@ -31,7 +31,7 @@ export default function Timeline() {
             const label = SECTION_TYPES[s.type].label;
             return (
               <li key={s.id} className={`block block--${s.type} ${now === i ? 'is-now' : ''}`} aria-current={now === i ? 'step' : undefined}>
-                <span className="block__name">{label}</span>
+                <span className="block__name">{label}{lenOf(s) !== 4 && <small> · {lenOf(s)} mes.</small>}</span>
                 <div className="block__parts">
                   {PARTS.map((pt) => (
                     <button key={pt.id} type="button" aria-pressed={s.parts[pt.id]} aria-label={`${pt.label} dans le bloc ${i + 1} (${label})`} title={pt.label} onClick={() => apply('toggleSectionPart', s.id, pt.id)}>{SHORT[pt.id]}</button>
@@ -46,7 +46,7 @@ export default function Timeline() {
             );
           })}
           <li className="block block--add">
-            <select value="" disabled={sections.length >= 16} onChange={(e) => e.target.value && apply('addSection', e.target.value)} aria-label="Ajouter un bloc">
+            <select value="" disabled={sections.length >= MAX_SECTIONS} onChange={(e) => e.target.value && apply('addSection', e.target.value)} aria-label="Ajouter un bloc">
               <option value="">+ Bloc</option>
               {Object.entries(SECTION_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>

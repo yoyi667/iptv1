@@ -38,5 +38,12 @@ export function usePlaySection() {
   return index;
 }
 
+/** Position dans tout ce qui est joué (pas depuis le début du morceau), ou -1. */
+export function usePlayPos() {
+  const [raw, setRaw] = useState(-1);
+  useEffect(() => engine.onStep((_, __, r) => setRaw(r ?? -1)), []);
+  return raw;
+}
+
 /** Vrai si la touche vient d'un champ de saisie (on ne déclenche pas de raccourci). */
 export const isTyping = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';

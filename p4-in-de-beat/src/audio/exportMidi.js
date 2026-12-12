@@ -22,7 +22,7 @@ export function buildMidi(project) {
   const total = songSteps(project.song, loop);
   const sec = (raw) => sectionAt(project.song, raw, loop).section;
   for (let raw = 0; raw < total; raw++) {
-    const bpm = tempoChange(project, raw % loop);
+    const bpm = tempoChange(project, sectionAt(project.song, raw, loop).step);
     if (bpm !== null && raw > 0 && bpm !== midi.header.tempos.at(-1).bpm) midi.header.tempos.push({ ticks: raw * STEP, bpm });
   }
   if (midi.header.tempos.length > 1) midi.header.update();
@@ -52,11 +52,12 @@ export function buildMidi(project) {
     channel = channel === 8 ? 10 : (channel + 1) % 16; // le canal 10 (9) est réservé à la batterie
     track.instrument.number = GM_PROGRAM[t.instrument] ?? 0;
     const part = partOf(t, false);
-    const events = noteEvents(t);
-    for (let pass = 0; pass * loop < total; pass++) {
-      events.forEach((ev) => {
-        const raw = pass * loop + ev.startStep;
-        if (raw >= total || !playsIn(sec(raw), t.id, part)) return;
+    const byStep = new Map();
+    noteEvents(t).forEach((ev) => byStep.set(ev.startStep, [...(byStep.get(ev.startStep) ?? []), ev]));
+    for (let raw = 0; raw < total; raw++) {
+      const at = sectionAt(project.song, raw, loop);
+      (byStep.get(at.step) ?? []).forEach((ev) => {
+        if (!playsIn(at.section, t.id, part)) return;
         track.addNote({ midi: ev.pitch, ticks: raw * STEP, durationTicks: ev.lengthSteps * STEP, velocity: ev.velocity });
       });
     }

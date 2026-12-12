@@ -1,5 +1,6 @@
 /** Automation : 16 points sur la boucle de 4 mesures, valeurs 0 à 1. Le tempo est une courbe du projet, les autres sont par piste. */
 import { meterOf } from './meter.js';
+import { lenOf, fromOf } from './song.js';
 
 export const AUTO_POINTS = 16;
 export const AUTO_PARAMS = [
@@ -42,3 +43,15 @@ export function autoValue(values, step, loop = 64) {
 
 /** 0 → 200 Hz, 0,5 → 2 kHz, 1 → 20 kHz (échelle que l'oreille entend régulière). */
 export const filterHz = (v) => 200 * 100 ** v;
+
+/** Durée (s) de ce qui est joué : la boucle, ou le morceau entier (longueur de chaque bloc et courbe de tempo comprises). */
+export function playSeconds(p) {
+  if (p.song?.mode !== 'song' || !p.song.sections?.length) return loopSeconds(p);
+  const bar = meterOf(p).bar;
+  const per = bar / 4;
+  let s = 0;
+  p.song.sections.forEach((sec) => {
+    for (let b = 0; b < lenOf(sec); b++) for (let k = 0; k < 4; k++) s += (per * 15) / bpmAt(p, ((fromOf(sec) + b) % 4) * bar + k * per);
+  });
+  return s;
+}

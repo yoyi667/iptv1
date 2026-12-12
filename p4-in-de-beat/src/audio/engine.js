@@ -72,7 +72,7 @@ export async function play({ at = null, voice = true, loop = false } = {}) {
     if (bpm !== null) tr.bpm.setValueAtTime(bpm, time);
     if (raw === 0) { rig.startMedia(project, pass, time, { voice: withVoice }); pass++; }
     playStep(rig, project, step, time, { metronome: project.metronome, section });
-    Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index)), time);
+    Tone.getDraw().schedule(() => stepListeners.forEach((cb) => cb(step, index, raw)), time);
     if (!project.loop && !forceLoop && raw === total - 1) Tone.getDraw().schedule(stop, time + 60 / bpmAt(project, step) / 4);
   }, '16n', 0);
   tr.position = 0;
@@ -90,7 +90,7 @@ export function stop() {
   rig?.stopMedia();
   playingFlag = false;
   if (repeatId != null) { tr.clear(repeatId); repeatId = null; }
-  stepListeners.forEach((cb) => cb(-1, -1));
+  stepListeners.forEach((cb) => cb(-1, -1, -1));
   emitState();
 }
 

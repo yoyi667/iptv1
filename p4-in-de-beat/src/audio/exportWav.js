@@ -4,7 +4,7 @@ import toWav from 'audiobuffer-to-wav';
 import { createRig, playStep } from './instruments.js';
 import { songSteps, sectionAt } from '../music/song.js';
 import { loopSteps } from '../music/meter.js';
-import { bpmAt, tempoChange, loopSeconds } from '../music/automation.js';
+import { bpmAt, tempoChange, loopSeconds, playSeconds } from '../music/automation.js';
 import { mediaFor } from './media.js';
 import { loopsToRender } from './mediaMath.js';
 const TAIL = 1.5; // secondes pour laisser sonner la fin
@@ -12,7 +12,7 @@ const TAIL = 1.5; // secondes pour laisser sonner la fin
 /** Nombre de pas rendus : le morceau entier, ou `loops` boucles de 4 mesures. */
 export const renderSteps = (project, loops = 2) => (project.song?.mode === 'song' ? songSteps(project.song, loopSteps(project)) : loops * loopSteps(project));
 /** Durée musicale (s) du rendu. */
-export const songDuration = (project, loops = 2) => (renderSteps(project, loops) / loopSteps(project)) * loopSeconds(project);
+export const songDuration = (project, loops = 2) => (project.song?.mode === 'song' ? playSeconds(project) : loops * loopSeconds(project));
 
 export const safeFileName = (name) =>
   name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'beat';

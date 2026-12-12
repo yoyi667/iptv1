@@ -2,7 +2,7 @@
 import { uid } from './uid.js';
 import { DEFAULT_FX } from './migrate.js';
 import { getInstrument } from '../music/catalog.js';
-import { newSection } from '../music/song.js';
+import { newSection, MAX_SECTIONS, lenOf, fromOf } from '../music/song.js';
 import { AUTO_POINTS, autoStart } from '../music/automation.js';
 import { METERS, barSteps, loopSteps, remapStart } from '../music/meter.js';
 
@@ -116,7 +116,35 @@ export function setMeter(p, meter) {
 
 const mapSong = (p, fn) => touch(p, { song: fn(p.song) });
 export const setSongMode = (p, mode) => mapSong(p, (s) => ({ ...s, mode }));
-export const addSection = (p, type) => mapSong(p, (s) => ({ ...s, sections: [...s.sections, newSection(type)].slice(0, 16) }));
+export const addSection = (p, type) => mapSong(p, (s) => ({ ...s, sections: [...s.sections, newSection(type)].slice(0, MAX_SECTIONS) }));
+const withSections = (p, fn) => {
+  const sections = fn(p.song.sections);
+  return sections ? mapSong(p, (s) => ({ ...s, sections })) : p;
+};
+/** Coupe un bloc en deux à la mesure `atBar` (1 à longueur - 1) : la 2e moitié reprend où la 1re s'arrête. */
+export const splitSection = (p, id, atBar) => withSections(p, (list) => {
+  const i = list.findIndex((x) => x.id === id);
+  const s = list[i];
+  if (!s || atBar < 1 || atBar >= lenOf(s) || list.length >= MAX_SECTIONS) return null;
+  const tail = { ...s, id: uid(), from: (fromOf(s) + atBar) % 4, len: lenOf(s) - atBar };
+  return [...list.slice(0, i), { ...s, len: atBar }, tail, ...list.slice(i + 1)];
+});
+/** Copie un bloc juste après lui (répéter une région). */
+export const duplicateSection = (p, id) => withSections(p, (list) => {
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0 || list.length >= MAX_SECTIONS) return null;
+  return [...list.slice(0, i + 1), { ...list[i], id: uid() }, ...list.slice(i + 1)];
+});
+/** Glisser-déposer : le bloc va à la place `to`. */
+export const placeSection = (p, id, to) => withSections(p, (list) => {
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return null;
+  const rest = list.filter((x) => x.id !== id);
+  const j = clamp(Math.round(to), 0, rest.length);
+  return j === i ? null : [...rest.slice(0, j), list[i], ...rest.slice(j)];
+});
+/** Longueur d'un bloc en mesures (1 à 8). */
+export const setSectionLen = (p, id, len) => withSections(p, (list) => list.map((x) => (x.id === id ? { ...x, len: clamp(Math.round(len), 1, 8) } : x)));
 export const removeSection = (p, id) => mapSong(p, (s) => (s.sections.length <= 1 ? s : { ...s, sections: s.sections.filter((x) => x.id !== id) }));
 export function moveSection(p, id, dir) {
   return mapSong(p, (s) => {

@@ -14,15 +14,29 @@ export const PARTS = [{ id: 'drums', label: 'Batterie' }, { id: 'bass', label: '
 export const newSection = (type) => ({ id: uid(), type, parts: { ...SECTION_TYPES[type].parts } });
 export const defaultSong = () => ({ mode: 'loop', sections: ['intro', 'couplet', 'refrain', 'couplet', 'refrain', 'outro'].map(newSection) });
 
+export const MAX_SECTIONS = 32;
+/** Un bloc joue `len` mesures (1 à 8) de la boucle, à partir de la mesure `from` (0 à 3) ; au-delà de la boucle, elle reprend. */
+export const lenOf = (s) => s?.len ?? 4;
+export const fromOf = (s) => s?.from ?? 0;
+/** Nombre de mesures jouées : la boucle (4), ou tous les blocs. */
+export const songBars = (song) => (song?.mode === 'song' && song.sections.length ? song.sections.reduce((a, s) => a + lenOf(s), 0) : 4);
 /** Nombre de pas joués : la boucle seule, ou tous les blocs. */
-export const songSteps = (song, loop = LOOP_STEPS) => (song?.mode === 'song' ? Math.max(1, song.sections.length) * loop : loop);
+export const songSteps = (song, loop = LOOP_STEPS) => songBars(song) * (loop / 4);
+/** Mesure (comptée depuis 0) où commence le bloc `index`. */
+export const sectionStartBar = (song, index) => song.sections.slice(0, Math.max(0, index)).reduce((a, s) => a + lenOf(s), 0);
 
-/** Où en est-on au pas `raw` (compté depuis le début) ? */
+/** Où en est-on au pas `raw` (compté depuis le début) ? step = pas dans la boucle, offset = pas depuis le début du bloc. */
 export function sectionAt(song, raw, loop = LOOP_STEPS) {
-  const step = raw % loop;
-  if (song?.mode !== 'song') return { index: -1, section: null, step };
-  const index = Math.floor(raw / loop) % song.sections.length;
-  return { index, section: song.sections[index], step };
+  if (song?.mode !== 'song' || !song.sections.length) return { index: -1, section: null, step: raw % loop, offset: raw % loop };
+  const bar = loop / 4;
+  let r = raw % songSteps(song, loop);
+  for (let index = 0; index < song.sections.length; index++) {
+    const section = song.sections[index];
+    const n = lenOf(section) * bar;
+    if (r < n) return { index, section, step: (fromOf(section) * bar + r) % loop, offset: r };
+    r -= n;
+  }
+  return { index: -1, section: null, step: raw % loop, offset: raw % loop };
 }
 
 /** La piste `id` (partie `part`) joue-t-elle dans ce bloc ? Choix de la piste d'abord, sinon celui de sa partie. */

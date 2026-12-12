@@ -1,8 +1,9 @@
-import { ChevronRight, Plus } from 'lucide-react';
+import { useRef } from 'react';
+import { ChevronLeft, ChevronRight, Plus, Scissors, Copy, Minus, Trash2, X } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
-import { SECTION_TYPES, partOf, playsIn } from '../music/song.js';
+import { SECTION_TYPES, partOf, playsIn, songBars, lenOf, fromOf, sectionStartBar } from '../music/song.js';
 import { barSteps } from '../music/meter.js';
-import { usePlayStep, usePlaySection } from './hooks.js';
+import { usePlayPos } from './hooks.js';
 import { useUI, trackColor } from './uiStore.js';
 import Timeline from './Timeline.jsx';
 import HelpButton from '../onboarding/HelpButton.jsx';
@@ -10,12 +11,13 @@ import HelpButton from '../onboarding/HelpButton.jsx';
 const BARS_PER_BLOCK = 4;
 
 /** Mini-notes dans une région : la batterie en traits, les instruments en barres placées selon la hauteur. */
-function Minis({ drums, notes, bar }) {
+function Minis({ drums, notes, bar, from = 0, len = 4 }) {
   const loop = bar * 4;
+  const box = `${from * bar} 0 ${len * bar}`;
   if (drums) {
     return (
-      <svg className="region__minis" viewBox={`0 0 ${loop} ${drums.length}`} preserveAspectRatio="none" aria-hidden="true">
-        {drums.flatMap((d, row) => Array.from({ length: BARS_PER_BLOCK }, (_, b) => d.steps.slice(0, bar).map((on, i) => (on ? <rect key={`${d.id}-${b}-${i}`} x={b * bar + i + 0.1} y={row + 0.15} width={0.7} height={0.7} /> : null))))}
+      <svg className="region__minis" viewBox={`${box} ${drums.length}`} preserveAspectRatio="none" aria-hidden="true">
+        {drums.flatMap((d, row) => Array.from({ length: len }, (_, k) => from + k).map((b) => d.steps.slice(0, bar).map((on, i) => (on ? <rect key={`${d.id}-${b}-${i}`} x={b * bar + i + 0.1} y={row + 0.15} width={0.7} height={0.7} /> : null))))}
       </svg>
     );
   }
@@ -23,18 +25,34 @@ function Minis({ drums, notes, bar }) {
   const pitches = notes.map((n) => n.pitch);
   const lo = Math.min(...pitches); const hi = Math.max(lo + 11, Math.max(...pitches));
   return (
-    <svg className="region__minis" viewBox={`0 0 ${loop} ${hi - lo + 3}`} preserveAspectRatio="none" aria-hidden="true">
-      {notes.map((n) => <rect key={n.id} x={n.start} y={hi - n.pitch} width={Math.max(0.6, n.length - 0.15)} height={3} />)}
+    <svg className="region__minis" viewBox={`${box} ${hi - lo + 3}`} preserveAspectRatio="none" aria-hidden="true">
+      {[0, ...(from + len > 4 ? [loop] : [])].flatMap((dx) => notes.map((n) => <rect key={`${n.id}-${dx}`} x={n.start + dx} y={hi - n.pitch} width={Math.max(0.6, n.length - 0.15)} height={3} />))}
     </svg>
   );
 }
 
+/** Étiquette d'un bloc sur la règle : clic = choisir le bloc, glisser = le déplacer. */
+function Marker({ sec, i, left, width, label, selected, onPick, onDrop }) {
+  const drag = useRef(null);
+  return (
+    <button
+      type="button" className="arrange__marker" style={{ left, maxWidth: width }} aria-pressed={selected}
+      aria-label={`${label} (bloc ${i + 1}) : choisir ce bloc. Glisse pour le déplacer.`} title="Clic : choisir le bloc · Glisser : le déplacer"
+      onPointerDown={(e) => { drag.current = { x: e.clientX }; e.currentTarget.setPointerCapture(e.pointerId); }}
+      onPointerUp={(e) => {
+        const d = drag.current; drag.current = null;
+        if (d && Math.abs(e.clientX - d.x) > 8) onDrop(sec.id, e.clientX); else onPick(sec.id);
+      }}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(sec.id); } }}
+    >{label}</button>
+  );
+}
+
 /** Tête de lecture : seul élément redessiné à chaque pas. */
-function Playhead({ blocks, loop }) {
-  const step = usePlayStep();
-  const section = usePlaySection();
-  if (step < 0) return null;
-  const at = (Math.max(0, section) * loop + step) / (blocks * loop);
+function Playhead({ total }) {
+  const raw = usePlayPos();
+  if (raw < 0) return null;
+  const at = (raw % total) / total;
   return <i className="arrange__playhead" style={{ left: `${at * 100}%` }} aria-hidden="true" />;
 }
 
@@ -42,11 +60,11 @@ function Playhead({ blocks, loop }) {
 export default function Arrangement() {
   const project = useProject((s) => s.project);
   const { apply, applyLive } = useProject();
-  const { editor, selectedTrack, drumsOpen, set } = useUI();
+  const { editor, selectedTrack, drumsOpen, selSection, set } = useUI();
+  const rulerRef = useRef(null);
   const song = project.song?.mode === 'song';
   const sections = song ? project.song.sections : [null];
-  const blocks = sections.length;
-  const bars = blocks * BARS_PER_BLOCK;
+  const bars = song ? songBars(project.song) : BARS_PER_BLOCK;
   const voice = project.voice?.takes.length ? project.voice : null;
 
   const pick = (row) => set(row.drum ? { editor: 'drums', dock: 'editor' } : row.id === 'voice' ? { cabin: true } : { editor: 'notes', selectedTrack: row.id, dock: 'editor' });
@@ -59,6 +77,18 @@ export default function Arrangement() {
     else apply('setSectionTrack', sec.id, row.id, on);
   };
   const blockName = (sec, i) => `${SECTION_TYPES[sec.type]?.label ?? sec.type} (bloc ${i + 1})`;
+  const starts = song ? sections.map((_, i) => sectionStartBar(project.song, i)) : [0];
+  const span = (sec, i) => (song ? { left: `${(starts[i] / bars) * 100}%`, width: `${(lenOf(sec) / bars) * 100}%` } : { left: 0, width: '100%' });
+  const si = song ? sections.findIndex((s) => s.id === selSection) : -1;
+  const sel = si >= 0 ? sections[si] : null;
+  /** Lâché sur la règle : le bloc prend la place du bloc qui se trouve sous le pointeur. */
+  const dropAt = (id, x) => {
+    const r = rulerRef.current.getBoundingClientRect();
+    const barAt = ((x - r.left) / r.width) * bars;
+    const to = Math.max(0, starts.findLastIndex((b) => b <= barAt));
+    apply('placeSection', id, to);
+    set({ selSection: id });
+  };
 
   const rows = [
     { id: 'drums', name: 'Batterie', group: true, drum: true, color: 'var(--accent)', drums: project.drums, track: project.drums[0] },
@@ -76,18 +106,35 @@ export default function Arrangement() {
         <HelpButton title="Arrangement">
           <p>Chaque <b>ligne</b> est une piste, le temps avance de gauche à droite. Les blocs colorés (les <b>régions</b>) montrent où la piste joue.</p>
           <p>Clique sur une ligne pour l’ouvrir dans l’<b>éditeur</b> en bas. <b>M</b> coupe la piste, <b>S</b> n’écoute qu’elle.</p>
-          <p>En mode <b>Morceau</b>, chaque bloc (intro, couplet, refrain…) dure 4 mesures. Clique sur un bloc pour <b>éteindre</b> la piste à cet endroit, ou sur une case vide pour l’<b>allumer</b>.</p>
+          <p>En mode <b>Morceau</b>, clique sur le nom d’un bloc dans la règle pour le <b>couper</b>, le <b>dupliquer</b> ou changer sa <b>longueur</b> ; glisse ce nom pour le <b>déplacer</b>.</p>
+          <p>Chaque bloc (intro, couplet, refrain…) dure 4 mesures au départ. Clique sur un bloc pour <b>éteindre</b> la piste à cet endroit, ou sur une case vide pour l’<b>allumer</b>.</p>
         </HelpButton>
       </header>
+      {sel && (
+        <div className="clipbar" role="toolbar" aria-label={`Bloc choisi : ${blockName(sel, si)}`}>
+          <span className="clipbar__name">{blockName(sel, si)} · mesures {starts[si] + 1} à {starts[si] + lenOf(sel)}</span>
+          <button type="button" className="icon-btn" disabled={si === 0} onClick={() => apply('placeSection', sel.id, si - 1)} aria-label="Déplacer le bloc vers la gauche" title="Vers la gauche"><ChevronLeft size={16} aria-hidden="true" /></button>
+          <button type="button" className="icon-btn" disabled={si === sections.length - 1} onClick={() => apply('placeSection', sel.id, si + 1)} aria-label="Déplacer le bloc vers la droite" title="Vers la droite"><ChevronRight size={16} aria-hidden="true" /></button>
+          <button type="button" className="btn btn--ghost btn--sm" disabled={lenOf(sel) < 2} onClick={() => apply('splitSection', sel.id, Math.floor(lenOf(sel) / 2))} title="Couper le bloc en deux : chaque moitié se déplace et s’allume à part"><Scissors size={14} aria-hidden="true" /> Couper</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => apply('duplicateSection', sel.id)} title="Copier le bloc juste après (répéter)"><Copy size={14} aria-hidden="true" /> Dupliquer</button>
+          <span className="clipbar__len" role="group" aria-label="Longueur du bloc">
+            <button type="button" className="icon-btn" disabled={lenOf(sel) <= 1} onClick={() => apply('setSectionLen', sel.id, lenOf(sel) - 1)} aria-label="Raccourcir le bloc d’une mesure" title="1 mesure de moins"><Minus size={14} aria-hidden="true" /></button>
+            <output aria-live="polite">{lenOf(sel)} mes.</output>
+            <button type="button" className="icon-btn" disabled={lenOf(sel) >= 8} onClick={() => apply('setSectionLen', sel.id, lenOf(sel) + 1)} aria-label="Allonger le bloc d’une mesure (la boucle se répète)" title="1 mesure de plus : la boucle reprend"><Plus size={14} aria-hidden="true" /></button>
+          </span>
+          <button type="button" className="icon-btn" disabled={sections.length <= 1} onClick={() => { apply('removeSection', sel.id); set({ selSection: null }); }} aria-label="Retirer le bloc" title="Retirer le bloc"><Trash2 size={14} aria-hidden="true" /></button>
+          <button type="button" className="icon-btn" onClick={() => set({ selSection: null })} aria-label="Fermer" title="Fermer"><X size={14} aria-hidden="true" /></button>
+        </div>
+      )}
       <div className="arrange__scroll">
         <div className="arrange__grid" style={{ '--bars': bars, '--rows': rows.length }}>
           <div className="arrange__corner">Pistes</div>
-          <div className="arrange__ruler" aria-hidden="true">
-            {project.loop && <span className="arrange__loop" title="Boucle" />}
+          <div className="arrange__ruler" ref={rulerRef}>
+            {project.loop && <span className="arrange__loop" title="Boucle" aria-hidden="true" />}
             {song && sections.map((sec, i) => (
-              <span key={sec.id} className="arrange__marker" style={{ left: `${(i / blocks) * 100}%` }}>{SECTION_TYPES[sec.type]?.label ?? sec.type}</span>
+              <Marker key={sec.id} sec={sec} i={i} left={span(sec, i).left} width={span(sec, i).width} label={SECTION_TYPES[sec.type]?.label ?? sec.type} selected={sec.id === selSection} onPick={(id) => set({ selSection: id === selSection ? null : id })} onDrop={dropAt} />
             ))}
-            {Array.from({ length: bars }, (_, i) => <span key={i} className="arrange__bar-num" style={{ left: `${(i / bars) * 100}%` }}>{i + 1}</span>)}
+            {Array.from({ length: bars }, (_, i) => <span key={i} className="arrange__bar-num" style={{ left: `${(i / bars) * 100}%` }} aria-hidden="true">{i + 1}</span>)}
           </div>
           {rows.map((row, r) => (
             <div key={row.id} className={`arrange__row ${isSelected(row) ? 'is-selected' : ''} ${row.track?.mute ? 'is-muted' : ''} ${row.group ? 'arrange__row--group' : ''} ${row.drum && !row.group ? 'arrange__row--sub' : ''}`} style={{ '--track': row.color, gridRow: r + 2 }}>
@@ -110,12 +157,12 @@ export default function Arrangement() {
               </div>
               <div className="arrange__lane" onClick={() => pick(row)}>
                 {sections.map((sec, i) => {
-                  const pos = { left: `${(i / blocks) * 100}%`, width: `${100 / blocks}%` };
+                  const pos = span(sec, i);
                   const on = plays(sec, row);
                   const body = (
                     <>
                       <span className="region__name">{row.name}</span>
-                      {row.id === 'voice' ? <span className="region__voice">{voice.takes.length} prise{voice.takes.length > 1 ? 's' : ''}</span> : <Minis drums={row.drums} notes={row.notes ?? []} bar={barSteps(project)} />}
+                      {row.id === 'voice' ? <span className="region__voice">{voice.takes.length} prise{voice.takes.length > 1 ? 's' : ''}</span> : <Minis drums={row.drums} notes={row.notes ?? []} bar={barSteps(project)} from={fromOf(sec)} len={song ? lenOf(sec) : 4} />}
                     </>
                   );
                   if (!song || row.id === 'voice') return on ? <div key={sec?.id ?? 'loop'} className="region" style={pos}>{body}</div> : null;
@@ -133,7 +180,7 @@ export default function Arrangement() {
             </div>
           ))}
           <div className="arrange__overlay" style={{ gridRow: `1 / span ${rows.length + 1}` }} aria-hidden="true">
-            <Playhead blocks={blocks} loop={barSteps(project) * 4} />
+            <Playhead total={bars * barSteps(project)} />
           </div>
         </div>
       </div>

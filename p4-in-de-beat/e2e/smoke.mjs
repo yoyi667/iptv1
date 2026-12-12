@@ -492,6 +492,23 @@ try {
   // --- V5 S3c : mesures 3/4 et 6/8 ---
   await page.goto(`${URL}/studio`);
   await page.waitForSelector('.transport');
+  // --- V5 S3f : blocs coupables et déplaçables ---
+  await page.click('.timeline >> text=Morceau');
+  const markers = () => page.locator('.arrange__marker');
+  const m0 = await markers().count();
+  await markers().first().click();
+  await page.click('.clipbar button:has-text("Couper")');
+  check('S3f : bloc coupé en deux', (await markers().count()) === m0 + 1 && (await page.textContent('.clipbar__name')).includes('mesures 1 à 2'), await page.textContent('.clipbar__name'));
+  await page.click('.clipbar button:has-text("Dupliquer")');
+  check('S3f : bloc dupliqué', (await markers().count()) === m0 + 2);
+  const mb = await markers().first().boundingBox();
+  const rb = await page.locator('.arrange__ruler').boundingBox();
+  await page.mouse.move(mb.x + 4, mb.y + mb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rb.x + rb.width * 0.6, mb.y + mb.height / 2, { steps: 8 });
+  await page.mouse.up();
+  check('S3f : bloc glissé plus loin', !(await page.textContent('.clipbar__name')).includes('(bloc 1)'), await page.textContent('.clipbar__name'));
+  await page.click('.timeline >> text=Boucle');
   await page.selectOption('#lcd-meter', '3/4');
   await page.click('[data-tool="drums"]').catch(() => {});
   const padsIn = () => page.locator('.drum__row').first().locator('.pad').count();

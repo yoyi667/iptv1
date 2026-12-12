@@ -3,7 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useProject } from '../store/projectStore.js';
 import { ROOTS, FR_NAMES, MODES } from '../music/theory.js';
 import { METERS, meterOf, position } from '../music/meter.js';
-import { usePlayStep, usePlaySection } from './hooks.js';
+import { usePlayStep, usePlayPos } from './hooks.js';
 
 /** Charge estimée : part des images en retard (> 25 ms) sur la dernière seconde. */
 function useLoad() {
@@ -42,14 +42,14 @@ export default function Lcd() {
   const project = useProject((s) => s.project);
   const { applyLive, apply } = useProject();
   const step = usePlayStep();
-  const section = usePlaySection();
+  const raw = usePlayPos();
   const load = useLoad();
   const tap = useTap((bpm) => applyLive('bpm', 'setBpm', bpm));
   const song = project.song?.mode === 'song';
   const s = Math.max(0, step);
   const meter = meterOf(project);
   const pos = position(s, meter);
-  const bar = (song ? Math.max(0, section) * 4 : 0) + pos.bar;
+  const bar = song && raw >= 0 ? Math.floor(raw / meter.bar) + 1 : pos.bar;
   const { beat, tick } = pos;
   const { root, mode } = project.scale;
   const key = `${FR_NAMES[ROOTS.indexOf(root)] ?? root} ${(MODES[mode]?.label ?? mode).split(' (')[0].toLowerCase()}`;

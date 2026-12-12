@@ -45,7 +45,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✓ Aimantation réglable (1 pas, 1/2 temps, temps, mesure) (S3)
 - ✗ Navigateur : projet actuel, fichiers récents, effets, sons, favoris
 - ✓ Rack des instruments / séquenceur pas à pas
-- ✓ Playlist : chaque piste s'allume ou s'éteint bloc par bloc (S3b) ; ✗ clips déplaçables n'importe où
+- ✓ Playlist : chaque piste s'allume ou s'éteint bloc par bloc (S3b) ; blocs coupables, déplaçables (glisser), dupliqués, de 1 à 8 mesures (S3f)
 - ✗ Marqueurs nommés sur la règle (Début, Boucle…)
 - ✓ Courbes d'automation volume et filtre (S3b), reverb, écho et tempo (S3d)
 - ✓ Piano roll avec clavier vertical et noms de notes
@@ -60,7 +60,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✗ Boutons de vue : bibliothèque, inspecteur, aide rapide, éditeurs
 - ✓ Tempo et tonalité affichés
 - ✓ Signature rythmique : 4/4, 3/4, 6/8 au choix sur l'écran (S3c)
-- ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; ✗ boucle de région
+- ✓ Inspecteur de sélection : muet, quantifier, transposer, vélocité (S3) ; boucle de région = allonger un bloc, la boucle reprend (S3f)
 - ✓ Tranche de piste avec effets et envois
 - ✗ Pistes numérotées et colorées avec M / S / R et pan rond
 - ✓ Menu Aimantation, zoom horizontal et vertical (S3)
@@ -74,7 +74,7 @@ Pas de capture BandLab ni rekordbox : non listés.
 - ✗ Début et longueur de boucle réglables sur la règle
 - ✗ Overdub, armer l'automation
 - ✓ MIDI learn (platines seulement)
-- ✓ Vue Arrangement avec régions par piste (S2) ; ✗ clips libres (S3b)
+- ✓ Vue Arrangement avec régions par piste (S2) ; blocs libres : couper, glisser, dupliquer, longueur (S3f)
 - ✓ Groupes de pistes repliables (S2)
 - ✓ Pistes de retour Reverb / Délai partagées (envois)
 - ✓ Mixer en bas : VU vertical en dB, valeurs chiffrées (S2)
