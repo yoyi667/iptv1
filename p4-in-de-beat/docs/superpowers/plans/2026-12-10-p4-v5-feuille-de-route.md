@@ -92,10 +92,18 @@ But : la grille de notes devient un vrai éditeur. Clips libres, automation, eff
 - [x] Vérif : vitest (219), e2e vert, lecture mesurée 1,25× avec la courbe au max, `audio-check` 2 min vert, captures 1440 / 390, détecteur `[]`.
 
 ## Session 3e : vocoder
-- [ ] À faire.
+- [x] Vocoder 12 bandes sur la voix (`audio/vocoder.js`, `vocoderMath.js`), notes prises sur une piste au choix ; réglage dans les effets de la Voix.
+- [x] Vérif : vitest (222), e2e vert, rendu hors ligne mesuré (voix + notes 0,109, sinon ~0).
 
 ## Session 3f : blocs (clips) déplaçables et coupables
-- [ ] À faire.
+- [x] Blocs de 1 à 8 mesures, couper, dupliquer, glisser sur la règle (`music/song.js`, `Arrangement.jsx`) ; lecture, WAV, MIDI suivent.
+- [x] Vérif : vitest (227), e2e vert, captures 1440 / 390.
+
+## Session 5 (finitions) : tout le reste de FEATURES.md
+- [x] S5a pistes numérotées + icône, pan rond, R + enregistrement en jouant ; S5b armer l'automation (A) ; S5c volume et hauteur générale, mémoire ; S5d outil Écouter.
+- [x] S5e zone de boucle sur la règle + lancement quantifié ; S5f menus texte, boutons de vue, clavier flottant, onglet Effets ; S5g navigateur (projet actuel, favoris, récents).
+- [x] S5h DJ : artiste des fichiers (ID3, WAV, FLAC, M4A), playlists, pistes séparées (vraies pistes P4, fréquences Linkwitz-Riley pour les fichiers).
+- [x] Vérif : vitest (255), e2e vert, `audio-check` 2 min vert, son des pistes mesuré, captures 1440 / 390, détecteur `[]`.
 
 ## Session 4 : page DJ façon logiciel pro (l'écran)
 - [x] Ondes en 3 bandes (graves rose, médiums orange, aigus turquoise) : `bandPeaks` / `poolBands` (`dj/math.js`) + légende.
